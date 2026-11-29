@@ -4,7 +4,7 @@ import signal
 from contextlib import suppress
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
 
 import disnake
 from disnake.ext import commands
@@ -12,7 +12,7 @@ from disnake.ext import commands
 from skypixel import checks, constants
 from skypixel.clients import http, hypixel, mojang
 from skypixel.commands import owner
-from skypixel.logging import configure_logging
+from skypixel.log_setup import configure_logging
 from skypixel.settings import ConfigurationError, Settings
 from skypixel.storage.notifications import NotificationOutbox
 
@@ -20,27 +20,37 @@ from skypixel.storage.notifications import NotificationOutbox
 # exists on the deploy host.
 error_inbox_client: ModuleType | None
 try:
-    from skypixel import error_inbox_client
+    from skypixel import (
+        error_inbox_client,  # pyright: ignore[reportAttributeAccessIssue, reportUnknownVariableType]
+    )
 except ImportError:
     error_inbox_client = None
 
-logger = logging.getLogger(__name__)
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+logger: logging.Logger = logging.getLogger(__name__)
+PROJECT_ROOT: Path = Path(__file__).resolve().parents[1]
+
+
+@runtime_checkable
+class ClosableCog(Protocol):
+    """A cog with resources, such as a database client, to release on shutdown."""
+
+    async def close(self) -> None: ...
 
 
 class SkypixelBot(commands.InteractionBot):
-    def __init__(self, settings: Settings, **kwargs):
-        self.settings = settings
+    # disnake takes the other options as **options: Any, so these match it.
+    def __init__(self, settings: Settings, **kwargs: Any) -> None:  # noqa: ANN401
+        self.settings: Settings = settings
         intents = disnake.Intents.default()
         intents.members = True
         kwargs.setdefault("chunk_guilds_at_startup", False)
         super().__init__(intents=intents, owner_id=constants.OWNER_ID, **kwargs)
-        self._close_lock = asyncio.Lock()
-        self._resources_closed = False
-        self.notifications = NotificationOutbox(
+        self._close_lock: asyncio.Lock = asyncio.Lock()
+        self._resources_closed: bool = False
+        self.notifications: NotificationOutbox = NotificationOutbox(
             self, settings.storage_dir / "notifications.json"
         )
-        self._notification_task: asyncio.Task | None = None
+        self._notification_task: asyncio.Task[None] | None = None
 
     async def close(self) -> None:
         async with self._close_lock:
@@ -52,7 +62,7 @@ class SkypixelBot(commands.InteractionBot):
                     *(
                         cog.close()
                         for cog in self.cogs.values()
-                        if callable(getattr(cog, "close", None))
+                        if isinstance(cog, ClosableCog)
                     ),
                     return_exceptions=True,
                 )
@@ -73,7 +83,9 @@ class SkypixelBot(commands.InteractionBot):
                 await super().close()
             logger.info("The bot has shut down.")
 
-    async def on_error(self, event_method: str, *args: Any, **kwargs: Any) -> None:
+    async def on_error(
+        self, event_method: str, *args: object, **kwargs: object
+    ) -> None:
         # disnake prints unhandled event errors to stderr. Logging them lets the
         # log file and the error inbox see them.
         logger.exception("The %s event failed.", event_method)
@@ -91,7 +103,7 @@ class SkypixelBot(commands.InteractionBot):
 def load_cogs() -> list[type[commands.Cog]]:
     """Import the cogs. Call this after hypixel.load_items().
 
-    itemdb reads the memento list when it is imported.
+    The memento search and the alert rules read the catalog.
     """
     if not hypixel.MEMENTOS:
         raise RuntimeError("Load the item catalog before importing the cogs.")
@@ -124,14 +136,15 @@ def load_cogs() -> list[type[commands.Cog]]:
     ]
 
 
-def create_bot(settings: Settings, **kwargs) -> SkypixelBot:
+def create_bot(settings: Settings, **kwargs: Any) -> SkypixelBot:  # noqa: ANN401
     bot = SkypixelBot(settings, **kwargs)
     for cog in load_cogs():
         bot.add_cog(cog(bot))
     owner.register(bot)
 
-    @bot.application_command_check()
-    async def patron_only_check(inter: disnake.Interaction):
+    # disnake leaves the interaction type in this decorator's signature open.
+    @bot.application_command_check()  # pyright: ignore[reportUnknownMemberType]
+    async def patron_only_check(inter: disnake.Interaction[disnake.Client]) -> bool:
         return await checks.patron_only_check(bot, inter)
 
     return bot
@@ -149,9 +162,9 @@ async def run() -> None:
             secrets=secrets,
             loggers=("", "disnake"),
         )
-    bot = None
-    shutdown_task = None
-    installed_signals = []
+    bot: SkypixelBot | None = None
+    shutdown_task: asyncio.Task[None] | None = None
+    installed_signals: list[signal.Signals] = []
     loop = asyncio.get_running_loop()
     try:
         await hypixel.load_items(settings.storage_dir)

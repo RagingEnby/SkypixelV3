@@ -1,23 +1,41 @@
 import logging
 import traceback
+from typing import TYPE_CHECKING, Any, TypeGuard
 
 import disnake
 from disnake.ext import commands
 
 from skypixel import checks, constants, utils
-from skypixel.logging import redact
+from skypixel.domain.types import JSON
+from skypixel.log_setup import redact
+from skypixel.storage.json_store import JsonWrapper
 
-logger = logging.getLogger(__name__)
-# Discord's default upload limit for bots is 10 MiB per message.
-ATTACHMENT_BUDGET = 8 * 1024 * 1024
+if TYPE_CHECKING:
+    from skypixel.app import SkypixelBot
 
 
-def prettify_params(options: disnake.AppCmdInter | dict) -> list[str]:
-    if not isinstance(options, dict):
-        options = getattr(options, "options", {})
-    params = []
-    for name, value in options.items():
-        if isinstance(value, dict):
+logger: logging.Logger = logging.getLogger(__name__)
+DM_NOTICE: str = (
+    "Messages you send to Skypixel are forwarded to its owner, @ragingenby. "
+    "Use slash commands to use the bot."
+)
+
+
+def is_option_group(value: object) -> TypeGuard[dict[str, Any]]:
+    """Return whether an option value holds a subcommand's own options."""
+    return isinstance(value, dict)
+
+
+def prettify_params(
+    options: disnake.AppCmdInter[disnake.Client] | dict[str, Any],
+) -> list[str]:
+    # disnake types option values as Any, since each option has its own type.
+    values: dict[str, Any] = (
+        options if isinstance(options, dict) else getattr(options, "options", {})
+    )
+    params: list[str] = []
+    for name, value in values.items():
+        if is_option_group(value):
             params.append(name)
             params.extend(prettify_params(value))
         else:
@@ -25,11 +43,11 @@ def prettify_params(options: disnake.AppCmdInter | dict) -> list[str]:
     return params
 
 
-def prettify_command(inter: disnake.AppCmdInter) -> str:
+def prettify_command(inter: disnake.AppCmdInter[disnake.Client]) -> str:
     return f"/{inter.data.name} {' '.join(prettify_params(inter))}"
 
 
-def make_command_log_embed(inter: disnake.AppCmdInter) -> disnake.Embed:
+def make_command_log_embed(inter: disnake.AppCmdInter[disnake.Client]) -> disnake.Embed:
     embed = disnake.Embed(
         title=prettify_command(inter),
         color=constants.DEFAULT_EMBED_COLOR,
@@ -68,11 +86,16 @@ def check_error_embed(error: commands.CheckFailure) -> disnake.Embed:
 
 
 class LoggerCog(commands.Cog):
-    def __init__(self, bot: commands.InteractionBot):
-        self.bot = bot
+    def __init__(self, bot: SkypixelBot) -> None:
+        self.bot: SkypixelBot = bot
+        self.dm_notices: JsonWrapper[JSON] = JsonWrapper(
+            bot.settings.storage_dir / "dmnotices.json"
+        )
 
     @commands.Cog.listener()
-    async def on_slash_command(self, inter: disnake.AppCmdInter):
+    async def on_slash_command(
+        self, inter: disnake.AppCmdInter[disnake.Client]
+    ) -> None:
         logger.info("%s used %s", inter.author.name, prettify_command(inter))
         await utils.send_to_channel(
             self.bot, constants.COMMAND_LOG_CHANNEL, embed=make_command_log_embed(inter)
@@ -80,9 +103,9 @@ class LoggerCog(commands.Cog):
 
     @commands.Cog.listener()
     async def on_slash_command_error(
-        self, inter: disnake.AppCmdInter, error: commands.CommandError
-    ):
-        original = getattr(error, "original", error)
+        self, inter: disnake.AppCmdInter[disnake.Client], error: commands.CommandError
+    ) -> None:
+        original: BaseException = getattr(error, "original", error)
         if isinstance(original, commands.CheckFailure):
             await utils.respond(inter, embed=check_error_embed(original))
             return
@@ -112,12 +135,14 @@ class LoggerCog(commands.Cog):
 
     @commands.Cog.listener()
     async def on_message_command_error(
-        self, inter: disnake.MessageCommandInteraction, error: commands.CommandError
-    ):
+        self,
+        inter: disnake.MessageCommandInteraction[disnake.Client],
+        error: commands.CommandError,
+    ) -> None:
         await self.on_slash_command_error(inter, error)
 
     @commands.Cog.listener()
-    async def on_message(self, message: disnake.Message):
+    async def on_message(self, message: disnake.Message) -> None:
         if message.author.bot or message.guild:
             return
         if not message.content and not message.attachments:
@@ -132,16 +157,25 @@ class LoggerCog(commands.Cog):
             name=f"{message.author.display_name} ({message.author.id})",
             icon_url=message.author.display_avatar,
         )
-        files, links, size = [], [], 0
-        for attachment in message.attachments:
-            # Large files would make the whole log message fail, so link them.
-            if size + attachment.size <= ATTACHMENT_BUDGET:
-                files.append(await attachment.to_file())
-                size += attachment.size
-            else:
-                links.append(attachment.url)
-        if links:
-            embed.add_field(name="Attachments", value="\n".join(links), inline=False)
-        await utils.send_to_channel(
-            self.bot, constants.DM_LOG_CHANNEL, embed=embed, files=files
-        )
+        # Link attachments instead of uploading copies. The links stay on
+        # Discord's servers, so the log never holds files the user deleted.
+        if message.attachments:
+            embed.add_field(
+                name="Attachments",
+                value="\n".join(attachment.url for attachment in message.attachments),
+                inline=False,
+            )
+        await utils.send_to_channel(self.bot, constants.DM_LOG_CHANNEL, embed=embed)
+        await self.send_dm_notice(message)
+
+    async def send_dm_notice(self, message: disnake.Message) -> None:
+        """Tell each user once that the bot's owner can read their DMs."""
+        key = str(message.author.id)
+        if key in self.dm_notices:
+            return
+        try:
+            await message.channel.send(DM_NOTICE)
+        except disnake.HTTPException:
+            logger.warning("Cannot send the DM notice to %s.", message.author.name)
+            return
+        await self.dm_notices.set_and_save(key, True)

@@ -1,6 +1,7 @@
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Self
 
 from dotenv import load_dotenv
 
@@ -39,7 +40,7 @@ class Settings:
     api_url: str = DEFAULT_API_URL
 
     @classmethod
-    def load(cls) -> Settings:
+    def load(cls) -> Self:
         return cls(
             bot_token=os.environ.get("SKYPIXEL_BOT_TOKEN", ""),
             mongodb_uri=os.environ.get("SKYPIXEL_MONGODB_URI", ""),

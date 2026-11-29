@@ -1,6 +1,7 @@
 import json
 import logging
-from typing import Any, Literal
+from itertools import islice
+from typing import TYPE_CHECKING
 
 import disnake
 from disnake.ext import commands
@@ -9,35 +10,67 @@ from skypixel import constants, utils
 from skypixel.clients import hypixel
 from skypixel.commands.item_views import SoulSearchView, make_item_embed, make_item_view
 from skypixel.domain.items import PrefixRank, make_player_regex, search_souls_query
+from skypixel.domain.types import JSON, Document
 from skypixel.storage.items import ItemRepository
 
-logger = logging.getLogger(__name__)
-Memento = Literal[tuple(hypixel.MEMENTOS)] if hypixel.MEMENTOS else str
+if TYPE_CHECKING:
+    from skypixel.app import SkypixelBot
+
+
+logger: logging.Logger = logging.getLogger(__name__)
+
+
+def memento_name(item_id: str) -> str:
+    try:
+        return hypixel.get_name(item_id)
+    except (KeyError, ValueError):  # fmt: skip
+        return item_id
+
+
+async def autocomplete_memento(
+    _inter: disnake.AppCmdInter[disnake.Client], text: str
+) -> dict[str, str]:
+    """Offer up to 25 mementos whose name or ID contains the typed text."""
+    text = text.lower()
+    matches = (
+        item_id
+        for item_id in hypixel.MEMENTOS
+        if text in memento_name(item_id).lower() or text in item_id.lower()
+    )
+    return {memento_name(item_id)[:100]: item_id for item_id in islice(matches, 25)}
+
+
+def find_memento(text: str) -> str | None:
+    """Match typed text to a memento ID or name, for users who skip the list."""
+    for item_id in hypixel.MEMENTOS:
+        if text.lower() in (item_id.lower(), memento_name(item_id).lower()):
+            return item_id
+    return None
 
 
 class ItemDBCog(commands.Cog):
-    def __init__(self, bot: commands.InteractionBot):
-        self.item_db = ItemRepository(bot.settings.mongodb_uri)
-        self.bot = bot
+    def __init__(self, bot: SkypixelBot) -> None:
+        self.item_db: ItemRepository = ItemRepository(bot.settings.mongodb_uri)
+        self.bot: SkypixelBot = bot
 
     async def do_search_command(
-        self, inter: disnake.AppCmdInter, query: dict[str, Any], limit: int = 1
-    ):
+        self,
+        inter: disnake.AppCmdInter[disnake.Client],
+        query: JSON | Document,
+        limit: int = 1,
+    ) -> None:
+        # The owner's search command passes parsed JSON, which can be any type.
         if not isinstance(query, dict):
-            return await inter.send(
-                embed=utils.make_error(
-                    "Invalid Query", "Provide a JSON object or an item UUID."
-                )
+            return await utils.send_error(
+                inter, "Invalid Query", "Provide a JSON object or an item UUID."
             )
-        query = {k: v for k, v in query.items() if v is not None}
-        if len(query) == 1 and query.get("itemId"):
-            return await inter.send(
-                embed=utils.make_error(
-                    "Invalid Query", "You must provide search arguments!"
-                )
+        search_query: Document = {k: v for k, v in query.items() if v is not None}
+        if len(search_query) == 1 and search_query.get("itemId"):
+            return await utils.send_error(
+                inter, "Invalid Query", "You must provide search arguments!"
             )
-        logger.info("searching item db for: %s", json.dumps(query, indent=2))
-        results = await self.item_db.search(query, limit=limit)
+        logger.info("searching item db for: %s", json.dumps(search_query, indent=2))
+        results = await self.item_db.search(search_query, limit=limit)
         if not results:
             return await inter.send(
                 embed=utils.make_error(
@@ -56,40 +89,55 @@ class ItemDBCog(commands.Cog):
         install_types=disnake.ApplicationInstallTypes.all(),
         contexts=disnake.InteractionContextTypes.all(),
     )
-    async def itemdb(self, inter: disnake.AppCmdInter):
+    async def itemdb(self, inter: disnake.AppCmdInter[disnake.Client]) -> None:
         await inter.response.defer()
 
     @itemdb.sub_command(
         name="search",
-        description="**ADMIN ONLY** Search the item database using json params",
+        description="Owner only. Search the item database with a JSON query",
     )
-    async def search(self, inter: disnake.AppCmdInter, query: str):
+    async def search(
+        self, inter: disnake.AppCmdInter[disnake.Client], query: str
+    ) -> None:
+        """
+        Parameters
+        ----------
+        query: A JSON query or an item UUID
+        """
         if not await self.bot.is_owner(inter.author):
-            return await inter.send(
-                embed=utils.make_error(
-                    "Not Owner", "You must be the bot owner to use this command!"
-                )
+            return await utils.send_error(
+                inter, "Not Owner", "You must be the bot owner to use this command!"
             )
         try:
-            parsed_query = json.loads(query)
+            parsed_query: JSON = json.loads(query)
         except json.JSONDecodeError:
             parsed_query = {"_id": query}
         return await self.do_search_command(inter, parsed_query)
 
     @itemdb.sub_command(
         name="soul-search",
-        description="Searches the item database to see how many souls have been captured of a user",
+        description="Count the Cake Souls that match a captured player, a capturer, or a cake owner",
     )
     async def soul_search_cmd(
         self,
-        inter: disnake.AppCmdInter,
+        inter: disnake.AppCmdInter[disnake.Client],
         captured_rank: PrefixRank | None = None,
         captured_player: str | None = None,
         captured_by_rank: PrefixRank | None = None,
         captured_by_name: str | None = None,
         cake_owner_rank: PrefixRank | None = None,
         cake_owner_name: str | None = None,
-    ):
+    ) -> None:
+        """
+        Parameters
+        ----------
+        captured_rank: Rank of the captured player
+        captured_player: Name of the captured player
+        captured_by_rank: Rank of the player who captured the soul
+        captured_by_name: Name of the player who captured the soul
+        cake_owner_rank: Rank of the cake's owner
+        cake_owner_name: Name of the cake's owner
+        """
         query = search_souls_query(
             {
                 "itemId": "CAKE_SOUL",
@@ -120,10 +168,15 @@ class ItemDBCog(commands.Cog):
                 )
             )
         embed = utils.add_footer(
-            disnake.Embed(title="Soul Search Output", color=constants.COLOR_CODES["c"])
+            disnake.Embed(
+                title="Soul Search Output", color=constants.DEFAULT_EMBED_COLOR
+            )
         )
         embed.set_thumbnail(utils.get_item_image("CAKE_SOUL"))
-        for rank, count in results.items():
+        # Show the most common rank first.
+        for rank, count in sorted(
+            results.items(), key=lambda result: result[1], reverse=True
+        ):
             embed.add_field(name=rank, value=count, inline=True)
         total = sum(results.values())
         if total > 1:
@@ -153,13 +206,22 @@ class ItemDBCog(commands.Cog):
     )
     async def clay_search_cmd(
         self,
-        inter: disnake.AppCmdInter,
+        inter: disnake.AppCmdInter[disnake.Client],
         edition: int | None = None,
         sender_rank: PrefixRank | None = None,
         sender_name: str | None = None,
         recipient_rank: PrefixRank | None = None,
         recipient_name: str | None = None,
-    ):
+    ) -> None:
+        """
+        Parameters
+        ----------
+        edition: Edition number
+        sender_rank: Rank of the sender
+        sender_name: Name of the sender
+        recipient_rank: Rank of the recipient
+        recipient_name: Name of the recipient
+        """
         return await self.do_search_command(
             inter,
             {
@@ -181,11 +243,18 @@ class ItemDBCog(commands.Cog):
     )
     async def basket_search_cmd(
         self,
-        inter: disnake.AppCmdInter,
+        inter: disnake.AppCmdInter[disnake.Client],
         edition: int | None = None,
         basket_player_rank: PrefixRank | None = None,
         basket_player_name: str | None = None,
-    ):
+    ) -> None:
+        """
+        Parameters
+        ----------
+        edition: Edition number
+        basket_player_rank: Rank of the basket's player
+        basket_player_name: Name of the basket's player
+        """
         return await self.do_search_command(
             inter,
             {
@@ -204,13 +273,22 @@ class ItemDBCog(commands.Cog):
     )
     async def elevator_search_cmd(
         self,
-        inter: disnake.AppCmdInter,
+        inter: disnake.AppCmdInter[disnake.Client],
         edition: int | None = None,
         sender_rank: PrefixRank | None = None,
         sender_name: str | None = None,
         recipient_rank: PrefixRank | None = None,
         recipient_name: str | None = None,
-    ):
+    ) -> None:
+        """
+        Parameters
+        ----------
+        edition: Edition number
+        sender_rank: Rank of the sender
+        sender_name: Name of the sender
+        recipient_rank: Rank of the recipient
+        recipient_name: Name of the recipient
+        """
         return await self.do_search_command(
             inter,
             {
@@ -232,17 +310,34 @@ class ItemDBCog(commands.Cog):
     )
     async def memento_search_cmd(
         self,
-        inter: disnake.AppCmdInter,
-        memento: Memento | None = None,
+        inter: disnake.AppCmdInter[disnake.Client],
+        # disnake types the autocomplete callback with no client type.
+        memento: str | None = commands.Param(  # pyright: ignore[reportUnknownMemberType]
+            default=None, autocomplete=autocomplete_memento
+        ),
         edition: int | None = None,
         recipient_rank: PrefixRank | None = None,
         recipient_name: str | None = None,
         recipient_id: str | None = None,
-    ):
+    ) -> None:
+        """
+        Parameters
+        ----------
+        memento: The memento to search for
+        edition: Edition number
+        recipient_rank: Rank of the recipient
+        recipient_name: Name of the recipient
+        recipient_id: UUID of the recipient
+        """
+        item_id = find_memento(memento) if memento else None
+        if memento and item_id is None:
+            return await utils.send_error(
+                inter, "Unknown Memento", "Pick a memento from the list."
+            )
         return await self.do_search_command(
             inter,
             {
-                "itemId": memento if memento else {"$in": hypixel.MEMENTOS},
+                "itemId": item_id or {"$in": hypixel.MEMENTOS},
                 "extraAttributes.edition": edition,
                 "extraAttributes.recipient_name": make_player_regex(
                     recipient_rank, recipient_name
@@ -258,13 +353,22 @@ class ItemDBCog(commands.Cog):
     )
     async def racinghelm_search_cmd(
         self,
-        inter: disnake.AppCmdInter,
+        inter: disnake.AppCmdInter[disnake.Client],
         auction: int | None = None,
         bid: int | None = None,
         price: int | None = None,
         buyer_rank: PrefixRank | None = None,
         buyer_name: str | None = None,
-    ):
+    ) -> None:
+        """
+        Parameters
+        ----------
+        auction: Auction number
+        bid: Bid number
+        price: Winning price in coins
+        buyer_rank: Rank of the buyer
+        buyer_name: Name of the buyer
+        """
         return await self.do_search_command(
             inter,
             {
@@ -284,13 +388,22 @@ class ItemDBCog(commands.Cog):
     )
     async def spacehelm_search_cmd(
         self,
-        inter: disnake.AppCmdInter,
+        inter: disnake.AppCmdInter[disnake.Client],
         edition: int | None = None,
         sender_rank: PrefixRank | None = None,
         sender_name: str | None = None,
         recipient_rank: PrefixRank | None = None,
         recipient_name: str | None = None,
-    ):
+    ) -> None:
+        """
+        Parameters
+        ----------
+        edition: Edition number
+        sender_rank: Rank of the sender
+        sender_name: Name of the sender
+        recipient_rank: Rank of the recipient
+        recipient_name: Name of the recipient
+        """
         return await self.do_search_command(
             inter,
             {
@@ -310,7 +423,9 @@ class ItemDBCog(commands.Cog):
         )
 
     @commands.Cog.listener()
-    async def on_button_click(self, inter: disnake.MessageInteraction):
+    async def on_button_click(
+        self, inter: disnake.MessageInteraction[disnake.Client]
+    ) -> None:
         button_id = inter.component.custom_id
         if not button_id or not button_id.startswith("view_lore|"):
             return
@@ -341,5 +456,5 @@ class ItemDBCog(commands.Cog):
             ephemeral=True,
         )
 
-    async def close(self):
+    async def close(self) -> None:
         await self.item_db.close()

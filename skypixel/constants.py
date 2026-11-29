@@ -1,4 +1,4 @@
-from skypixel.domain.types import ArmorType, ExoticType
+from skypixel.domain.types import ArmorType, Dye, ExoticType
 
 OWNER_PFP: str = "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
 DISCORD_INVITE: str = "https://discord.gg/uSQx2rWHu2"
@@ -54,8 +54,6 @@ FIRE_SALE_TRACKER_CHANNELS: dict[int, str] = {
     1179543769905893416: "<@&1190093109938368552>",
     1190098169703448576: "use code rail :)",
     938088437200846948: "<@&937729428430151770>",
-    1314670732374180013: "",
-    1399601296931164252: "<@&1399600281422921777> use code yadi :)",
     1391179788164530276: "",
     1396953342932029612: "",
 }
@@ -65,7 +63,6 @@ ALPHA_TRACKER_CHANNELS: dict[int, str] = {
     1382202837856944289: "",
     1391179788164530276: "<@&1400910798368407712>",
     1396953342932029612: "",
-    1463223163772207300: "",
 }
 ZONE_TRACKER_CHANNELS: dict[int, str] = {
     1256334830048903198: "<@&1210085254635724840>",
@@ -118,24 +115,6 @@ COLOR_CODES: dict[str, int] = {
     "e": 0xFFFF55,
     "f": 0xFFFFFF,
 }
-COLOR_CODE_NAMES: dict[str, str] = {
-    "black": "0",
-    "dark_blue": "1",
-    "dark_green": "2",
-    "cyan": "3",
-    "dark_red": "4",
-    "purple": "5",
-    "gold": "6",
-    "gray": "7",
-    "dark_gray": "8",
-    "blue": "9",
-    "green": "a",
-    "aqua": "b",
-    "red": "c",
-    "pink": "d",
-    "yellow": "e",
-    "white": "f",
-}
 DEFAULT_EMBED_COLOR: int = COLOR_CODES["2"]
 RARITY_COLORS: dict[str, int] = {
     "COMMON": COLOR_CODES["f"],
@@ -161,7 +140,7 @@ RANK_COLORS: dict[str, int] = {
     "mojang": COLOR_CODES["6"],
     "mcp": COLOR_CODES["c"],
 }
-MINECRAFT_DYES: dict[int, dict[str, str | int]] = {
+MINECRAFT_DYES: dict[int, Dye] = {
     0: {
         "item": "Ink Sac",
         "colorName": "black",

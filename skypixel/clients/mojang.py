@@ -1,17 +1,18 @@
 import re
 import time
 from datetime import UTC, datetime, timedelta
-from typing import ClassVar, TypedDict
+from typing import ClassVar, Self, TypedDict
 
 from skypixel import constants
 from skypixel.clients import http
 from skypixel.clients.shared import SharedRequests
+from skypixel.domain.types import JSON, JSONInput
 
 PLAYER_URL: str = http.API_URL + "/mojang/player/{}"
 PLAYERS_URL: str = http.API_URL + "/mojang/players"
 BULK_LIMIT: int = 1000
-NAME_PATTERN = re.compile(r"[A-Za-z0-9_]{1,16}")
-UUID_PATTERN = re.compile(r"[0-9a-f]{32}")
+NAME_PATTERN: re.Pattern[str] = re.compile(r"[A-Za-z0-9_]{1,16}")
+UUID_PATTERN: re.Pattern[str] = re.compile(r"[0-9a-f]{32}")
 
 
 def normalize_identifier(identifier: str) -> str:
@@ -27,8 +28,8 @@ def is_valid_identifier(identifier: str) -> bool:
 
 
 class Cache:
-    TTL = timedelta(minutes=30)
-    MAX_ENTRIES = 2048
+    TTL: ClassVar[timedelta] = timedelta(minutes=30)
+    MAX_ENTRIES: ClassVar[int] = 2048
     CACHE: ClassVar[dict[str, MojangPlayer]] = {}
 
     @staticmethod
@@ -45,7 +46,10 @@ class Cache:
 
     @staticmethod
     def cache_player(player: MojangPlayer) -> None:
-        Cache.cleanup()
+        # get() drops expired entries when it reads them. Scan the whole cache
+        # only when it is full, not on every insert.
+        if len(Cache.CACHE) >= Cache.MAX_ENTRIES:
+            Cache.cleanup()
         uuid = normalize_identifier(player.id)
         previous = Cache.CACHE.get(uuid)
         if previous is not None and Cache.CACHE.get(previous.name.lower()) is previous:
@@ -70,6 +74,10 @@ class PlayerNotFound(KeyError):
     pass
 
 
+class PlayerLookupError(RuntimeError):
+    pass
+
+
 class RawMojangPlayerDict(TypedDict):
     id: str
     name: str
@@ -80,16 +88,16 @@ class MojangPlayerDict(RawMojangPlayerDict):
 
 
 class MojangPlayer:
-    def __init__(self, name: str, uuid: str, last_updated: datetime | None = None):
-        self.name = name
-        self.id = uuid
-        self.last_updated = (last_updated or datetime.now(UTC)).astimezone(UTC)
-        self.cached_at = time.monotonic()
+    def __init__(
+        self, name: str, uuid: str, last_updated: datetime | None = None
+    ) -> None:
+        self.name: str = name
+        self.id: str = uuid
+        self.last_updated: datetime = (last_updated or datetime.now(UTC)).astimezone(
+            UTC
+        )
+        self.cached_at: float = time.monotonic()
         Cache.cache_player(self)
-
-    @property
-    def uuid(self) -> str:
-        return self.id
 
     @property
     def avatar(self) -> str:
@@ -103,7 +111,7 @@ class MojangPlayer:
         }
 
     @classmethod
-    def from_dict(cls, data: dict):
+    def from_dict(cls, data: JSONInput) -> Self:
         if not isinstance(data, dict):
             raise ValueError("Expected a player object.")
         uuid = data.get("id", data.get("uuid"))
@@ -116,9 +124,13 @@ class MojangPlayer:
         ):
             raise ValueError("The player object needs an id and a name.")
         updated = data.get("lastUpdated")
-        last_updated = (
-            datetime.fromtimestamp(updated, UTC) if updated else datetime.now(UTC)
-        )
+        if not updated:
+            last_updated = datetime.now(UTC)
+        elif isinstance(updated, int | float):
+            last_updated = datetime.fromtimestamp(updated, UTC)
+        else:
+            # datetime.fromtimestamp raises the same error type for these.
+            raise TypeError("lastUpdated must be a number.")
         return cls(uuid=uuid, name=name, last_updated=last_updated)
 
 
@@ -135,9 +147,13 @@ async def _fetch(identifier: str) -> MojangPlayer:
         raise PlayerNotFound(identifier)
     response.raise_for_status()
     try:
-        return MojangPlayer.from_dict(response.json())
+        return MojangPlayer.from_dict(http.read_json(response))
     except (ValueError, TypeError, OverflowError, OSError) as error:
-        raise PlayerNotFound(identifier) from error
+        # The API answered, but not with a player. That is an API fault, so do
+        # not tell the user that the player does not exist.
+        raise PlayerLookupError(
+            f"The player API returned an unreadable answer for {identifier}."
+        ) from error
 
 
 async def get(identifier: str) -> MojangPlayer:
@@ -151,8 +167,8 @@ async def get(identifier: str) -> MojangPlayer:
 
 
 async def bulk(identifiers: list[str]) -> dict[str, MojangPlayer]:
-    players = {}
-    missing = {}
+    players: dict[str, MojangPlayer] = {}
+    missing: dict[str, None] = {}
     for key in dict.fromkeys(map(normalize_identifier, identifiers)):
         if cached := Cache.get(key):
             players[key] = cached
@@ -163,10 +179,11 @@ async def bulk(identifiers: list[str]) -> dict[str, MojangPlayer]:
     for start in range(0, len(keys), BULK_LIMIT):
         response = await http.post(PLAYERS_URL, json=keys[start : start + BULK_LIMIT])
         response.raise_for_status()
-        data = response.json()
-        if not isinstance(data, dict) or not isinstance(data.get("players"), list):
+        data: JSON = http.read_json(response)
+        raw_players = data.get("players") if isinstance(data, dict) else None
+        if not isinstance(raw_players, list):
             raise ValueError("The player API did not return a players list.")
-        for raw in data["players"]:
+        for raw in raw_players:
             player = MojangPlayer.from_dict(raw)
             for key in (normalize_identifier(player.id), player.name.lower()):
                 if key in missing:
