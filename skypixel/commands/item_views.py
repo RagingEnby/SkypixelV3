@@ -217,16 +217,23 @@ class SoulSearchView(OwnedView):
             return None
 
     async def get_current_embed(self) -> disnake.Embed | None:
-        index = self.index
-        if index in self.embed_cache:
-            return self.embed_cache[index]
-        item = await self.get_current_item()
-        if not item:
-            return None
-        embed = await make_item_embed(item)
-        embed.set_footer(text=f"Item {index + 1}/{self.count}")
-        self.embed_cache[index] = embed
-        return embed
+        while True:
+            index = self.index
+            embed = self.embed_cache.get(index)
+            if embed is None:
+                item = await self.get_current_item()
+                if not item:
+                    if self.index == index:
+                        return None
+                    # The results ended early and the index moved back to the
+                    # last item that exists. Show that item instead.
+                    continue
+                embed = await make_item_embed(item)
+                self.embed_cache[index] = embed
+            # Set the footer on each show, since the count can shrink after
+            # the embed was cached.
+            embed.set_footer(text=f"Item {index + 1}/{self.count}")
+            return embed
 
     def update_buttons(self) -> None:
         self.previous.disabled = self.index <= 0

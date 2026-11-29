@@ -87,7 +87,8 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
         embeds = [disnake.Embed(title=str(index)) for index in range(23)]
         built = alerts.broadcast({1: "ping"}, embeds=embeds)
         self.assertEqual([len(alert.embeds) for alert in built], [10, 10, 3])
-        self.assertEqual({alert.content for alert in built}, {"ping"})
+        # Only the first message pings, so one broadcast pings once.
+        self.assertEqual([alert.content for alert in built], ["ping", "", ""])
 
     async def test_long_embed_fits_discord_limits(self) -> None:
         embed = disnake.Embed(title="t" * 300, description="d" * 5000)
@@ -221,7 +222,8 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
         assert command is not None
         await command.callback(inter, message)
         self.assertEqual(inter.marker, 42)
-        inter.send.assert_not_awaited()
+        # A successful run answers the deferred response.
+        inter.send.assert_awaited_once_with("Code ran without errors.")
         await bot.close()
 
     def test_log_formatter_redacts_exception_text(self) -> None:
@@ -274,7 +276,11 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
             created_at=None,
             channel=Mock(send=AsyncMock()),
             author=Mock(
-                bot=False, display_name="User", id=1, color=None, display_avatar=None
+                bot=False,
+                display_name="User",
+                id=1,
+                color=disnake.Colour(0),
+                display_avatar=None,
             ),
         )
         cog = LoggerCog(support.make_bot())
@@ -286,6 +292,9 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
         assert send.await_args is not None
         self.assertNotIn("files", send.await_args.kwargs)
         self.assertEqual(send.await_args.kwargs["embed"].fields[0].value, "link")
+        self.assertEqual(
+            send.await_args.kwargs["embed"].color.value, constants.DEFAULT_EMBED_COLOR
+        )
         message.channel.send.assert_awaited_once_with(DM_NOTICE)
         cog.dm_notices.set_and_save.assert_awaited_once_with("1", True)
         cog.dm_notices.__contains__.return_value = True

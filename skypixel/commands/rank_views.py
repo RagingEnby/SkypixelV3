@@ -1,5 +1,3 @@
-from contextlib import suppress
-
 import disnake
 
 from skypixel import embed_utils
@@ -42,13 +40,22 @@ class GotoPageModal(disnake.ui.Modal):
                 ),
                 ephemeral=True,
             )
+        if self.view.is_finished():
+            # The view timed out while the modal was open. Turning its buttons
+            # back on would leave buttons that fail when clicked.
+            return await inter.response.send_message(
+                embed=embed_utils.make_error(
+                    "Expired", "This list has expired. Run the command again."
+                ),
+                ephemeral=True,
+            )
         self.view.page = page - 1
         self.view.update_buttons()
-        await inter.response.defer()
-        with suppress(disnake.NotFound, disnake.HTTPException):
-            await self.view.inter.edit_original_message(
-                embed=self.view.embeds[self.view.page], view=self.view
-            )
+        # The modal came from a button, so its own interaction can edit the
+        # message. The original command token expires after 15 minutes.
+        await inter.response.edit_message(
+            embed=self.view.embeds[self.view.page], view=self.view
+        )
 
 
 class RankListView(OwnedView):

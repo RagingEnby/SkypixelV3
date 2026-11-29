@@ -277,9 +277,26 @@ class ViewTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(view.stop)
         view.index = 1
         self.assertIsNone(await view.get_current_embed())
-        self.assertEqual((view.index, view.count), (0, 1))
+        # Both souls are gone, so the view steps back through each index.
+        self.assertEqual((view.index, view.count), (0, 0))
         self.assertTrue(view.next.disabled)
         self.assertTrue(view.previous.disabled)
+
+    async def test_removed_soul_shows_the_last_soul_that_exists(self) -> None:
+        cursor = Mock(next=AsyncMock(side_effect=[StopAsyncIteration, {"_id": "a"}]))
+        cursor.sort.return_value = cursor
+        view = SoulSearchView(
+            {}, 2, disnake.Embed(), Mock(find=Mock(return_value=cursor)), Mock()
+        )
+        self.addCleanup(view.stop)
+        view.index = 1
+        with patch(
+            "skypixel.commands.item_views.make_item_embed", return_value=disnake.Embed()
+        ):
+            embed = await view.get_current_embed()
+        assert embed is not None
+        self.assertEqual(embed.footer.text, "Item 1/1")
+        self.assertEqual((view.index, view.count), (0, 1))
 
     async def test_soul_page_cache_has_a_size_limit(self) -> None:
         cursor = Mock(next=AsyncMock(return_value={"_id": "item"}))
