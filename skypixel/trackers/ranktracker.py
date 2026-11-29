@@ -392,6 +392,10 @@ class RankTrackerCog(PollingCog):
                     )
                     return
                 logger.exception("Cannot update player %s in the rank watchlist.", uuid)
+            except mojang.PlayerNotFound:
+                # The rank API has no record of this player yet. This is not
+                # an error, so it should not log a traceback on every poll.
+                logger.warning("The rank API does not know watched player %s.", uuid)
             except (RequestException, KeyError, ValueError):  # fmt: skip
                 logger.exception("Cannot update player %s in the rank watchlist.", uuid)
 
