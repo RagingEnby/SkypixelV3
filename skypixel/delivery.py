@@ -106,6 +106,11 @@ async def send_to_channel(
             bot, channel_id, thread_id
         )
     else:
+        if channel is None:
+            # A subscription can name an archived thread, which is missing
+            # from the cache after a restart.
+            with suppress(disnake.HTTPException):
+                channel = await bot.fetch_channel(channel_id)
         # A subscription can name a thread directly. The startup check in
         # subscriptions.py accepts the same two types.
         target = (
