@@ -433,6 +433,25 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(state.to_dict(), {})
         self.assertEqual(state.remove_and_save.await_count, 2)
 
+    async def test_watchlist_scan_keeps_an_entry_changed_during_lookup(self) -> None:
+        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
+            support.make_database(), "rankwatchlist"
+        )
+        old: ranktracker.WatchEntry = {"rankname": None, "name": "A", "added_by": 1}
+        new: ranktracker.WatchEntry = {"rankname": None, "name": "A", "added_by": 2}
+        state.data = {"a": old}
+        cog = ranktracker.RankTrackerCog(support.make_bot())
+        cog.watch_list = state
+
+        async def lookup(uuid: str) -> str:
+            # An unwatch and a new watch land while the rank is fetched.
+            state.data = {"a": new}
+            return "rank"
+
+        with patch.object(ranktracker, "get_rankname", side_effect=lookup):
+            await cog.do_watchlist()
+        self.assertEqual(state.to_dict(), {"a": new})
+
     async def test_rank_poll_falls_back_to_raw_uuids_on_429(self) -> None:
         cog = ranktracker.RankTrackerCog(support.make_bot())
         before: dict[str, ranktracker.PlayerRank] = {
