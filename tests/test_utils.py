@@ -290,11 +290,12 @@ class LoggingTests(unittest.TestCase):
 
 class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
     async def test_attachments_are_linked_and_the_notice_is_sent_once(self) -> None:
-        attachment = Mock(url="link", to_file=AsyncMock())
+        attachment = Mock(url="link", filename="a.png", to_file=AsyncMock())
+        second = Mock(url="x" * 600, filename="b.png", to_file=AsyncMock())
         message = Mock(
             content="",
             guild=None,
-            attachments=[attachment],
+            attachments=[attachment, second],
             created_at=None,
             channel=Mock(send=AsyncMock()),
             author=Mock(
@@ -313,7 +314,10 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
         attachment.to_file.assert_not_awaited()
         assert send.await_args is not None
         self.assertNotIn("files", send.await_args.kwargs)
-        self.assertEqual(send.await_args.kwargs["embed"].fields[0].value, "link")
+        self.assertEqual(
+            [(f.name, f.value) for f in send.await_args.kwargs["embed"].fields],
+            [("a.png", "link"), ("b.png", "x" * 600)],
+        )
         self.assertEqual(
             send.await_args.kwargs["embed"].color.value, constants.DEFAULT_EMBED_COLOR
         )

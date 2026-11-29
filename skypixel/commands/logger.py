@@ -163,11 +163,11 @@ class LoggerCog(commands.Cog):
         )
         # Link attachments instead of uploading copies. The links stay on
         # Discord's servers, so the log never holds files the user deleted.
-        if message.attachments:
+        # Each link gets its own field. Signed CDN links are about 200
+        # characters, so a few in one field would pass the 1024 limit and be cut.
+        for attachment in message.attachments:
             embed.add_field(
-                name="Attachments",
-                value="\n".join(attachment.url for attachment in message.attachments),
-                inline=False,
+                name=attachment.filename, value=attachment.url, inline=False
             )
         await delivery.send_to_channel(self.bot, constants.DM_LOG_CHANNEL, embed=embed)
         await self.send_dm_notice(message)
