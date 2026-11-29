@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 import disnake
 
-from skypixel import constants, utils
+from skypixel import constants, subscriptions, utils
 from skypixel.clients import http, hypixel
 from skypixel.domain.types import JSON
 from skypixel.storage.json_store import JsonWrapper
@@ -55,7 +55,7 @@ async def get_fire_sales() -> dict[str, FireSale]:
 
 
 async def send(bot: SkypixelBot, embeds: list[disnake.Embed]) -> None:
-    await utils.broadcast(bot, constants.FIRE_SALE_TRACKER_CHANNELS, embeds=embeds)
+    await utils.broadcast(bot, subscriptions.current().fire_sale, embeds=embeds)
 
 
 class FireSaleTrackerCog(PollingCog):

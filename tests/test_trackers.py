@@ -11,7 +11,7 @@ from curl_cffi.requests.exceptions import HTTPError
 from dns.resolver import LifetimeTimeout
 
 import tests.support as support
-from skypixel import app
+from skypixel import app, subscriptions
 from skypixel.clients import http, minecraft
 from skypixel.domain.types import JSON, Document
 from skypixel.storage.json_store import JsonWrapper
@@ -1113,7 +1113,9 @@ class RankChangeAlertTests(unittest.IsolatedAsyncioTestCase):
         cog = ranktracker.RankTrackerCog(support.make_bot())
         channels = {"youtube": {1: "a", 2: "b"}, "staff": {2: "c", 3: "d"}}
         with (
-            patch.object(ranktracker.constants, "RANK_TRACKER_CHANNELS", channels),
+            patch.object(
+                subscriptions, "_current", subscriptions.Subscriptions(rank=channels)
+            ),
             patch.object(
                 ranktracker.utils, "broadcast", new_callable=AsyncMock
             ) as broadcast,

@@ -9,7 +9,7 @@ from typing import Any, Protocol, runtime_checkable
 import disnake
 from disnake.ext import commands
 
-from skypixel import checks, constants
+from skypixel import checks, constants, subscriptions
 from skypixel.clients import http, hypixel, mojang
 from skypixel.commands import owner
 from skypixel.log_setup import configure_logging
@@ -51,6 +51,7 @@ class SkypixelBot(commands.InteractionBot):
             self, settings.storage_dir / "notifications.json"
         )
         self._notification_task: asyncio.Task[None] | None = None
+        self._subscriptions_checked: bool = False
 
     async def close(self) -> None:
         async with self._close_lock:
@@ -98,6 +99,9 @@ class SkypixelBot(commands.InteractionBot):
             self._notification_task = asyncio.create_task(
                 self.notifications.run(), name="skypixel-notifications"
             )
+        if not self._subscriptions_checked:
+            self._subscriptions_checked = True
+            subscriptions.check_channels(self)
 
 
 def load_cogs() -> list[type[commands.Cog]]:
@@ -153,6 +157,7 @@ def create_bot(settings: Settings, **kwargs: Any) -> SkypixelBot:  # noqa: ANN40
 async def run() -> None:
     settings = Settings.load()
     settings.validate()
+    subscriptions.install(subscriptions.load())
     secrets: tuple[str, ...] = (settings.bot_token, settings.mongodb_uri)
     configure_logging(settings.storage_dir, secrets=secrets)
     if error_inbox_client is not None:

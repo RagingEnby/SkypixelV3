@@ -9,7 +9,7 @@ import disnake
 from curl_cffi.requests.exceptions import HTTPError, RequestException
 from disnake.ext import commands
 
-from skypixel import constants, utils
+from skypixel import constants, subscriptions, utils
 from skypixel.clients import http, mojang
 from skypixel.clients.shared import SharedRequests
 from skypixel.commands.rank_views import RankListView
@@ -162,17 +162,17 @@ async def get_rank_list(rank: SpecialRank) -> list[RankPlayer]:
 
 
 async def edit_stat_channels(bot: SkypixelBot, rank_data: RankLists) -> None:
+    rank_channels = subscriptions.current().rank
     rank_data = rank_data.copy()
     rank_data["special"] = [
         player
         for key, players in rank_data.items()
-        if key not in constants.RANK_TRACKER_CHANNELS
+        if key not in rank_channels
         for player in players
     ]
     tasks: list[Awaitable[disnake.TextChannel | None]] = []
-    for rank in constants.RANK_TRACKER_CHANNELS:
+    for rank, channels in rank_channels.items():
         players = rank_data.get(rank, [])
-        channels = constants.RANK_TRACKER_CHANNELS[rank]
         for channel_id in channels:
             channel = bot.get_channel(channel_id)
             name = f"{rank}-{len(players)}"
@@ -253,11 +253,10 @@ async def send(
     embed: disnake.Embed,
     ping: bool = True,
 ) -> None:
-    if rank not in constants.RANK_TRACKER_CHANNELS:
+    rank_channels = subscriptions.current().rank
+    if rank not in rank_channels:
         rank = "special"
-    await utils.broadcast(
-        bot, constants.RANK_TRACKER_CHANNELS[rank], embed=embed, ping=ping
-    )
+    await utils.broadcast(bot, rank_channels[rank], embed=embed, ping=ping)
 
 
 def shrunken_ranks(
@@ -352,10 +351,11 @@ class RankTrackerCog(PollingCog):
             f"to {format_rank(after)} rank!",
         )
         logger.info("rank tracker alert: %s", embed.title)
+        rank_channels = subscriptions.current().rank
         channels: dict[int, str] = {}
         for rank in (before, after):
-            key = rank if rank in constants.RANK_TRACKER_CHANNELS else "special"
-            channels.update(constants.RANK_TRACKER_CHANNELS[key])
+            key = rank if rank in rank_channels else "special"
+            channels.update(rank_channels[key])
         await utils.broadcast(self.bot, channels, embed=embed)
 
     async def on_rank_remove(self, uuid: str, name: str, rank: str) -> None:

@@ -7,7 +7,7 @@ from curl_cffi.requests.exceptions import RequestException
 from dns.exception import DNSException
 from mcstatus.responses import JavaStatusResponse
 
-from skypixel import constants, utils
+from skypixel import constants, subscriptions, utils
 from skypixel.clients import http, minecraft
 from skypixel.storage.json_store import JsonWrapper
 from skypixel.trackers.base import PollingCog
@@ -51,7 +51,7 @@ async def get_motd() -> list[str]:
 
 
 async def send(bot: SkypixelBot, embed: disnake.Embed, ping: bool = True) -> None:
-    await utils.broadcast(bot, constants.MOTD_TRACKER_CHANNELS, embed=embed, ping=ping)
+    await utils.broadcast(bot, subscriptions.current().motd, embed=embed, ping=ping)
 
 
 class MotdTrackerCog(PollingCog):
