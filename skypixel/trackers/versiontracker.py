@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 import disnake
 
-from skypixel import constants, subscriptions, utils
+from skypixel import alerts, constants, embed_utils, subscriptions
 from skypixel.clients import http
 from skypixel.storage.database import Alert, TrackerState
 from skypixel.trackers.base import PollingCog
@@ -26,7 +26,7 @@ async def get_version() -> str:
 
 
 def send(embed: disnake.Embed) -> list[Alert]:
-    return utils.broadcast(subscriptions.current().version, embed=embed)
+    return alerts.broadcast(subscriptions.current().version, embed=embed)
 
 
 class VersionTrackerCog(PollingCog):
@@ -39,7 +39,7 @@ class VersionTrackerCog(PollingCog):
             logger.warning("The saved SkyBlock version is empty.")
 
     def on_version_change(self, before: str, after: str) -> list[Alert]:
-        embed = utils.add_footer(
+        embed = embed_utils.add_footer(
             disnake.Embed(
                 title="SkyBlock has updated!",
                 description=f"`{before}` ➡ `{after}`",

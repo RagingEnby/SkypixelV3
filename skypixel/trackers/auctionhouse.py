@@ -2,13 +2,14 @@ import asyncio
 import logging
 import sqlite3
 import time
-from collections.abc import Awaitable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, NotRequired, TypedDict
 
 import disnake
 from curl_cffi.requests.exceptions import RequestException
 
-from skypixel import constants, utils
+from skypixel import alerts, constants, embed_utils, formatting
 from skypixel.clients import http, mojang
 from skypixel.domain import colors
 from skypixel.domain.nbt import ItemDecodeError, NBTData, decode_single
@@ -130,7 +131,7 @@ def item_timestamp(attributes: Mapping[str, NBTData]) -> int | None:
         return None
     if not isinstance(value, str | int):
         raise ValueError("The item timestamp is not text or a number.")
-    return utils.normalize_timestamp(value)
+    return formatting.normalize_timestamp(value)
 
 
 def decode_items(auctions: list[Auction]) -> list[Item | None]:
@@ -167,7 +168,7 @@ async def make_auction_embed(auction: Auction, item: Item) -> disnake.Embed:
     )
     damage = item.get("Damage")
     embed.set_thumbnail(
-        utils.get_item_image(
+        embed_utils.get_item_image(
             # The URL formats any id with str(), so convert it the same way.
             item_id=str(optional_compound(tag, "ExtraAttributes").get("id", "DIRT")),
             color=f"{color & 0xFFFFFF:06X}" if color is not None else None,
@@ -177,7 +178,7 @@ async def make_auction_embed(auction: Auction, item: Item) -> disnake.Embed:
     embed.set_footer(text="/viewauction " + auction_text(auction, "uuid"))
     embed.add_field(
         name="Price" if auction["bin"] else "Starting Bid",
-        value=utils.numerize(auction_number(auction, "starting_bid")),
+        value=formatting.numerize(auction_number(auction, "starting_bid")),
         inline=True,
     )
     if not auction["bin"]:
@@ -201,13 +202,68 @@ async def make_auction_embed(auction: Auction, item: Item) -> disnake.Embed:
     return embed
 
 
+@dataclass(frozen=True)
+class AuctionInfo:
+    """The fields of an auction that the alert rules read."""
+
+    auction: Auction
+    item: Item
+    extra_attributes: Item
+    item_id: str | None
+    timestamp: int | None
+    hex_code: str | None
+    exotic_type: colors.ExoticType | None
+    edition: int | None
+    accessory: bool
+
+    @classmethod
+    def read(cls, auction: Auction, item: Item) -> AuctionInfo:
+        attributes = extra_attributes(item)
+        item_id = attributes.get("id")
+        color = item_color(item)
+        hex_code = f"{color & 0xFFFFFF:06X}" if color is not None else None
+        edition = attributes.get("edition", attributes.get("basket_edition"))
+        if edition and not isinstance(edition, int):
+            raise ValueError("The item edition is not a number.")
+        categories = auction.get("categories", [])
+        return cls(
+            auction=auction,
+            item=item,
+            extra_attributes=attributes,
+            item_id=item_id if isinstance(item_id, str) else None,
+            timestamp=item_timestamp(attributes),
+            hex_code=hex_code,
+            exotic_type=colors.get_exotic_type(item_id, hex_code)
+            if isinstance(item_id, str)
+            and item_id
+            and hex_code
+            and not attributes.get("dye_item")
+            else None,
+            edition=edition if isinstance(edition, int) else None,
+            accessory=auction.get("category") == "accessories"
+            or (isinstance(categories, list) and "accessories" in categories),
+        )
+
+
+async def add_origin_tag(embed: disnake.Embed, info: AuctionInfo) -> None:
+    embed.add_field(
+        name="Origin Tag", value=info.extra_attributes["originTag"], inline=True
+    )
+
+
+async def add_reforge(embed: disnake.Embed, info: AuctionInfo) -> None:
+    embed.add_field(
+        name="Reforge", value=info.extra_attributes["modifier"], inline=True
+    )
+
+
 async def poi_author_name(uuid: str) -> str:
     """Return the seller's rank name, or their plain username if that fails.
 
     A failed rank lookup should not drop the auction alert.
     """
     try:
-        return utils.remove_color_codes(await ranktracker.get_rankname(uuid))
+        return formatting.remove_color_codes(await ranktracker.get_rankname(uuid))
     except (RequestException, ValueError, mojang.PlayerNotFound):  # fmt: skip
         logger.warning("Cannot load the rank name of %s. Using the username.", uuid)
     try:
@@ -217,157 +273,190 @@ async def poi_author_name(uuid: str) -> str:
     return uuid
 
 
-class AHListener:
-    """Build the alerts for one auction. Each method returns its alerts."""
+async def show_rankname(embed: disnake.Embed, info: AuctionInfo) -> None:
+    rankname: str = await poi_author_name(auction_text(info.auction, "auctioneer"))
+    embed.set_author(
+        name=rankname,
+        icon_url=constants.MC_HEAD_IMAGE.format(info.auction["auctioneer"]),
+    )
 
-    async def on_admin_spawned_auction(
-        self, auction: Auction, item: Item
-    ) -> list[Alert]:
-        embed = await make_auction_embed(auction, item)
+
+async def add_created_at(embed: disnake.Embed, info: AuctionInfo) -> None:
+    embed.add_field(
+        name="Created At",
+        value=f"<t:{info.timestamp}>\n-# <t:{info.timestamp}:R>",
+        inline=True,
+    )
+
+
+async def add_seymour_matches(embed: disnake.Embed, info: AuctionInfo) -> None:
+    assert info.hex_code is not None
+    embed.add_field(name="Hex Code", value=f"#{info.hex_code}", inline=True)
+    assert info.item_id is not None
+    armor_type = constants.SEYMOUR_IDS[info.item_id]
+    top_5 = colors.get_top_5(armor_type, info.hex_code)
+    embed.description = (
+        "```\n" + "\n".join([f"{k}: {round(v, 2)}" for k, v in top_5.items()]) + "```"
+    )
+
+
+async def add_exotic_type(embed: disnake.Embed, info: AuctionInfo) -> None:
+    assert info.exotic_type is not None
+    embed.add_field(name="Hex Code", value=f"#{info.hex_code}")
+    embed.add_field(
+        name="Exotic Type",
+        value=info.exotic_type.replace("_", " ").title(),
+        inline=True,
+    )
+
+
+async def describe_cake_soul(embed: disnake.Embed, info: AuctionInfo) -> str:
+    auction, item = info.auction, info.item
+    damage = item.get("Damage")
+    dye_data = constants.MINECRAFT_DYES.get(damage) if isinstance(damage, int) else None
+    if dye_data:
+        embed.title = dye_data["colorName"].title() + " Cake Soul"
+        embed.color = dye_data["hex"]
+    cake_owner = item_text(info.extra_attributes, "cake_owner") or "None"
+    embed.add_field(
+        name="Cake Owner",
+        value=formatting.remove_color_codes(cake_owner),
+        inline=True,
+    )
+    pings: list[str] = []
+    if (
+        auction["bin"]
+        and auction_number(auction, "starting_bid") <= 7_500_000
+        and dye_data
+        and dye_data["colorName"] == "red"
+    ):
+        pings.append(f"<@&{constants.CHEAP_RED_SOUL_ROLE}>")
+    if auction["bin"] and auction_number(auction, "starting_bid") <= 5_000_000:
+        pings.append(f"<@&{constants.CHEAP_SOUL_ROLE}>")
+    return " ".join(pings)
+
+
+async def add_edition(embed: disnake.Embed, info: AuctionInfo) -> None:
+    assert info.edition is not None
+    embed.add_field(
+        name="Edition", value=f"#{formatting.commaize(info.edition)}", inline=True
+    )
+    recipient_name = item_text(info.extra_attributes, "recipient_name")
+    if recipient_name:
         embed.add_field(
-            name="Origin Tag",
-            value=compound(compound(item, "tag"), "ExtraAttributes")["originTag"],
+            name="Recipient Name",
+            value=formatting.esc_mrkdwn(formatting.remove_color_codes(recipient_name)),
             inline=True,
         )
-        return [utils.make_alert(constants.ADMIN_SPAWNED_ITEMS_CHANNEL, embed=embed)]
+    if info.timestamp:
+        await add_created_at(embed, info)
 
-    async def on_og_reforge_auction(self, auction: Auction, item: Item) -> list[Alert]:
-        embed = await make_auction_embed(auction, item)
-        embed.add_field(
-            name="Reforge",
-            value=compound(compound(item, "tag"), "ExtraAttributes")["modifier"],
-            inline=True,
-        )
-        return [utils.make_alert(constants.OG_REFORGES_CHANNEL, embed=embed)]
 
-    async def on_semi_og_reforge_auction(
-        self, auction: Auction, item: Item
-    ) -> list[Alert]:
-        embed = await make_auction_embed(auction, item)
-        embed.add_field(
-            name="Reforge",
-            value=compound(compound(item, "tag"), "ExtraAttributes")["modifier"],
-            inline=True,
-        )
-        return [utils.make_alert(constants.SEMI_OG_REFORGES_CHANNEL, embed=embed)]
+def exotic_thread(info: AuctionInfo) -> tuple[int, int] | None:
+    assert info.exotic_type is not None
+    thread_id = constants.EXOTIC_AUCTIONS_THREADS.get(info.exotic_type)
+    if not thread_id:
+        return None
+    return constants.EXOTIC_AUCTIONS_THREADS_PARENT, thread_id
 
-    async def on_poi_auction(self, auction: Auction, item: Item) -> list[Alert]:
-        rankname: str = await poi_author_name(auction_text(auction, "auctioneer"))
-        embed = await make_auction_embed(auction, item)
-        embed.set_author(
-            name=rankname,
-            icon_url=constants.MC_HEAD_IMAGE.format(auction["auctioneer"]),
-        )
-        return [utils.make_alert(constants.POI_AUCTIONS_CHANNEL, embed=embed)]
 
-    async def on_old_item_auction(
-        self, auction: Auction, item: Item, timestamp: int
-    ) -> list[Alert]:
-        embed = await make_auction_embed(auction, item)
-        embed.add_field(
-            name="Created At",
-            value=f"<t:{timestamp}>\n-# <t:{timestamp}:R>",
-            inline=True,
-        )
-        return [utils.make_alert(constants.OLD_ITEM_AUCTIONS_CHANNEL, embed=embed)]
+@dataclass(frozen=True)
+class Rule:
+    """One auction alert: when it fires, where it goes, and what it adds.
 
-    async def on_seymour_auction(
-        self, auction: Auction, item: Item, hex_code: str
-    ) -> list[Alert]:
-        embed = await make_auction_embed(auction, item)
-        embed.add_field(name="Hex Code", value=f"#{hex_code}", inline=True)
-        item_id = compound(compound(item, "tag"), "ExtraAttributes")["id"]
-        if not isinstance(item_id, str):
-            raise ValueError("The item id is not text.")
-        armor_type = constants.SEYMOUR_IDS[item_id]
-        top_5 = colors.get_top_5(armor_type, hex_code)
-        embed.description = (
-            "```\n"
-            + "\n".join([f"{k}: {round(v, 2)}" for k, v in top_5.items()])
-            + "```"
-        )
-        return [utils.make_alert(constants.SEYMOUR_AUCTIONS_CHANNEL, embed=embed)]
+    decorate changes the shared auction embed and may return the message
+    text, such as role pings. thread returns an extra (parent channel, thread)
+    destination for the same message.
+    """
 
-    async def on_exotic_auction(
-        self,
-        auction: Auction,
-        item: Item,
-        exotic_type: colors.ExoticType,
-        hex_code: str,
-    ) -> list[Alert]:
-        embed = await make_auction_embed(auction, item)
-        embed.add_field(name="Hex Code", value=f"#{hex_code}")
-        embed.add_field(
-            name="Exotic Type", value=exotic_type.replace("_", " ").title(), inline=True
-        )
-        alerts: list[Alert] = [
-            utils.make_alert(constants.EXOTIC_AUCTIONS_CHANNEL, embed=embed)
-        ]
-        thread_id = constants.EXOTIC_AUCTIONS_THREADS.get(exotic_type)
-        if thread_id:
-            alerts.append(
-                utils.make_alert(
-                    constants.EXOTIC_AUCTIONS_THREADS_PARENT,
-                    thread_id=thread_id,
-                    embed=embed,
-                )
-            )
-        return alerts
+    name: str
+    matches: Callable[[AuctionInfo], object]
+    channel: int
+    decorate: Callable[[disnake.Embed, AuctionInfo], Awaitable[str | None]]
+    thread: Callable[[AuctionInfo], tuple[int, int] | None] | None = None
 
-    async def on_cake_soul_auction(self, auction: Auction, item: Item) -> list[Alert]:
-        embed = await make_auction_embed(auction, item)
-        damage = item.get("Damage")
-        dye_data = (
-            constants.MINECRAFT_DYES.get(damage) if isinstance(damage, int) else None
-        )
-        if dye_data:
-            embed.title = dye_data["colorName"].title() + " Cake Soul"
-            embed.color = dye_data["hex"]
-        cake_owner = item_text(extra_attributes(item), "cake_owner") or "None"
-        embed.add_field(
-            name="Cake Owner", value=utils.remove_color_codes(cake_owner), inline=True
-        )
-        pings: list[str] = []
-        if (
-            auction["bin"]
-            and auction_number(auction, "starting_bid") <= 7_500_000
-            and dye_data
-            and dye_data["colorName"] == "red"
-        ):
-            pings.append(f"<@&{constants.CHEAP_RED_SOUL_ROLE}>")
-        if auction["bin"] and auction_number(auction, "starting_bid") <= 5_000_000:
-            pings.append(f"<@&{constants.CHEAP_SOUL_ROLE}>")
-        return [
-            utils.make_alert(
-                constants.CAKE_SOUL_AUCTIONS_CHANNEL, " ".join(pings), embed=embed
-            )
-        ]
 
-    async def on_editioned_auction(
-        self,
-        auction: Auction,
-        item: Item,
-        edition: int,
-        timestamp: int | None,
-    ) -> list[Alert]:
-        embed = await make_auction_embed(auction, item)
-        embed.add_field(
-            name="Edition", value=f"#{utils.commaize(edition)}", inline=True
+RULES: tuple[Rule, ...] = (
+    Rule(
+        "admin_spawned",
+        lambda info: (
+            info.extra_attributes.get("originTag") in constants.ADMIN_ORIGIN_TAGS
+        ),
+        constants.ADMIN_SPAWNED_ITEMS_CHANNEL,
+        add_origin_tag,
+    ),
+    Rule(
+        "og_reforge",
+        lambda info: (
+            not info.accessory
+            and info.extra_attributes.get("modifier") in constants.OG_REFORGES
+        ),
+        constants.OG_REFORGES_CHANNEL,
+        add_reforge,
+    ),
+    Rule(
+        "semi_og_reforge",
+        lambda info: (
+            info.accessory and info.extra_attributes.get("modifier", "none") != "none"
+        ),
+        constants.SEMI_OG_REFORGES_CHANNEL,
+        add_reforge,
+    ),
+    Rule(
+        "poi",
+        lambda info: info.auction["auctioneer"] in ranktracker.POI_UUIDS,
+        constants.POI_AUCTIONS_CHANNEL,
+        show_rankname,
+    ),
+    Rule(
+        "old_item",
+        lambda info: (
+            info.timestamp
+            and info.timestamp <= 1575910800
+            and auction_number(info.auction, "starting_bid") <= 100_000_000
+        ),
+        constants.OLD_ITEM_AUCTIONS_CHANNEL,
+        add_created_at,
+    ),
+    Rule(
+        "seymour",
+        lambda info: info.item_id in constants.SEYMOUR_IDS and info.hex_code,
+        constants.SEYMOUR_AUCTIONS_CHANNEL,
+        add_seymour_matches,
+    ),
+    Rule(
+        "exotic",
+        lambda info: info.exotic_type and info.hex_code,
+        constants.EXOTIC_AUCTIONS_CHANNEL,
+        add_exotic_type,
+        thread=exotic_thread,
+    ),
+    Rule(
+        "cake_soul",
+        lambda info: info.item_id == "CAKE_SOUL",
+        constants.CAKE_SOUL_AUCTIONS_CHANNEL,
+        describe_cake_soul,
+    ),
+    Rule(
+        "editioned",
+        lambda info: info.edition and info.edition > 0,
+        constants.EDITIONED_AUCTIONS_CHANNEL,
+        add_edition,
+    ),
+)
+
+
+async def build_alerts(rule: Rule, info: AuctionInfo) -> list[Alert]:
+    embed = await make_auction_embed(info.auction, info.item)
+    content = await rule.decorate(embed, info)
+    result: list[Alert] = [alerts.make_alert(rule.channel, content, embed=embed)]
+    thread = rule.thread(info) if rule.thread is not None else None
+    if thread is not None:
+        parent, thread_id = thread
+        result.append(
+            alerts.make_alert(parent, content, thread_id=thread_id, embed=embed)
         )
-        recipient_name = item_text(extra_attributes(item), "recipient_name")
-        if recipient_name:
-            embed.add_field(
-                name="Recipient Name",
-                value=utils.esc_mrkdwn(utils.remove_color_codes(recipient_name)),
-                inline=True,
-            )
-        if timestamp:
-            embed.add_field(
-                name="Created At",
-                value=f"<t:{timestamp}>\n-# <t:{timestamp}:R>",
-                inline=True,
-            )
-        return [utils.make_alert(constants.EDITIONED_AUCTIONS_CHANNEL, embed=embed)]
+    return result
 
 
 class AuctionTrackerCog(PollingCog):
@@ -391,8 +480,6 @@ class AuctionTrackerCog(PollingCog):
         self.last_scanned_ended: int = self._load_cursor("ended", fresh)
         self._scan_semaphore: asyncio.Semaphore = asyncio.Semaphore(20)
         self._late_polls: dict[str, int] = {"active": 0, "ended": 0}
-        # Not "listener", which would hide disnake's Cog.listener decorator.
-        self.alerts: AHListener = AHListener()
 
     def _load_cursor(self, name: str, fresh: float) -> int:
         cursor: object = self.cursors.get(name)
@@ -440,67 +527,21 @@ class AuctionTrackerCog(PollingCog):
         self.log_auction(auction, item, ended=False)
         if not new:
             return []
-        attributes = extra_attributes(item)
-        if not attributes.get("uuid"):
+        if not extra_attributes(item).get("uuid"):
             return []
-        item_id = attributes.get("id")
-        timestamp = item_timestamp(attributes)
-        color = item_color(item)
-        hex_code = f"{color & 0xFFFFFF:06X}" if color is not None else None
-        exotic_type = (
-            colors.get_exotic_type(item_id, hex_code)
-            if isinstance(item_id, str)
-            and item_id
-            and hex_code
-            and not attributes.get("dye_item")
-            else None
-        )
-        edition = attributes.get("edition", attributes.get("basket_edition"))
-        if edition and not isinstance(edition, int):
-            raise ValueError("The item edition is not a number.")
-        categories = auction.get("categories", [])
-        accessory = auction.get("category") == "accessories" or (
-            isinstance(categories, list) and "accessories" in categories
-        )
-        tasks: list[Awaitable[list[Alert]]] = []
-
-        if attributes.get("originTag") in constants.ADMIN_ORIGIN_TAGS:
-            tasks.append(self.alerts.on_admin_spawned_auction(auction, item))
-        if not accessory and attributes.get("modifier") in constants.OG_REFORGES:
-            tasks.append(self.alerts.on_og_reforge_auction(auction, item))
-        if accessory and attributes.get("modifier", "none") != "none":
-            tasks.append(self.alerts.on_semi_og_reforge_auction(auction, item))
-        if auction["auctioneer"] in ranktracker.POI_UUIDS:
-            tasks.append(self.alerts.on_poi_auction(auction, item))
-        if (
-            timestamp
-            and timestamp <= 1575910800
-            and auction_number(auction, "starting_bid") <= 100_000_000
-        ):
-            tasks.append(self.alerts.on_old_item_auction(auction, item, timestamp))
-        if item_id in constants.SEYMOUR_IDS and hex_code:
-            tasks.append(self.alerts.on_seymour_auction(auction, item, hex_code))
-        if exotic_type and hex_code:
-            tasks.append(
-                self.alerts.on_exotic_auction(auction, item, exotic_type, hex_code)
-            )
-        if item_id == "CAKE_SOUL":
-            tasks.append(self.alerts.on_cake_soul_auction(auction, item))
-        if isinstance(edition, int) and edition > 0:
-            tasks.append(
-                self.alerts.on_editioned_auction(auction, item, edition, timestamp)
-            )
+        info = AuctionInfo.read(auction, item)
+        tasks = [build_alerts(rule, info) for rule in RULES if rule.matches(info)]
         # One failed alert, such as a failed rank lookup, must not drop the
         # other alerts for the same auction.
-        alerts: list[Alert] = []
-        for result in await asyncio.gather(*tasks, return_exceptions=True):
-            if isinstance(result, Exception):
-                logger.error("Cannot process auction record.", exc_info=result)
-            elif isinstance(result, BaseException):
-                raise result
+        result: list[Alert] = []
+        for outcome in await asyncio.gather(*tasks, return_exceptions=True):
+            if isinstance(outcome, Exception):
+                logger.error("Cannot process auction record.", exc_info=outcome)
+            elif isinstance(outcome, BaseException):
+                raise outcome
             else:
-                alerts += result
-        return alerts
+                result += outcome
+        return result
 
     async def on_auction_end(self, auction: Auction, item: Item) -> None:
         self.log_auction(auction, item, ended=True)
@@ -562,7 +603,7 @@ class AuctionTrackerCog(PollingCog):
                 # more threads would not decode faster.
                 items = await asyncio.to_thread(decode_items, auctions)
                 decoded_pages.append((auctions, items))
-            alerts: list[Alert] = []
+            new_alerts: list[Alert] = []
             for auctions, items in decoded_pages:
                 results = await finish_tasks(
                     *[
@@ -575,13 +616,13 @@ class AuctionTrackerCog(PollingCog):
                         for a, item in zip(auctions, items, strict=True)
                     ]
                 )
-                alerts += [alert for result in results for alert in result]
+                new_alerts += [alert for result in results for alert in result]
             # Save the alerts with the cursor that skips their auctions. If the
             # save fails, the cursor stays put and the next scan finds them again.
             scanned = self.last_scanned_active
             self.last_scanned_active = page_0["lastUpdated"]
             try:
-                await self.save_cursors(alerts)
+                await self.save_cursors(new_alerts)
             except BaseException:
                 self.last_scanned_active = scanned
                 raise

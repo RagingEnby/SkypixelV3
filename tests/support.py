@@ -36,6 +36,7 @@ ITEMS: list[SkyblockItem] = [
 ]
 
 
+from skypixel.services import Services  # noqa: E402
 from skypixel.settings import Settings  # noqa: E402
 
 SETTINGS = Settings.load()
@@ -78,6 +79,7 @@ def queued_alerts(database: Database) -> list[Alert]:
 def make_bot(**kwargs: object) -> Mock:
     """Return a mock bot with the test settings and an empty state database."""
     kwargs.setdefault("database", make_database())
+    kwargs.setdefault("services", Services(SETTINGS))
     bot = Mock(settings=SETTINGS)
     bot.configure_mock(**kwargs)
     return bot

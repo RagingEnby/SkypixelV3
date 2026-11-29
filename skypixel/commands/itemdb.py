@@ -6,10 +6,10 @@ from typing import TYPE_CHECKING
 import disnake
 from disnake.ext import commands
 
-from skypixel import constants, utils
+from skypixel import constants, delivery, embed_utils, formatting
 from skypixel.clients import hypixel
 from skypixel.commands.item_views import SoulSearchView, make_item_embed, make_item_view
-from skypixel.domain.items import PrefixRank, make_player_regex, search_souls_query
+from skypixel.domain.items import PrefixRank, player_filter, search_souls_query
 from skypixel.domain.types import JSON, Document
 from skypixel.storage.items import ItemRepository
 
@@ -48,9 +48,27 @@ def find_memento(text: str) -> str | None:
     return None
 
 
+def gift_query(
+    item_id: str,
+    sender_field: str,
+    edition: int | None,
+    sender_rank: PrefixRank | None,
+    sender_name: str | None,
+    recipient_rank: PrefixRank | None,
+    recipient_name: str | None,
+) -> Document:
+    """Build the query for an edition item sent from one player to another."""
+    return {
+        "itemId": item_id,
+        "extraAttributes.edition": edition,
+        sender_field: player_filter(sender_rank, sender_name),
+        "extraAttributes.recipient_name": player_filter(recipient_rank, recipient_name),
+    }
+
+
 class ItemDBCog(commands.Cog):
     def __init__(self, bot: SkypixelBot) -> None:
-        self.item_db: ItemRepository = ItemRepository(bot.settings.mongodb_uri)
+        self.item_db: ItemRepository = bot.services.item_db
         self.bot: SkypixelBot = bot
 
     async def do_search_command(
@@ -61,19 +79,19 @@ class ItemDBCog(commands.Cog):
     ) -> None:
         # The owner's search command passes parsed JSON, which can be any type.
         if not isinstance(query, dict):
-            return await utils.send_error(
+            return await delivery.send_error(
                 inter, "Invalid Query", "Provide a JSON object or an item UUID."
             )
         search_query: Document = {k: v for k, v in query.items() if v is not None}
         if len(search_query) == 1 and search_query.get("itemId"):
-            return await utils.send_error(
+            return await delivery.send_error(
                 inter, "Invalid Query", "You must provide search arguments!"
             )
         logger.info("searching item db for: %s", json.dumps(search_query, indent=2))
         results = await self.item_db.search(search_query, limit=limit)
         if not results:
             return await inter.send(
-                embed=utils.make_error(
+                embed=embed_utils.make_error(
                     "No Results Found",
                     "Your search yielded no items. Try broadening your search.",
                 )
@@ -105,7 +123,7 @@ class ItemDBCog(commands.Cog):
         query: A JSON query or an item UUID
         """
         if not await self.bot.is_owner(inter.author):
-            return await utils.send_error(
+            return await delivery.send_error(
                 inter, "Not Owner", "You must be the bot owner to use this command!"
             )
         try:
@@ -141,38 +159,32 @@ class ItemDBCog(commands.Cog):
         query = search_souls_query(
             {
                 "itemId": "CAKE_SOUL",
-                "extraAttributes.captured_player": make_player_regex(
+                "extraAttributes.captured_player": player_filter(
                     captured_rank, captured_player
-                )
-                if captured_player or captured_rank
-                else None,
-                "extraAttributes.initiator_player": make_player_regex(
+                ),
+                "extraAttributes.initiator_player": player_filter(
                     captured_by_rank, captured_by_name
-                )
-                if captured_by_name or captured_by_rank
-                else None,
-                "extraAttributes.cake_owner": make_player_regex(
+                ),
+                "extraAttributes.cake_owner": player_filter(
                     cake_owner_rank, cake_owner_name
-                )
-                if cake_owner_name or cake_owner_rank
-                else None,
+                ),
             }
         )
         results = await self.item_db.search_souls(query)
         logger.info(json.dumps(results, indent=2))
         if not results:
             return await inter.send(
-                embed=utils.make_error(
+                embed=embed_utils.make_error(
                     "No Results Found",
                     "No Cake Souls were found with this description.",
                 )
             )
-        embed = utils.add_footer(
+        embed = embed_utils.add_footer(
             disnake.Embed(
                 title="Soul Search Output", color=constants.DEFAULT_EMBED_COLOR
             )
         )
-        embed.set_thumbnail(utils.get_item_image("CAKE_SOUL"))
+        embed.set_thumbnail(embed_utils.get_item_image("CAKE_SOUL"))
         # Show the most common rank first.
         for rank, count in sorted(
             results.items(), key=lambda result: result[1], reverse=True
@@ -189,7 +201,7 @@ class ItemDBCog(commands.Cog):
             )
             item_embed = await view.get_current_embed()
             await inter.send(
-                embeds=utils.fit_embeds(
+                embeds=embed_utils.fit_embeds(
                     [i for i in [embed, item_embed] if i is not None]
                 ),
                 view=view,
@@ -199,7 +211,7 @@ class ItemDBCog(commands.Cog):
             embeds = [embed]
             if result is not None:
                 embeds.append(await make_item_embed(result))
-            await inter.send(embeds=utils.fit_embeds(embeds))
+            await inter.send(embeds=embed_utils.fit_embeds(embeds))
 
     @itemdb.sub_command(
         name="clay-search", description="Search the itemdb for a Builder's Clay"
@@ -224,18 +236,15 @@ class ItemDBCog(commands.Cog):
         """
         return await self.do_search_command(
             inter,
-            {
-                "itemId": "DUECES_BUILDER_CLAY",
-                "extraAttributes.edition": edition,
-                "extraAttributes.sender": make_player_regex(sender_rank, sender_name)
-                if sender_name or sender_rank
-                else None,
-                "extraAttributes.recipient_name": make_player_regex(
-                    recipient_rank, recipient_name
-                )
-                if recipient_name or recipient_rank
-                else None,
-            },
+            gift_query(
+                "DUECES_BUILDER_CLAY",
+                "extraAttributes.sender",
+                edition,
+                sender_rank,
+                sender_name,
+                recipient_rank,
+                recipient_name,
+            ),
         )
 
     @itemdb.sub_command(
@@ -260,11 +269,9 @@ class ItemDBCog(commands.Cog):
             {
                 "itemId": "POTATO_BASKET",
                 "extraAttributes.basket_edition": edition,
-                "extraAttributes.basket_player_name": make_player_regex(
+                "extraAttributes.basket_player_name": player_filter(
                     basket_player_rank, basket_player_name
-                )
-                if basket_player_name or basket_player_rank
-                else None,
+                ),
             },
         )
 
@@ -291,18 +298,15 @@ class ItemDBCog(commands.Cog):
         """
         return await self.do_search_command(
             inter,
-            {
-                "itemId": "ANCIENT_ELEVATOR",
-                "extraAttributes.edition": edition,
-                "extraAttributes.sender": make_player_regex(sender_rank, sender_name)
-                if sender_name or sender_rank
-                else None,
-                "extraAttributes.recipient_name": make_player_regex(
-                    recipient_rank, recipient_name
-                )
-                if recipient_name or recipient_rank
-                else None,
-            },
+            gift_query(
+                "ANCIENT_ELEVATOR",
+                "extraAttributes.sender",
+                edition,
+                sender_rank,
+                sender_name,
+                recipient_rank,
+                recipient_name,
+            ),
         )
 
     @itemdb.sub_command(
@@ -331,7 +335,7 @@ class ItemDBCog(commands.Cog):
         """
         item_id = find_memento(memento) if memento else None
         if memento and item_id is None:
-            return await utils.send_error(
+            return await delivery.send_error(
                 inter, "Unknown Memento", "Pick a memento from the list."
             )
         return await self.do_search_command(
@@ -339,11 +343,9 @@ class ItemDBCog(commands.Cog):
             {
                 "itemId": item_id or {"$in": hypixel.MEMENTOS},
                 "extraAttributes.edition": edition,
-                "extraAttributes.recipient_name": make_player_regex(
+                "extraAttributes.recipient_name": player_filter(
                     recipient_rank, recipient_name
-                )
-                if recipient_name or recipient_rank
-                else None,
+                ),
                 "extraAttributes.recipient_id": recipient_id,
             },
         )
@@ -376,9 +378,7 @@ class ItemDBCog(commands.Cog):
                 "extraAttributes.auction": auction,
                 "extraAttributes.bid": bid,
                 "extraAttributes.price": price,
-                "extraAttributes.player": make_player_regex(buyer_rank, buyer_name)
-                if buyer_name or buyer_rank
-                else None,
+                "extraAttributes.player": player_filter(buyer_rank, buyer_name),
             },
         )
 
@@ -406,20 +406,15 @@ class ItemDBCog(commands.Cog):
         """
         return await self.do_search_command(
             inter,
-            {
-                "itemId": "DCTR_SPACE_HELM",
-                "extraAttributes.edition": edition,
-                "extraAttributes.sender_name": make_player_regex(
-                    sender_rank, sender_name
-                )
-                if sender_name or sender_rank
-                else None,
-                "extraAttributes.recipient_name": make_player_regex(
-                    recipient_rank, recipient_name
-                )
-                if recipient_name or recipient_rank
-                else None,
-            },
+            gift_query(
+                "DCTR_SPACE_HELM",
+                "extraAttributes.sender_name",
+                edition,
+                sender_rank,
+                sender_name,
+                recipient_rank,
+                recipient_name,
+            ),
         )
 
     @commands.Cog.listener()
@@ -434,19 +429,19 @@ class ItemDBCog(commands.Cog):
         item = await self.item_db.get_item(uuid)
         if not item:
             return await inter.send(
-                embed=utils.make_error(
+                embed=embed_utils.make_error(
                     "Item Not Found",
                     "This item is no longer in the database.",
                 ),
                 ephemeral=True,
             )
         lore = "\n".join(
-            utils.remove_color_codes(line) for line in item.get("lore", [])
+            formatting.remove_color_codes(line) for line in item.get("lore", [])
         )
         return await inter.send(
-            embed=utils.fit_embed(
+            embed=embed_utils.fit_embed(
                 disnake.Embed(
-                    title=utils.remove_color_codes(
+                    title=formatting.remove_color_codes(
                         item.get("friendlyName", item["itemId"])
                     ),
                     description=f"```\n{lore}```",
@@ -455,6 +450,3 @@ class ItemDBCog(commands.Cog):
             ),
             ephemeral=True,
         )
-
-    async def close(self) -> None:
-        await self.item_db.close()

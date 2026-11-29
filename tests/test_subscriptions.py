@@ -10,6 +10,7 @@ from disnake.ext import commands
 
 import tests.support as support
 from skypixel import app, subscriptions
+from skypixel.clients import http, mojang
 from skypixel.settings import ConfigurationError
 
 VALID: str = """
@@ -220,8 +221,8 @@ class ChannelCheckTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(bot.notifications, "run", new_callable=AsyncMock),
             patch.object(subscriptions, "check_channels") as check,
-            patch.object(app.http, "close", new_callable=AsyncMock),
-            patch.object(app.mojang, "close", new_callable=AsyncMock),
+            patch.object(http, "close", new_callable=AsyncMock),
+            patch.object(mojang, "close", new_callable=AsyncMock),
         ):
             await bot.on_ready()
             await bot.on_ready()

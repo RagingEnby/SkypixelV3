@@ -1,7 +1,7 @@
 import logging
 import re
 
-from skypixel import constants, utils
+from skypixel import constants, embed_utils
 from skypixel.domain.types import Document, PrefixRank, RegexQuery
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -26,7 +26,7 @@ def fix_item(item: Document) -> Document:
 
 
 def get_item_image(item: Document) -> str:
-    return utils.get_item_image(
+    return embed_utils.get_item_image(
         item_id=item["itemId"],
         color=item.get("colour"),
         durability=item.get("extraAttributes", {}).get("soul_durability"),
@@ -79,6 +79,15 @@ def make_player_regex(
     if rank:
         return make_rank_regex(rank)
     raise ValueError("Provide a player name or a rank.")
+
+
+def player_filter(
+    rank: PrefixRank | None = None, playername: str | None = None
+) -> RegexQuery | None:
+    """Match a player by rank, name, or both. Return None when both are empty."""
+    if playername or rank:
+        return make_player_regex(rank, playername)
+    return None
 
 
 def search_souls_query(query: Document) -> Document:

@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import disnake
 
-from skypixel import constants, subscriptions, utils
+from skypixel import alerts, constants, delivery, subscriptions
 from skypixel.storage import notifications
 from skypixel.storage.database import Database
 from skypixel.storage.notifications import Outbox
@@ -133,12 +133,12 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
             "test",
             {},
             [
-                utils.make_alert(
+                alerts.make_alert(
                     1, "ping", thread_id=2, embed=disnake.Embed(title="Alert")
                 )
             ],
         )
-        with self.assertLogs(utils.logger, level="WARNING"):
+        with self.assertLogs(delivery.logger, level="WARNING"):
             await self.bot.notifications.flush()
         self.assertEqual(self.rows(), [(1, 2, 1, 0, 0)])
         self.restart()
@@ -160,9 +160,9 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
             return good if channel_id == 1 else bad
 
         self.bot.get_channel.side_effect = get_channel
-        alerts = utils.broadcast({1: "first", 2: "second"}, embed=disnake.Embed())
-        await self.bot.database.save("test", {}, alerts)
-        with self.assertLogs(utils.logger, level="ERROR"):
+        built = alerts.broadcast({1: "first", 2: "second"}, embed=disnake.Embed())
+        await self.bot.database.save("test", {}, built)
+        with self.assertLogs(delivery.logger, level="ERROR"):
             await self.bot.notifications.flush()
         self.assertEqual(self.unsent(), 1)
         await self.bot.notifications.flush(due_only=False)
@@ -182,7 +182,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
                 "_current",
                 subscriptions.Subscriptions(version={1: "ping"}),
             ),
-            self.assertLogs(utils.logger, level="ERROR"),
+            self.assertLogs(delivery.logger, level="ERROR"),
         ):
             await cog.poll()
             await self.bot.notifications.flush()
@@ -197,7 +197,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_failed_send_is_retried_with_backoff(self) -> None:
         self.bot.get_channel.return_value = None
-        await self.bot.database.save("test", {}, [utils.make_alert(1, "ping")])
+        await self.bot.database.save("test", {}, [alerts.make_alert(1, "ping")])
         clock = [1000.0]
         attempts_at: list[float] = []
 
@@ -208,7 +208,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         outbox = self.bot.notifications
         with (
             patch.object(notifications.time, "time", side_effect=lambda: clock[0]),
-            patch.object(utils.logger, "warning"),
+            patch.object(delivery.logger, "warning"),
         ):
             # Created at a real time, so set the clock just after it.
             clock[0] = (await self.bot.database.due_alerts(float("inf")))[0].created_at
@@ -224,11 +224,11 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_alert_that_keeps_failing_is_dead_after_six_hours(self) -> None:
         self.bot.get_channel.return_value = None
-        await self.bot.database.save("test", {}, [utils.make_alert(1, "ping")])
+        await self.bot.database.save("test", {}, [alerts.make_alert(1, "ping")])
         created = (await self.bot.database.due_alerts(float("inf")))[0].created_at
         outbox = self.bot.notifications
         self.assertEqual(outbox.max_age, 6 * 60 * 60)
-        with patch.object(utils.logger, "warning"):
+        with patch.object(delivery.logger, "warning"):
             with patch.object(
                 notifications.time, "time", return_value=created + 6 * 60 * 60 - 1
             ):
@@ -250,7 +250,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         self,
     ) -> None:
         await self.bot.database.save(
-            "test", {}, [utils.make_alert(1, "first"), utils.make_alert(1, "second")]
+            "test", {}, [alerts.make_alert(1, "first"), alerts.make_alert(1, "second")]
         )
         self.channel.send.side_effect = [OSError("connection reset"), Mock()]
         with self.assertLogs(notifications.logger, level="ERROR"):
@@ -268,7 +268,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
             return Mock(spec=disnake.Message)
 
         self.channel.send.side_effect = send
-        await self.bot.database.save("test", {}, [utils.make_alert(1, "ping")])
+        await self.bot.database.save("test", {}, [alerts.make_alert(1, "ping")])
         first = asyncio.create_task(self.bot.notifications.flush())
         await asyncio.wait_for(entered.wait(), 1)
         second = asyncio.create_task(self.bot.notifications.flush(due_only=False))
@@ -279,7 +279,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.unsent(), 0)
 
     async def test_failed_sent_mark_is_retried_without_sending_again(self) -> None:
-        await self.bot.database.save("test", {}, [utils.make_alert(1, "ping")])
+        await self.bot.database.save("test", {}, [alerts.make_alert(1, "ping")])
         with patch.object(self.bot.database, "_update", side_effect=OSError("disk")):
             with self.assertRaises(OSError):
                 await self.bot.notifications.flush()
@@ -301,7 +301,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
                     return Mock(spec=disnake.Message)
 
                 self.channel.send.side_effect = send
-                await self.bot.database.save("test", {}, [utils.make_alert(1, "x")])
+                await self.bot.database.save("test", {}, [alerts.make_alert(1, "x")])
                 await asyncio.wait_for(sent.wait(), 2)
             finally:
                 task.cancel()
@@ -348,7 +348,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.channel.send.call_args.kwargs["embeds"][0].title, "Soul")
 
     async def save_alert(self) -> None:
-        alert = utils.make_alert(1, "ping", embed=disnake.Embed(title="Alert"))
+        alert = alerts.make_alert(1, "ping", embed=disnake.Embed(title="Alert"))
         await self.bot.database.save("test", {}, [alert])
 
     def forbidden(self) -> disnake.Forbidden:
@@ -360,8 +360,8 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
     async def test_muted_flag_keeps_alerts_until_unmuted(self) -> None:
         mute_file = Path(self.directory.name) / "muted"
         mute_file.touch()
-        with self.assertLogs(utils.logger, level="WARNING"):
-            self.assertIsNone(await utils.send_to_channel(self.client, 1, "direct"))
+        with self.assertLogs(delivery.logger, level="WARNING"):
+            self.assertIsNone(await delivery.send_to_channel(self.client, 1, "direct"))
         await self.save_alert()
         await self.bot.notifications.flush(due_only=False)
         self.channel.send.assert_not_awaited()
@@ -375,7 +375,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         self.channel.guild = SimpleNamespace(id=1348544168263422012)
         self.channel.send.side_effect = self.forbidden()
         await self.save_alert()
-        with self.assertLogs(utils.logger, level="WARNING") as captured:
+        with self.assertLogs(delivery.logger, level="WARNING") as captured:
             await self.bot.notifications.flush()
         self.assertTrue(
             all(record.levelno == logging.WARNING for record in captured.records)
@@ -391,7 +391,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
             Mock(spec=disnake.Message),
         ]
         await self.save_alert()
-        with self.assertLogs(utils.logger, level="ERROR"):
+        with self.assertLogs(delivery.logger, level="ERROR"):
             await self.bot.notifications.flush()
         self.assertEqual(self.unsent(), 1)
         await self.bot.notifications.flush(due_only=False)
