@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 import disnake
 from mcstatus.responses import JavaStatusResponse
 
-from skypixel import constants, utils
+from skypixel import constants, subscriptions, utils
 from skypixel.clients import minecraft
 from skypixel.storage.json_store import JsonWrapper
 from skypixel.trackers.base import PollingCog
@@ -36,7 +36,7 @@ async def get_alpha_data() -> dict[str, AlphaValue]:
 
 
 async def send(bot: SkypixelBot, embed: disnake.Embed) -> None:
-    await utils.broadcast(bot, constants.ALPHA_TRACKER_CHANNELS, embed=embed)
+    await utils.broadcast(bot, subscriptions.current().alpha, embed=embed)
 
 
 class AlphaTrackerCog(PollingCog):
