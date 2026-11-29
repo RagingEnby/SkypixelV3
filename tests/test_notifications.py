@@ -34,6 +34,13 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         self.channel.send = AsyncMock(return_value=Mock(spec=disnake.Message))
         self.bot: SimpleNamespace = SimpleNamespace(
             get_channel=Mock(return_value=self.channel),
+            # A channel missing from the cache is fetched. By default it does
+            # not exist.
+            fetch_channel=AsyncMock(
+                side_effect=disnake.NotFound(
+                    Mock(status=404, reason="Not Found"), "Unknown Channel"
+                )
+            ),
             settings=SimpleNamespace(
                 storage_dir=Path(self.directory.name), mongodb_uri="mongodb://localhost"
             ),
@@ -163,6 +170,17 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         )
         await self.bot.notifications.flush()
         self.bot.fetch_channel.assert_awaited_once_with(2)
+        thread.send.assert_awaited_once()
+        self.assertEqual(self.unsent(), 0)
+
+    async def test_archived_thread_subscribed_as_channel_is_fetched(self) -> None:
+        thread = Mock(spec=disnake.Thread)
+        thread.send = AsyncMock(return_value=Mock(spec=disnake.Message))
+        self.bot.get_channel.return_value = None
+        self.bot.fetch_channel = AsyncMock(return_value=thread)
+        await self.bot.database.save("test", {}, [alerts.make_alert(5, "ping")])
+        await self.bot.notifications.flush()
+        self.bot.fetch_channel.assert_awaited_once_with(5)
         thread.send.assert_awaited_once()
         self.assertEqual(self.unsent(), 0)
 

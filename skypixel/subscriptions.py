@@ -188,7 +188,11 @@ def channel_problems(bot: SkypixelBot, subscriptions: Subscriptions) -> list[str
         where = f"channel {channel_id} ({', '.join(names)})"
         channel = bot.get_channel(channel_id)
         if channel is None:
-            problems.append(f"{where}: the bot cannot find it")
+            # Archived threads are not cached after a restart, but sending to
+            # one still works, since delivery.send_to_channel fetches it.
+            problems.append(
+                f"{where}: the bot cannot find it, or it is an archived thread"
+            )
             continue
         if not isinstance(channel, disnake.TextChannel | disnake.Thread):
             # delivery.send_to_channel posts only to these two types.
