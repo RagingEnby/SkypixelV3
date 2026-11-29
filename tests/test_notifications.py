@@ -151,6 +151,21 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.channel.send.call_args.kwargs["embeds"][0].title, "Alert")
         self.assertEqual(self.unsent(), 0)
 
+    async def test_archived_thread_is_fetched_when_not_cached(self) -> None:
+        thread = Mock(spec=disnake.Thread, parent_id=1)
+        thread.send = AsyncMock(return_value=Mock(spec=disnake.Message))
+        self.channel.get_thread.return_value = None
+        self.bot.fetch_channel = AsyncMock(return_value=thread)
+        await self.bot.database.save(
+            "test",
+            {},
+            [alerts.make_alert(1, "ping", thread_id=2, embed=disnake.Embed())],
+        )
+        await self.bot.notifications.flush()
+        self.bot.fetch_channel.assert_awaited_once_with(2)
+        thread.send.assert_awaited_once()
+        self.assertEqual(self.unsent(), 0)
+
     async def test_broadcast_retries_only_the_failed_destination(self) -> None:
         good = self.channel
         bad = Mock(spec=disnake.TextChannel)

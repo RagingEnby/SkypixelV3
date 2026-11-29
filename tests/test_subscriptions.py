@@ -188,7 +188,9 @@ class ChannelCheckTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("channel 2 (version, alpha): the bot cannot find it", text)
         self.assertIn("channel 3 (alpha) in Guild: missing View Channel", text)
         self.assertIn("missing Send Messages, Embed Links", text)
-        self.assertIn("channel 5 (rank.special): it is not a server channel", text)
+        self.assertIn(
+            "channel 5 (rank.special): it is not a text channel or thread", text
+        )
         bot.get_channel.assert_any_call(2)
         self.assertEqual(bot.get_channel.call_count, 5)
 

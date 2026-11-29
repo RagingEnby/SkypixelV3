@@ -190,8 +190,9 @@ def channel_problems(bot: SkypixelBot, subscriptions: Subscriptions) -> list[str
         if channel is None:
             problems.append(f"{where}: the bot cannot find it")
             continue
-        if not isinstance(channel, disnake.abc.GuildChannel | disnake.Thread):
-            problems.append(f"{where}: it is not a server channel")
+        if not isinstance(channel, disnake.TextChannel | disnake.Thread):
+            # delivery.send_to_channel posts only to these two types.
+            problems.append(f"{where}: it is not a text channel or thread")
             continue
         member = channel.guild.me
         # disnake types this as always set, but it is None when the bot's own

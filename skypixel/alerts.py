@@ -33,9 +33,10 @@ def broadcast(
             length += len(candidate)
         if batch:
             batches.append(batch)
+    # Ping only with the first message, so a split broadcast pings once.
     return [
-        make_alert(channel_id, content if ping else "", embeds=batch)
-        for batch in batches
+        make_alert(channel_id, content if ping and index == 0 else "", embeds=batch)
+        for index, batch in enumerate(batches)
         for channel_id, content in channels.items()
     ]
 
