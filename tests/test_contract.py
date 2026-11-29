@@ -34,7 +34,7 @@ class ContractTests(unittest.TestCase):
                 "extraAttributes.captured_player": {"$exists": True},
             },
         )
-        self.assertEqual(make_rank_regex("NON"), {"$not": {"$regex": " "}})
+        self.assertEqual(make_rank_regex("NON"), {"$regex": "^[^ ]*$"})
         self.assertEqual(
             make_playername_regex("A.B"),
             {

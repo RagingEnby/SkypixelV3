@@ -52,7 +52,8 @@ def make_playername_regex(playername: str) -> dict[str, str]:
 
 def make_rank_regex(rank: PrefixRank) -> RegexQuery:
     if rank == "NON":
-        return {"$not": {"$regex": " "}}
+        # A positive regex, because $not would also match a missing field.
+        return {"$regex": "^[^ ]*$"}
     color_code_pattern = "(§[0-9a-fk-or])*"
     escaped_rank_chars = [re.escape(char) for char in rank]
     interspersed_rank = color_code_pattern.join(escaped_rank_chars)
