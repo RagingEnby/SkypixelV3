@@ -1,6 +1,5 @@
 import logging
 import time
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import disnake
@@ -8,7 +7,7 @@ import disnake
 from skypixel import constants, subscriptions, utils
 from skypixel.clients import http, hypixel
 from skypixel.domain.types import JSON
-from skypixel.storage.json_store import JsonWrapper
+from skypixel.storage.database import Alert, TrackerState
 from skypixel.storage.mongo import UploadQueue
 from skypixel.trackers.base import PollingCog
 
@@ -54,8 +53,8 @@ async def get_fire_sales() -> dict[str, FireSale]:
     }
 
 
-async def send(bot: SkypixelBot, embeds: list[disnake.Embed]) -> None:
-    await utils.broadcast(bot, subscriptions.current().fire_sale, embeds=embeds)
+def send(embeds: list[disnake.Embed]) -> list[Alert]:
+    return utils.broadcast(subscriptions.current().fire_sale, embeds=embeds)
 
 
 class FireSaleTrackerCog(PollingCog):
@@ -63,14 +62,13 @@ class FireSaleTrackerCog(PollingCog):
 
     def __init__(self, bot: SkypixelBot) -> None:
         super().__init__(bot)
-        self.data: JsonWrapper[FireSale] = JsonWrapper(
-            bot.settings.storage_dir / "firesales.json"
-        )
+        self.data: TrackerState[FireSale] = TrackerState(bot.database, "firesales")
         self.uploads: UploadQueue = UploadQueue(
             bot.settings.mongodb_uri, "SkyBlock", "firesales"
         )
-        # Ended sales are pruned, so an empty file does not mean the first run.
-        self.initialized: bool = Path(self.data.file_path).exists()
+        # Ended sales are pruned, so empty state does not mean the first run.
+        # Only missing state does.
+        self.initialized: bool = self.data.exists
 
     def log_firesale(self, item_id: str, sale: FireSale) -> None:
         doc = sale.copy()
@@ -116,8 +114,7 @@ class FireSaleTrackerCog(PollingCog):
                 if initialized:
                     embeds.append(self.make_fire_sale_embed(item_id, sale))
                 new_sales[item_id] = sale
-        if embeds:
-            await send(self.bot, embeds)
+        alerts = send(embeds) if embeds else []
         # Forget ended sales so a later sale of the same item is announced.
         now = time.time() * 1000
         kept = {
@@ -128,7 +125,7 @@ class FireSaleTrackerCog(PollingCog):
             or end > now
         }
         if new_sales or len(kept) != len(self.data) or not self.initialized:
-            await self.data.replace({**kept, **new_sales})
+            await self.data.replace({**kept, **new_sales}, alerts)
             self.initialized = True
         await self.uploads.flush()
 

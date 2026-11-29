@@ -14,7 +14,7 @@ import tests.support as support
 from skypixel import app, subscriptions
 from skypixel.clients import http, minecraft
 from skypixel.domain.types import JSON, Document
-from skypixel.storage.json_store import JsonWrapper
+from skypixel.storage.database import TrackerState
 from skypixel.storage.mongo import flush_queue
 from skypixel.trackers import (
     alphatracker,
@@ -293,8 +293,8 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         fetch.assert_awaited_once()
 
     async def test_unchanged_watchlist_keeps_the_player_lists(self) -> None:
-        state: JsonWrapper[ranktracker.WatchEntry] = JsonWrapper(
-            support.TEST_STORAGE.name + "/watch-same.json"
+        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
+            support.make_database(), "rankwatchlist"
         )
         no_players: ranktracker.RankLists = {"staff": []}
         state.data = {"a": "same"}
@@ -312,8 +312,8 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
     async def test_rate_limit_stops_the_watchlist_without_changing_players(
         self,
     ) -> None:
-        state: JsonWrapper[ranktracker.WatchEntry] = JsonWrapper(
-            support.TEST_STORAGE.name + "/watch-limited.json"
+        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
+            support.make_database(), "rankwatchlist"
         )
         state.data = {"first": "same", "second": "same"}
         cog = ranktracker.RankTrackerCog(support.make_bot())
@@ -417,8 +417,8 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(data), {"innit"})
 
     async def test_watchlist_can_remove_more_than_one_player(self) -> None:
-        state: JsonWrapper[ranktracker.WatchEntry] = JsonWrapper(
-            support.TEST_STORAGE.name + "/watch-test.json"
+        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
+            support.make_database(), "rankwatchlist"
         )
         state.data = {"a": "old", "b": "old"}
         state.remove_and_save = AsyncMock(wraps=state.remove_and_save)
@@ -457,12 +457,11 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
                 new_callable=AsyncMock,
                 return_value={"u3": SimpleNamespace(id="u3", name="Charlie")},
             ) as mojang_bulk,
-            patch.object(cog, "on_rank_add", new_callable=AsyncMock) as add,
-            patch.object(cog, "on_rank_remove", new_callable=AsyncMock) as remove,
-            patch.object(cog, "on_rank_change", new_callable=AsyncMock) as change,
-            patch.object(cog, "on_name_change", new_callable=AsyncMock) as rename,
+            patch.object(cog, "on_rank_add", return_value=[]) as add,
+            patch.object(cog, "on_rank_remove", return_value=[]) as remove,
+            patch.object(cog, "on_rank_change", return_value=[]) as change,
+            patch.object(cog, "on_name_change", return_value=[]) as rename,
             patch.object(cog, "update_stat_channels", new_callable=AsyncMock) as stats,
-            patch("skypixel.storage.json_store.write_json", new_callable=AsyncMock),
             patch.object(ranktracker, "POI_UUIDS", set[str]()),
             self.assertLogs(ranktracker.logger, level="WARNING"),
         ):
@@ -470,10 +469,10 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(ranktracker.POI_UUIDS, {"u1", "u3", "u4"})
         get_raw.assert_awaited_once_with(ranktracker.RAW_URL)
         mojang_bulk.assert_awaited_once_with(["u3", "u4"])
-        change.assert_awaited_once_with("u1", "Alice", "youtube", "staff")
-        add.assert_any_await("u3", "Charlie", "staff")
-        remove.assert_any_await("u2", "Bob", "staff")
-        rename.assert_not_awaited()
+        change.assert_called_once_with("u1", "Alice", "youtube", "staff")
+        add.assert_called_once_with("u3", "Charlie", "staff")
+        remove.assert_called_once_with("u2", "Bob", "staff")
+        rename.assert_not_called()
         stats.assert_awaited_once()
         self.assertEqual(
             cog.data.to_dict(),
@@ -533,22 +532,27 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
     async def test_failed_fire_sale_save_keeps_the_sale_for_retry(self) -> None:
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
         cog.data.data = {"OLD": {"amount": 1}}
+        sale = {"amount": 1, "price": 1, "start": 1000, "end": 10**15}
         with (
-            patch.object(firesaletracker, "get_fire_sales", return_value={"NEW": {}}),
-            patch.object(cog, "make_fire_sale_embed", return_value=Mock()),
-            patch.object(firesaletracker, "send", new_callable=AsyncMock),
-            patch.object(cog.uploads, "flush", new_callable=AsyncMock),
-            patch(
-                "skypixel.storage.json_store.write_json", side_effect=[OSError, None]
+            patch.object(firesaletracker, "get_fire_sales", return_value={"NEW": sale}),
+            patch.object(
+                subscriptions,
+                "_current",
+                subscriptions.Subscriptions(fire_sale={1: "ping"}),
             ),
+            patch.object(cog.uploads, "flush", new_callable=AsyncMock),
+            support.fail_saves(cog.bot.database, OSError()),
         ):
             with self.assertRaises(OSError):
                 await cog.poll()
             self.assertNotIn("NEW", cog.data)
+            self.assertEqual(support.queued_alerts(cog.bot.database), [])
+            await cog.poll()
             await cog.poll()
         self.assertIn("NEW", cog.data)
+        self.assertEqual(len(support.queued_alerts(cog.bot.database)), 1)
 
-    async def test_rank_change_retries_only_the_failed_notifications(self) -> None:
+    async def test_failed_rank_save_queues_each_alert_once_on_retry(self) -> None:
         cog = ranktracker.RankTrackerCog(support.make_bot())
         before: dict[str, ranktracker.PlayerRank] = {
             "player": {"name": "Before", "rank": "youtube"}
@@ -557,23 +561,36 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             "player": {"name": "After", "rank": "staff"}
         }
         cog.data.data = before
-        cog.data.replace = AsyncMock(wraps=cog.data.replace)
+        channels = {"youtube": {1: "yt"}, "staff": {2: "staff"}, "special": {3: "s"}}
         with (
             patch.object(ranktracker.RankTrackerCog, "do_watchlist", AsyncMock()),
             patch.object(ranktracker, "get_player_ranks", return_value=after),
-            patch.object(cog, "on_rank_change", new_callable=AsyncMock) as change,
             patch.object(
-                cog, "on_name_change", side_effect=[OSError("send failed"), None]
-            ) as rename,
+                subscriptions, "_current", subscriptions.Subscriptions(rank=channels)
+            ),
+            patch.object(cog, "update_stat_channels", new_callable=AsyncMock),
+            support.fail_saves(cog.bot.database, OSError("disk full")),
         ):
             with self.assertRaises(OSError):
                 await cog.poll()
             self.assertEqual(cog.data.to_dict(), before)
+            self.assertEqual(support.queued_alerts(cog.bot.database), [])
             await cog.poll()
-        change.assert_awaited_once_with("player", "After", "youtube", "staff")
-        self.assertEqual(rename.await_count, 2)
+            await cog.poll()
         self.assertEqual(cog.data.to_dict(), after)
-        self.assertEqual(cog.known_changes, set())
+        alerts = support.queued_alerts(cog.bot.database)
+        self.assertEqual(
+            [(alert.channel_id, alert.content) for alert in alerts],
+            [(1, "yt"), (2, "staff"), (2, "")],
+        )
+        self.assertEqual(
+            [alert.embeds[0].get("title") for alert in alerts],
+            [
+                "After went from [YOUTUBE] to [STAFF] rank!",
+                "After went from [YOUTUBE] to [STAFF] rank!",
+                "Before changed their IGN to After",
+            ],
+        )
 
     async def test_unchanged_rank_lists_do_not_rewrite_the_state_file(self) -> None:
         cog = ranktracker.RankTrackerCog(support.make_bot())
@@ -596,24 +613,21 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         stats.assert_awaited_once()
         self.assertEqual(cog.data.to_dict(), ranks)
 
-    async def test_fire_sale_notification_failure_keeps_the_sale_for_retry(
-        self,
-    ) -> None:
+    async def test_fire_sale_alert_build_failure_keeps_the_sale_for_retry(self) -> None:
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
         cog.data.data = {"OLD": {"amount": 1}}
-        cog.data.replace = AsyncMock(wraps=cog.data.replace)
         sales = {"NEW": {"amount": 2}}
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value=sales),
             patch.object(cog, "make_fire_sale_embed", return_value=Mock()),
-            patch.object(firesaletracker, "send", side_effect=[OSError, None]) as send,
+            patch.object(firesaletracker, "send", side_effect=[OSError, []]) as send,
             patch.object(cog.uploads, "flush", new_callable=AsyncMock),
         ):
             with self.assertRaises(OSError):
                 await cog.poll()
             self.assertNotIn("NEW", cog.data)
             await cog.poll()
-        self.assertEqual(send.await_count, 2)
+        self.assertEqual(send.call_count, 2)
         self.assertEqual(cog.data["NEW"], sales["NEW"])
 
     async def test_failed_active_upload_does_not_skip_ended_uploads(self) -> None:
@@ -689,11 +703,11 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
                 new_callable=AsyncMock,
                 return_value=sales,
             ),
-            patch.object(firesaletracker, "send", new_callable=AsyncMock) as send,
+            patch.object(firesaletracker, "send", return_value=[]) as send,
             patch.object(cog.uploads, "flush", new_callable=AsyncMock),
         ):
             await cog.poll()
-        send.assert_not_awaited()
+        send.assert_not_called()
         cog.data.replace.assert_awaited_once()
         self.assertEqual(cog.data.to_dict(), sales)
 
@@ -761,7 +775,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
                 cog,
                 "on_auction",
                 new_callable=AsyncMock,
-                side_effect=[RuntimeError("player lookup failed"), None],
+                side_effect=[RuntimeError("player lookup failed"), []],
             ) as process,
             self.assertLogs(auctionhouse.logger, level="ERROR"),
         ):
@@ -802,16 +816,15 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             patch.object(ranktracker.RankTrackerCog, "do_watchlist", AsyncMock()),
             patch.object(ranktracker, "get_player_ranks", return_value=after),
             patch.object(ranktracker, "invalidate_rank_lists") as invalidate,
-            patch.object(cog, "on_rank_remove", new_callable=AsyncMock) as remove,
-            patch("skypixel.storage.json_store.write_json", new_callable=AsyncMock),
+            patch.object(cog, "on_rank_remove", return_value=[]) as remove,
             self.assertLogs(ranktracker.logger, level="ERROR"),
         ):
             await cog.poll()
             await cog.poll()
-            remove.assert_not_awaited()
+            remove.assert_not_called()
             self.assertEqual(invalidate.call_count, 2)
             await cog.poll()
-        self.assertEqual(remove.await_count, 5)
+        self.assertEqual(remove.call_count, 5)
         self.assertEqual(cog.data.to_dict(), after)
         self.assertEqual(cog.shrunken_polls, 0)
 
@@ -835,15 +848,14 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         cog.data.data = {"Dev": self.job("Dev").to_dict()}
         with (
             patch.object(jobtracker, "get_jobs", return_value=[]),
-            patch.object(cog, "on_job_update", new_callable=AsyncMock) as notify,
-            patch("skypixel.storage.json_store.write_json", new_callable=AsyncMock),
+            patch.object(cog, "on_job_update", return_value=[]) as notify,
             self.assertLogs(jobtracker.logger, level="WARNING"),
         ):
             await cog.poll()
             await cog.poll()
-            notify.assert_not_awaited()
+            notify.assert_not_called()
             await cog.poll()
-        notify.assert_awaited_once()
+        notify.assert_called_once()
         self.assertEqual(cog.data.to_dict(), {})
 
     async def test_first_run_saves_jobs_without_notifications(self) -> None:
@@ -852,11 +864,10 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         cog.initialized = False
         with (
             patch.object(jobtracker, "get_jobs", return_value=[self.job("Dev")]),
-            patch.object(cog, "on_job_update", new_callable=AsyncMock) as notify,
-            patch("skypixel.storage.json_store.write_json", new_callable=AsyncMock),
+            patch.object(cog, "on_job_update", return_value=[]) as notify,
         ):
             await cog.poll()
-        notify.assert_not_awaited()
+        notify.assert_not_called()
         self.assertIn("Dev", cog.data)
         self.assertTrue(cog.initialized)
 
@@ -866,11 +877,10 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         cog.initialized = True
         with (
             patch.object(jobtracker, "get_jobs", return_value=[self.job("Dev")]),
-            patch.object(cog, "on_job_update", new_callable=AsyncMock) as notify,
-            patch("skypixel.storage.json_store.write_json", new_callable=AsyncMock),
+            patch.object(cog, "on_job_update", return_value=[]) as notify,
         ):
             await cog.poll()
-        notify.assert_awaited_once()
+        notify.assert_called_once()
 
     async def test_invalid_rank_lookup_never_reaches_the_api(self) -> None:
         with patch.object(ranktracker.http, "get", new_callable=AsyncMock) as fetch:
@@ -879,11 +889,11 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         fetch.assert_not_awaited()
 
     async def test_full_watchlist_rejects_new_players(self) -> None:
-        state: JsonWrapper[ranktracker.WatchEntry] = JsonWrapper(
-            support.TEST_STORAGE.name + "/watch-full.json"
+        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
+            support.make_database(), "rankwatchlist"
         )
-        # Only the entry count matters here, so the entry is a bare None.
-        state.data = cast("dict[str, ranktracker.WatchEntry]", {"a": None})
+        # Only the entry count matters here.
+        state.data = {"a": "rank"}
         cog = ranktracker.RankTrackerCog(support.make_bot())
         cog.watch_list = state
         inter = support.make_inter()
@@ -897,7 +907,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
             ),
         ):
             await cog.watch.callback(cog, inter, "Player")
-        self.assertEqual(state.to_dict(), {"a": None})
+        self.assertEqual(state.to_dict(), {"a": "rank"})
         self.assertEqual(support.error_title(inter), "Watchlist Full!")
 
     async def test_auction_items_decode_off_the_event_loop(self) -> None:
@@ -963,9 +973,8 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         cog.data.data = {"OLD": {"end": 1_000}, "LIVE": {"end": 10**15}}
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value={}),
-            patch.object(firesaletracker, "send", new_callable=AsyncMock),
+            patch.object(firesaletracker, "send", return_value=[]),
             patch.object(cog.uploads, "flush", new_callable=AsyncMock),
-            patch("skypixel.storage.json_store.write_json", new_callable=AsyncMock),
         ):
             await cog.poll()
             self.assertEqual(set(cog.data), {"LIVE"})
@@ -1112,21 +1121,17 @@ class RankChangeAlertTests(unittest.IsolatedAsyncioTestCase):
     async def test_rank_change_sends_one_alert_to_both_ranks_channels(self) -> None:
         cog = ranktracker.RankTrackerCog(support.make_bot())
         channels = {"youtube": {1: "a", 2: "b"}, "staff": {2: "c", 3: "d"}}
-        with (
-            patch.object(
-                subscriptions, "_current", subscriptions.Subscriptions(rank=channels)
-            ),
-            patch.object(
-                ranktracker.utils, "broadcast", new_callable=AsyncMock
-            ) as broadcast,
+        with patch.object(
+            subscriptions, "_current", subscriptions.Subscriptions(rank=channels)
         ):
-            await cog.on_rank_change("uuid", "Name", "youtube", "staff")
-        broadcast.assert_awaited_once()
-        assert broadcast.await_args is not None
-        self.assertEqual(broadcast.await_args.args[1], {1: "a", 2: "c", 3: "d"})
+            alerts = cog.on_rank_change("uuid", "Name", "youtube", "staff")
         self.assertEqual(
-            broadcast.await_args.kwargs["embed"].title,
-            "Name went from [YOUTUBE] to [STAFF] rank!",
+            [(alert.channel_id, alert.content) for alert in alerts],
+            [(1, "a"), (2, "c"), (3, "d")],
+        )
+        self.assertEqual(
+            {alert.embeds[0].get("title") for alert in alerts},
+            {"Name went from [YOUTUBE] to [STAFF] rank!"},
         )
 
 
@@ -1135,7 +1140,7 @@ class WatchlistCommandTests(unittest.IsolatedAsyncioTestCase):
         cog = ranktracker.RankTrackerCog(
             support.make_bot(is_owner=AsyncMock(return_value=False))
         )
-        cog.watch_list = JsonWrapper(f"{support.TEST_STORAGE.name}/{name}.json")
+        cog.watch_list = TrackerState(support.make_database(), name)
         cog.watch_list.data = {"b": {"rankname": None, "name": "Player", "added_by": 1}}
         return cog
 

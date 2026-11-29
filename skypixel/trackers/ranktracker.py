@@ -2,7 +2,7 @@ import asyncio
 import logging
 import time
 from collections import Counter
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Mapping
 from typing import TYPE_CHECKING, TypedDict, TypeGuard
 
 import disnake
@@ -14,7 +14,7 @@ from skypixel.clients import http, mojang
 from skypixel.clients.shared import SharedRequests
 from skypixel.commands.rank_views import RankListView
 from skypixel.domain.types import JSON, SpecialRank
-from skypixel.storage.json_store import JsonWrapper
+from skypixel.storage.database import Alert, TrackerState
 from skypixel.trackers.base import PollingCog
 
 if TYPE_CHECKING:
@@ -247,16 +247,11 @@ async def get_player_ranks() -> dict[str, PlayerRank]:
     }
 
 
-async def send(
-    bot: SkypixelBot,
-    rank: str,
-    embed: disnake.Embed,
-    ping: bool = True,
-) -> None:
+def send(rank: str, embed: disnake.Embed, ping: bool = True) -> list[Alert]:
     rank_channels = subscriptions.current().rank
     if rank not in rank_channels:
         rank = "special"
-    await utils.broadcast(bot, rank_channels[rank], embed=embed, ping=ping)
+    return utils.broadcast(rank_channels[rank], embed=embed, ping=ping)
 
 
 def shrunken_ranks(
@@ -295,17 +290,14 @@ class RankTrackerCog(PollingCog):
 
     def __init__(self, bot: SkypixelBot) -> None:
         super().__init__(bot)
-        self.data: JsonWrapper[PlayerRank] = JsonWrapper(
-            bot.settings.storage_dir / "ranks.json"
-        )
-        self.watch_list: JsonWrapper[WatchEntry] = JsonWrapper(
-            bot.settings.storage_dir / "rankwatchlist.json"
+        self.data: TrackerState[PlayerRank] = TrackerState(bot.database, "ranks")
+        self.watch_list: TrackerState[WatchEntry] = TrackerState(
+            bot.database, "rankwatchlist"
         )
         if stored := self.data.to_dict():
             POI_UUIDS.update(stored)
         else:
-            logger.warning("ranks.json is empty")
-        self.known_changes: set[tuple[str, ...]] = set()
+            logger.warning("The saved rank lists are empty.")
         self.shrunken_polls: int = 0
         self.shrunken_changes: frozenset[tuple[str, str, str | None]] | None = None
 
@@ -319,17 +311,7 @@ class RankTrackerCog(PollingCog):
             )
         await edit_stat_channels(self.bot, ranks)
 
-    async def notify_change[*Args](
-        self,
-        key: tuple[str, ...],
-        notify: Callable[[*Args], Awaitable[None]],
-        *args: *Args,
-    ) -> None:
-        if key not in self.known_changes:
-            await notify(*args)
-            self.known_changes.add(key)
-
-    async def on_rank_add(self, uuid: str, name: str, rank: str) -> None:
+    def on_rank_add(self, uuid: str, name: str, rank: str) -> list[Alert]:
         embed = make_embed(
             uuid,
             name,
@@ -337,11 +319,11 @@ class RankTrackerCog(PollingCog):
             f"{utils.esc_mrkdwn(name)} now has {format_rank(rank)} rank!",
         )
         logger.info("rank tracker alert: %s", embed.title)
-        await send(self.bot, rank, embed)
+        return send(rank, embed)
 
-    async def on_rank_change(
+    def on_rank_change(
         self, uuid: str, name: str, before: str, after: str
-    ) -> None:
+    ) -> list[Alert]:
         """Send one alert to every channel that follows the old or the new rank."""
         embed = make_embed(
             uuid,
@@ -356,9 +338,9 @@ class RankTrackerCog(PollingCog):
         for rank in (before, after):
             key = rank if rank in rank_channels else "special"
             channels.update(rank_channels[key])
-        await utils.broadcast(self.bot, channels, embed=embed)
+        return utils.broadcast(channels, embed=embed)
 
-    async def on_rank_remove(self, uuid: str, name: str, rank: str) -> None:
+    def on_rank_remove(self, uuid: str, name: str, rank: str) -> list[Alert]:
         embed = make_embed(
             uuid,
             name,
@@ -366,11 +348,11 @@ class RankTrackerCog(PollingCog):
             f"{utils.esc_mrkdwn(name)} has lost {format_rank(rank)} rank",
         )
         logger.info("rank tracker alert: %s", embed.title)
-        await send(self.bot, rank, embed)
+        return send(rank, embed)
 
-    async def on_name_change(
+    def on_name_change(
         self, uuid: str, before: str, after: str, rank: str
-    ) -> None:
+    ) -> list[Alert]:
         embed = make_embed(
             uuid,
             after,
@@ -378,7 +360,7 @@ class RankTrackerCog(PollingCog):
             f"{utils.esc_mrkdwn(before)} changed their IGN to {utils.esc_mrkdwn(after)}",
         )
         logger.info("rank tracker alert: %s", embed.title)
-        await send(self.bot, rank, embed, ping=False)
+        return send(rank, embed, ping=False)
 
     async def do_watchlist(self) -> None:
         for uuid, entry in list(self.watch_list.items()):
@@ -683,7 +665,7 @@ class RankTrackerCog(PollingCog):
         if not self.data.to_dict():
             await self.data.replace(player_ranks)
             await self.update_stat_channels(player_ranks)
-            logger.info("wrote rank data to empty ranks.json")
+            logger.info("Saved the first rank lists without alerts.")
             return
         if shrunken := shrunken_ranks(self.data.to_dict(), player_ranks):
             new_ranks = {uuid: player["rank"] for uuid, player in player_ranks.items()}
@@ -709,46 +691,24 @@ class RankTrackerCog(PollingCog):
                 return
         self.shrunken_polls = 0
         self.shrunken_changes = None
+        alerts: list[Alert] = []
         for uuid, data in player_ranks.items():
             old_data = self.data.get(uuid)
             if not old_data:
-                await self.notify_change(
-                    ("add", uuid, data["rank"]),
-                    self.on_rank_add,
-                    uuid,
-                    data["name"],
-                    data["rank"],
-                )
+                alerts += self.on_rank_add(uuid, data["name"], data["rank"])
                 continue
             if old_data["rank"] != data["rank"]:
-                await self.notify_change(
-                    ("change", uuid, old_data["rank"], data["rank"]),
-                    self.on_rank_change,
-                    uuid,
-                    data["name"],
-                    old_data["rank"],
-                    data["rank"],
+                alerts += self.on_rank_change(
+                    uuid, data["name"], old_data["rank"], data["rank"]
                 )
             if old_data["name"] != data["name"]:
-                await self.notify_change(
-                    ("name", uuid, old_data["name"], data["name"]),
-                    self.on_name_change,
-                    uuid,
-                    old_data["name"],
-                    data["name"],
-                    data["rank"],
+                alerts += self.on_name_change(
+                    uuid, old_data["name"], data["name"], data["rank"]
                 )
         for uuid, data in self.data.data.items():
             if uuid not in player_ranks:
-                await self.notify_change(
-                    ("remove", uuid, data["rank"]),
-                    self.on_rank_remove,
-                    uuid,
-                    data["name"],
-                    data["rank"],
-                )
-        # Most polls find no change. Skip rewriting the file for those.
+                alerts += self.on_rank_remove(uuid, data["name"], data["rank"])
+        # Most polls find no change. Skip the write for those.
         if player_ranks != self.data.to_dict():
-            await self.data.replace(player_ranks)
-        self.known_changes.clear()
+            await self.data.replace(player_ranks, alerts)
         await self.update_stat_channels(player_ranks)
