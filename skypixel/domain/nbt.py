@@ -97,7 +97,12 @@ def decode(item_bytes: object) -> list[dict[str, NBTData]]:
         raw = b64decode(item_bytes, validate=True)
     except (Base64Error, ValueError) as error:
         raise ItemDecodeError("The item data is not valid base64.") from error
-    return [ensure_all_decoded(item) for item in raw_decode(raw) if item]
+    items = raw_decode(raw)
+    try:
+        return [ensure_all_decoded(item) for item in items if item]
+    except RecursionError as error:
+        # Deeply nested petInfo JSON or NBT can exceed the recursion limit.
+        raise ItemDecodeError("The item data is nested too deeply.") from error
 
 
 def decode_single(item_bytes: object) -> dict[str, NBTData]:
