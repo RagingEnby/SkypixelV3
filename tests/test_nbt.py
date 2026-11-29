@@ -67,6 +67,20 @@ class NbtTests(unittest.TestCase):
         encoded = b64encode(gzip.compress(buffer.getvalue())).decode()
         self.assertEqual(decode_single(encoded), {"petInfo": {"type": "SHEEP"}})
 
+    def test_deeply_nested_pet_info_is_a_decode_error(self) -> None:
+        root = nbt.NBTFile()
+        items = nbt.TAG_List(name="i", type=nbt.TAG_Compound)
+        item = nbt.TAG_Compound()
+        pet_info = "[" * 5000 + "]" * 5000
+        item.tags.append(nbt.TAG_String(name="petInfo", value=pet_info))
+        items.tags.append(item)
+        root.tags.append(items)
+        buffer = io.BytesIO()
+        root.write_file(buffer=buffer)
+        encoded = b64encode(gzip.compress(buffer.getvalue())).decode()
+        with self.assertRaises(ItemDecodeError):
+            decode_single(encoded)
+
     def test_nested_lists_decode(self) -> None:
         self.assertEqual(
             ensure_all_decoded({"nested": [[{"petInfo": '{"type":"SHEEP"}'}]]}),
