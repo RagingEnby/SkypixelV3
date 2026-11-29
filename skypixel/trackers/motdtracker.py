@@ -7,7 +7,7 @@ from curl_cffi.requests.exceptions import RequestException
 from dns.exception import DNSException
 from mcstatus.responses import JavaStatusResponse
 
-from skypixel import constants, subscriptions, utils
+from skypixel import alerts, constants, embed_utils, formatting, subscriptions
 from skypixel.clients import http, minecraft
 from skypixel.storage.database import Alert, TrackerState
 from skypixel.trackers.base import PollingCog
@@ -51,7 +51,7 @@ async def get_motd() -> list[str]:
 
 
 def send(embed: disnake.Embed, ping: bool = True) -> list[Alert]:
-    return utils.broadcast(subscriptions.current().motd, embed=embed, ping=ping)
+    return alerts.broadcast(subscriptions.current().motd, embed=embed, ping=ping)
 
 
 class MotdTrackerCog(PollingCog):
@@ -71,13 +71,15 @@ class MotdTrackerCog(PollingCog):
         )
 
     def on_motd_update(self, before: list[str], after: list[str]) -> list[Alert]:
-        embed = utils.add_footer(
+        embed = embed_utils.add_footer(
             disnake.Embed(
                 title="Hypixel MOTD update!", color=constants.DEFAULT_EMBED_COLOR
             )
         )
-        embed.add_field(name="Before", value=utils.ansi_block(before), inline=False)
-        embed.add_field(name="After", value=utils.ansi_block(after), inline=False)
+        embed.add_field(
+            name="Before", value=formatting.ansi_block(before), inline=False
+        )
+        embed.add_field(name="After", value=formatting.ansi_block(after), inline=False)
         return send(embed, ping=self.should_ping())
 
     def should_ping(self) -> bool:

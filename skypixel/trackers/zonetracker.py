@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 import disnake
 
-from skypixel import constants, subscriptions, utils
+from skypixel import alerts, constants, embed_utils, subscriptions
 from skypixel.clients import http
 from skypixel.storage.database import Alert, TrackerState
 from skypixel.trackers.base import PollingCog
@@ -25,7 +25,7 @@ async def get_zones() -> set[str]:
 
 
 def send(embed: disnake.Embed) -> list[Alert]:
-    return utils.broadcast(subscriptions.current().zone, embed=embed)
+    return alerts.broadcast(subscriptions.current().zone, embed=embed)
 
 
 class ZoneTrackerCog(PollingCog):
@@ -40,7 +40,7 @@ class ZoneTrackerCog(PollingCog):
 
     def on_new_zone(self, zones: set[str]) -> list[Alert]:
         logger.debug("new zones detected: %s", zones)
-        embed = utils.add_footer(
+        embed = embed_utils.add_footer(
             disnake.Embed(
                 title="New SkyBlock Zone Added!",
                 description="New areas/zones have been added to SkyBlock's API.\n```\n{}\n```".format(

@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import tests.support as support
 from skypixel.domain.types import Document
+from skypixel.storage.database import Alert
 from skypixel.trackers import auctionhouse
 
 
@@ -50,7 +51,7 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         }
         with (
             patch.object(
-                cog.alerts, "on_exotic_auction", new_callable=AsyncMock
+                auctionhouse, "build_alerts", new_callable=AsyncMock, return_value=[]
             ) as alert,
             patch.object(
                 auctionhouse.mojang,
@@ -60,7 +61,13 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         ):
             await cog.on_auction(auction, item)
             embed = await auctionhouse.make_auction_embed(auction, item)
-        alert.assert_awaited_once_with(auction, item, "spook", "000000")
+        alert.assert_awaited_once()
+        assert alert.await_args is not None
+        rule, info = alert.await_args.args
+        self.assertEqual(rule.name, "exotic")
+        self.assertIs(info.auction, auction)
+        self.assertIs(info.item, item)
+        self.assertEqual((info.exotic_type, info.hex_code), ("spook", "000000"))
         assert embed.color is not None
         assert embed.thumbnail.url is not None
         self.assertEqual(embed.color.value, 0)
@@ -90,19 +97,19 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
                         }
                     }
                 }
-                with (
-                    patch.object(
-                        cog.alerts, "on_og_reforge_auction", new_callable=AsyncMock
-                    ) as og,
-                    patch.object(
-                        cog.alerts,
-                        "on_semi_og_reforge_auction",
-                        new_callable=AsyncMock,
-                    ) as semi,
-                ):
+                with patch.object(
+                    auctionhouse,
+                    "build_alerts",
+                    new_callable=AsyncMock,
+                    return_value=[],
+                ) as alert:
                     await cog.on_auction(auction, item)
-                og.assert_not_awaited()
-                semi.assert_awaited_once_with(auction, item)
+                fired = [call.args[0].name for call in alert.await_args_list]
+                self.assertNotIn("og_reforge", fired)
+                self.assertEqual(fired.count("semi_og_reforge"), 1)
+                info = alert.await_args_list[fired.index("semi_og_reforge")].args[1]
+                self.assertIs(info.auction, auction)
+                self.assertIs(info.item, item)
 
     async def test_one_failed_alert_keeps_the_other_alerts_for_the_auction(
         self,
@@ -123,20 +130,17 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
                 }
             }
         }
-        kept = auctionhouse.utils.make_alert(1, "kept")
+        kept = auctionhouse.alerts.make_alert(1, "kept")
+
+        async def build(
+            rule: auctionhouse.Rule, _info: auctionhouse.AuctionInfo
+        ) -> list[Alert]:
+            if rule.name == "admin_spawned":
+                raise RuntimeError("lookup failed")
+            return [kept]
+
         with (
-            patch.object(
-                cog.alerts,
-                "on_admin_spawned_auction",
-                new_callable=AsyncMock,
-                side_effect=RuntimeError("lookup failed"),
-            ),
-            patch.object(
-                cog.alerts,
-                "on_og_reforge_auction",
-                new_callable=AsyncMock,
-                return_value=[kept],
-            ),
+            patch.object(auctionhouse, "build_alerts", side_effect=build),
             self.assertLogs(auctionhouse.logger, level="ERROR"),
         ):
             self.assertEqual(await cog.on_auction(auction, item), [kept])

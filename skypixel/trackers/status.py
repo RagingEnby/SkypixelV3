@@ -5,14 +5,13 @@ from typing import TYPE_CHECKING, cast
 import disnake
 from disnake.gateway import DiscordWebSocket
 
-from skypixel import utils
+from skypixel import formatting
 from skypixel.clients import hypixel
 from skypixel.trackers import ranktracker
 from skypixel.trackers.base import PollingCog
 
 if TYPE_CHECKING:
     from skypixel.app import SkypixelBot
-    from skypixel.storage.mongo import Collection
 
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -79,19 +78,14 @@ class StatusUpdaterCog(PollingCog):
 
     async def _show_rank_count(self, rank: str, count: int) -> None:
         await self.change_presence(
-            f"Tracking {utils.commaize(count)} {ranktracker.format_rank(rank)} players"
+            f"Tracking {formatting.commaize(count)} {ranktracker.format_rank(rank)} players"
         )
 
     async def _item_count(self, item_id: str) -> int:
         cached = self._counts.get(item_id)
         if cached and time.monotonic() - cached[0] < self.count_ttl:
             return cached[1]
-        item_db: Collection | None = getattr(
-            self.bot.get_cog("ItemDBCog"), "item_db", None
-        )
-        if item_db is None:
-            return 0
-        count = await item_db.count_documents({"itemId": item_id})
+        count = await self.bot.services.item_db.count_documents({"itemId": item_id})
         self._counts[item_id] = (time.monotonic(), count)
         return count
 
@@ -102,7 +96,7 @@ class StatusUpdaterCog(PollingCog):
             name = item_id
         count = await self._item_count(item_id)
         return await self.change_presence(
-            f"Tracking {utils.commaize(count)} {name} items"
+            f"Tracking {formatting.commaize(count)} {name} items"
         )
 
     async def change_status(self) -> None:

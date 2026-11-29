@@ -5,6 +5,7 @@ from contextlib import suppress
 
 import disnake
 
+from skypixel import delivery
 from skypixel.storage.database import Database, PendingAlert
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -47,9 +48,8 @@ class Outbox:
 
     async def flush(self, *, due_only: bool = True) -> None:
         """Send the saved messages. Without due_only, ignore retry delays."""
-        from skypixel import utils
 
-        if utils.is_discord_muted(self.bot):
+        if delivery.is_discord_muted(self.bot):
             # Keep the alerts saved. The next flush after unmute sends them.
             return
         async with self._lock:
@@ -78,7 +78,6 @@ class Outbox:
             await self._deliver(row)
 
     async def _deliver(self, row: PendingAlert) -> None:
-        from skypixel import utils
 
         alert = row.alert
         # send_to_channel() handles Discord errors. Treat any other error, such
@@ -86,7 +85,7 @@ class Outbox:
         # so the alert backs off and expires instead of blocking its channel.
         permanent_failure: bool = False
         try:
-            result = await utils.send_to_channel(
+            result = await delivery.send_to_channel(
                 self.bot,
                 alert.channel_id,
                 alert.content,
@@ -94,7 +93,7 @@ class Outbox:
                 embeds=[disnake.Embed.from_dict(embed) for embed in alert.embeds],
                 raise_permanent=True,
             )
-        except utils.PermanentDeliveryError:
+        except delivery.PermanentDeliveryError:
             result = None
             permanent_failure = True
         except Exception:

@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import disnake
 
-from skypixel import constants, subscriptions, utils
+from skypixel import alerts, constants, embed_utils, subscriptions
 from skypixel.clients import http
 from skypixel.domain.types import JSONInput
 from skypixel.storage.database import Alert, TrackerState
@@ -116,7 +116,7 @@ async def get_jobs() -> list[Job]:
 
 
 def send(embed: disnake.Embed) -> list[Alert]:
-    return utils.broadcast(subscriptions.current().job, embed=embed)
+    return alerts.broadcast(subscriptions.current().job, embed=embed)
 
 
 class JobTrackerCog(PollingCog):
@@ -131,7 +131,7 @@ class JobTrackerCog(PollingCog):
         self.initialized: bool = self.data.exists
 
     def on_job_update(self, job: Job, added: bool) -> list[Alert]:
-        embed = utils.add_footer(
+        embed = embed_utils.add_footer(
             disnake.Embed(
                 title="New Job Opening!" if added else "Job Opening Removed!",
                 description=job.to_markdown(),

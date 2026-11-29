@@ -10,12 +10,24 @@ import disnake
 from disnake.ext import commands
 
 from skypixel import checks, constants, subscriptions
-from skypixel.clients import http, hypixel, mojang
 from skypixel.commands import owner
+from skypixel.commands.guild import GuildCog
+from skypixel.commands.itemdb import ItemDBCog
+from skypixel.commands.logger import LoggerCog
 from skypixel.log_setup import configure_logging
+from skypixel.services import Services
 from skypixel.settings import ConfigurationError, Settings
 from skypixel.storage.database import Database
 from skypixel.storage.notifications import Outbox
+from skypixel.trackers.alphatracker import AlphaTrackerCog
+from skypixel.trackers.auctionhouse import AuctionTrackerCog
+from skypixel.trackers.firesaletracker import FireSaleTrackerCog
+from skypixel.trackers.jobtracker import JobTrackerCog
+from skypixel.trackers.motdtracker import MotdTrackerCog
+from skypixel.trackers.ranktracker import RankTrackerCog
+from skypixel.trackers.status import StatusUpdaterCog
+from skypixel.trackers.versiontracker import VersionTrackerCog
+from skypixel.trackers.zonetracker import ZoneTrackerCog
 
 # Optional host-local error reporting hook. The module is gitignored and only
 # exists on the deploy host.
@@ -40,8 +52,14 @@ class ClosableCog(Protocol):
 
 class SkypixelBot(commands.InteractionBot):
     # disnake takes the other options as **options: Any, so these match it.
-    def __init__(self, settings: Settings, **kwargs: Any) -> None:  # noqa: ANN401
+    def __init__(
+        self,
+        settings: Settings,
+        services: Services | None = None,
+        **kwargs: Any,  # noqa: ANN401
+    ) -> None:
         self.settings: Settings = settings
+        self.services: Services = services or Services(settings)
         intents = disnake.Intents.default()
         intents.members = True
         kwargs.setdefault("chunk_guilds_at_startup", False)
@@ -77,12 +95,8 @@ class SkypixelBot(commands.InteractionBot):
                     self._notification_task.cancel()
                     with suppress(asyncio.CancelledError):
                         await self._notification_task
-                results = await asyncio.gather(
-                    mojang.close(), http.close(), return_exceptions=True
-                )
-                for result in results:
-                    if isinstance(result, BaseException):
-                        logger.error("A client failed to close.", exc_info=result)
+                for error in await self.services.close():
+                    logger.error("A client failed to close.", exc_info=error)
             finally:
                 await super().close()
             logger.info("The bot has shut down.")
@@ -108,25 +122,6 @@ class SkypixelBot(commands.InteractionBot):
 
 
 def load_cogs() -> list[type[commands.Cog]]:
-    """Import the cogs. Call this after hypixel.load_items().
-
-    The memento search and the alert rules read the catalog.
-    """
-    if not hypixel.MEMENTOS:
-        raise RuntimeError("Load the item catalog before importing the cogs.")
-    from skypixel.commands.guild import GuildCog
-    from skypixel.commands.itemdb import ItemDBCog
-    from skypixel.commands.logger import LoggerCog
-    from skypixel.trackers.alphatracker import AlphaTrackerCog
-    from skypixel.trackers.auctionhouse import AuctionTrackerCog
-    from skypixel.trackers.firesaletracker import FireSaleTrackerCog
-    from skypixel.trackers.jobtracker import JobTrackerCog
-    from skypixel.trackers.motdtracker import MotdTrackerCog
-    from skypixel.trackers.ranktracker import RankTrackerCog
-    from skypixel.trackers.status import StatusUpdaterCog
-    from skypixel.trackers.versiontracker import VersionTrackerCog
-    from skypixel.trackers.zonetracker import ZoneTrackerCog
-
     return [
         AlphaTrackerCog,
         AuctionTrackerCog,
@@ -143,8 +138,13 @@ def load_cogs() -> list[type[commands.Cog]]:
     ]
 
 
-def create_bot(settings: Settings, **kwargs: Any) -> SkypixelBot:  # noqa: ANN401
-    bot = SkypixelBot(settings, **kwargs)
+# The extra options go to SkypixelBot, which passes them to disnake.
+def create_bot(
+    settings: Settings,
+    services: Services | None = None,
+    **kwargs: Any,  # noqa: ANN401
+) -> SkypixelBot:
+    bot = SkypixelBot(settings, services, **kwargs)
     for cog in load_cogs():
         bot.add_cog(cog(bot))
     owner.register(bot)
@@ -170,13 +170,14 @@ async def run() -> None:
             secrets=secrets,
             loggers=("", "disnake"),
         )
+    services = Services(settings)
     bot: SkypixelBot | None = None
     shutdown_task: asyncio.Task[None] | None = None
     installed_signals: list[signal.Signals] = []
     loop = asyncio.get_running_loop()
     try:
-        await hypixel.load_items(settings.storage_dir)
-        bot = create_bot(settings)
+        await services.load_catalog(settings.storage_dir)
+        bot = create_bot(settings, services)
 
         def stop() -> None:
             nonlocal shutdown_task
@@ -200,7 +201,8 @@ async def run() -> None:
         if bot is not None:
             await bot.close()
         else:
-            await http.close()
+            for error in await services.close():
+                logger.error("A client failed to close.", exc_info=error)
 
 
 def main() -> None:
