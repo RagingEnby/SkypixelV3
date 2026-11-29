@@ -13,6 +13,15 @@ from skypixel.clients import http
 logger: logging.Logger = logging.getLogger(__name__)
 
 
+async def _react(message: disnake.Message, emoji: str) -> None:
+    # The reaction is a hint. A full reaction list or a missing permission
+    # must not turn a finished run into a reported failure.
+    try:
+        await message.add_reaction(emoji)
+    except disnake.HTTPException:
+        logger.warning("Cannot react to the owner command message.", exc_info=True)
+
+
 def register(bot: commands.InteractionBot) -> None:
     # The command runs any code the owner sends. Register it in the dev server
     # only, so no other server or user install lists it.
@@ -50,15 +59,16 @@ def register(bot: commands.InteractionBot) -> None:
             }
             exec(compile(code, "<owner command>", "exec"), namespace)
             await namespace["temp_func"]()
-            # Answer the deferred response too, or Discord shows the command
-            # as failed after the code ran fine.
-            await asyncio.gather(
-                message.add_reaction("\u2705"), inter.send("Code ran without errors.")
-            )
         except Exception:
             error = traceback.format_exc()
             logger.exception("The owner command failed.")
             await asyncio.gather(
-                message.add_reaction("\u274c"),
+                _react(message, "\u274c"),
                 inter.send(f"Error while running code:\n```py\n{error[-1900:]}```"),
             )
+            return
+        # Answer the deferred response too, or Discord shows the command as
+        # failed after the code ran fine.
+        await asyncio.gather(
+            _react(message, "\u2705"), inter.send("Code ran without errors.")
+        )

@@ -1,7 +1,7 @@
 import disnake
 
 from skypixel import embed_utils
-from skypixel.commands.views import OwnedView
+from skypixel.commands.views import OwnedView, report_callback_error
 
 
 class GotoPageModal(disnake.ui.Modal):
@@ -56,6 +56,12 @@ class GotoPageModal(disnake.ui.Modal):
         await inter.response.edit_message(
             embed=self.view.embeds[self.view.page], view=self.view
         )
+        self.view.message_inter = inter
+
+    async def on_error(
+        self, error: Exception, interaction: disnake.ModalInteraction[disnake.Client]
+    ) -> None:
+        await report_callback_error(error, interaction)
 
 
 class RankListView(OwnedView):
@@ -86,6 +92,7 @@ class RankListView(OwnedView):
         self.page = max(self.page - 1, 0)
         self.update_buttons()
         await interaction.response.edit_message(embed=self.embeds[self.page], view=self)
+        self.message_inter = interaction
 
     @disnake.ui.button(style=disnake.ButtonStyle.gray, emoji="🔢", row=0)  # pyright: ignore[reportUnknownMemberType]
     async def goto_page(
@@ -104,3 +111,4 @@ class RankListView(OwnedView):
         self.page = min(self.page + 1, len(self.embeds) - 1)
         self.update_buttons()
         await interaction.response.edit_message(embed=self.embeds[self.page], view=self)
+        self.message_inter = interaction
