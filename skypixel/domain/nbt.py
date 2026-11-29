@@ -50,6 +50,11 @@ def raw_decode(data: bytes) -> list[dict[str, NBTData]]:
         EOFError,
         ValueError,
         KeyError,
+        # The vendored parser raises these on some corrupt input, such as a
+        # list of TAG_End or very deep nesting.
+        TypeError,
+        IndexError,
+        RecursionError,
         zlib.error,
         nbt.MalformedFileError,
     ) as error:

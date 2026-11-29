@@ -21,6 +21,14 @@ class NbtTests(unittest.TestCase):
         with self.assertRaises(ItemDecodeError):
             decode_single(encoded)
 
+    def test_list_of_end_tags_is_a_decode_error(self) -> None:
+        # A root compound holding a TAG_List of type TAG_End with one element.
+        # The parser fails on this with a TypeError.
+        data = b"\x0a\x00\x00" + b"\x09\x00\x01i" + b"\x00" + b"\x00\x00\x00\x01"
+        encoded = b64encode(gzip.compress(data + b"\x00")).decode()
+        with self.assertRaises(ItemDecodeError):
+            decode_single(encoded)
+
     def test_invalid_base64_characters_are_rejected(self) -> None:
         root = nbt.NBTFile()
         root.tags.append(nbt.TAG_List(name="i", type=nbt.TAG_Compound))
