@@ -81,6 +81,12 @@ class NbtTests(unittest.TestCase):
         with self.assertRaises(ItemDecodeError):
             decode_single(encoded)
 
+    def test_pet_info_with_a_huge_number_stays_text(self) -> None:
+        pet_info = '{"a":' + "1" * 5000 + "}"
+        self.assertEqual(
+            ensure_all_decoded({"petInfo": pet_info}), {"petInfo": pet_info}
+        )
+
     def test_nested_lists_decode(self) -> None:
         self.assertEqual(
             ensure_all_decoded({"nested": [[{"petInfo": '{"type":"SHEEP"}'}]]}),
