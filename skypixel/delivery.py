@@ -65,6 +65,23 @@ class SendOptions(TypedDict, total=False):
     embeds: list[disnake.Embed]
 
 
+async def fetch_thread(
+    bot: disnake.Client, channel_id: int, thread_id: int
+) -> disnake.Thread | None:
+    """Fetch a thread that is missing from the cache.
+
+    After a restart the cache holds only active threads. An archived thread has
+    to be fetched, and posting in it unarchives it.
+    """
+    try:
+        thread = await bot.fetch_channel(thread_id)
+    except disnake.HTTPException:
+        return None
+    if isinstance(thread, disnake.Thread) and thread.parent_id == channel_id:
+        return thread
+    return None
+
+
 async def send_to_channel(
     bot: disnake.Client,
     channel_id: int,
@@ -85,9 +102,17 @@ async def send_to_channel(
         if not isinstance(channel, (disnake.TextChannel, disnake.ForumChannel)):
             logger.warning("Cannot find the parent channel %s.", channel_id)
             return None
-        target = channel.get_thread(thread_id)
+        target = channel.get_thread(thread_id) or await fetch_thread(
+            bot, channel_id, thread_id
+        )
     else:
-        target = channel if isinstance(channel, disnake.TextChannel) else None
+        # A subscription can name a thread directly. The startup check in
+        # subscriptions.py accepts the same two types.
+        target = (
+            channel
+            if isinstance(channel, disnake.TextChannel | disnake.Thread)
+            else None
+        )
     if target is None:
         logger.warning("Cannot find channel %s or thread %s.", channel_id, thread_id)
         return None

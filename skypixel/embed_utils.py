@@ -67,12 +67,12 @@ def fit_embed(embed: disnake.Embed, max_length: int = 6000) -> disnake.Embed:
             break
         field = embed.fields[index]
         value = field.value or ""
-        if len(value) > excess:
+        # Cutting a code block can leave nothing, and Discord rejects an empty
+        # field value, so drop the field then.
+        cut = truncate(value, len(value) - excess) if len(value) > excess else ""
+        if cut:
             embed.set_field_at(
-                index,
-                name=field.name,
-                value=truncate(value, len(value) - excess),
-                inline=bool(field.inline),
+                index, name=field.name, value=cut, inline=bool(field.inline)
             )
         else:
             embed.remove_field(index)
