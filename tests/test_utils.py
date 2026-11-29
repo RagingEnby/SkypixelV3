@@ -226,6 +226,28 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
         inter.send.assert_awaited_once_with("Code ran without errors.")
         await bot.close()
 
+    async def test_owner_command_success_survives_a_failed_reaction(self) -> None:
+        bot = commands.InteractionBot(
+            command_sync_flags=commands.CommandSyncFlags.none()
+        )
+        bot.is_owner = AsyncMock(return_value=True)
+        owner.register(bot)
+        inter = SimpleNamespace(
+            author="owner",
+            response=SimpleNamespace(defer=AsyncMock()),
+            send=AsyncMock(),
+        )
+        forbidden = disnake.Forbidden(Mock(status=403, reason="Forbidden"), "no")
+        message = Mock(
+            content="```py\npass\n```", add_reaction=AsyncMock(side_effect=forbidden)
+        )
+        command = bot.get_message_command("Execute")
+        assert command is not None
+        with self.assertLogs(owner.logger, level="WARNING"):
+            await command.callback(inter, message)
+        inter.send.assert_awaited_once_with("Code ran without errors.")
+        await bot.close()
+
     def test_log_formatter_redacts_exception_text(self) -> None:
         try:
             raise ValueError("credential=private-token")

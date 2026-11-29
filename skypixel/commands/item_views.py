@@ -253,6 +253,7 @@ class SoulSearchView(OwnedView):
             await interaction.edit_original_message(
                 embeds=embed_utils.fit_embeds(embeds), view=self
             )
+            self.message_inter = interaction
 
     # disnake types the button callback's interaction as MessageInteraction
     # with no client type, so pyright sees the decorator as partly unknown.
