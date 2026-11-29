@@ -264,11 +264,21 @@ async def poi_author_name(uuid: str) -> str:
     """
     try:
         return formatting.remove_color_codes(await ranktracker.get_rankname(uuid))
-    except (RequestException, ValueError, mojang.PlayerNotFound):  # fmt: skip
+    except (
+        RequestException,
+        ValueError,
+        mojang.PlayerNotFound,
+        mojang.PlayerLookupError,
+    ):
         logger.warning("Cannot load the rank name of %s. Using the username.", uuid)
     try:
         return (await mojang.get(uuid)).name
-    except (RequestException, ValueError, mojang.PlayerNotFound):  # fmt: skip
+    except (
+        RequestException,
+        ValueError,
+        mojang.PlayerNotFound,
+        mojang.PlayerLookupError,
+    ):
         logger.warning("Cannot load the username of %s. Using the UUID.", uuid)
     return uuid
 
@@ -574,7 +584,9 @@ class AuctionTrackerCog(PollingCog):
         page_0 = await get_active_auctions()
         if not self.last_scanned_active:
             self.last_scanned_active = page_0["lastUpdated"]
-        changed = page_0["lastUpdated"] != self.last_scanned_active
+        # A stale cached snapshot can be older than the cursor. Moving the
+        # cursor back would make the next scan alert on the same auctions again.
+        changed = page_0["lastUpdated"] > self.last_scanned_active
         if changed:
             pages = [page_0]
             page = page_0
@@ -633,7 +645,8 @@ class AuctionTrackerCog(PollingCog):
         data = await get_ended_auctions()
         if not self.last_scanned_ended:
             self.last_scanned_ended = data["lastUpdated"]
-        changed = data["lastUpdated"] != self.last_scanned_ended
+        # Never move the cursor back to an older, stale snapshot.
+        changed = data["lastUpdated"] > self.last_scanned_ended
         if changed:
             auctions = [
                 a

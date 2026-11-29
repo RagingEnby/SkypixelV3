@@ -184,7 +184,12 @@ async def bulk(identifiers: list[str]) -> dict[str, MojangPlayer]:
         if not isinstance(raw_players, list):
             raise ValueError("The player API did not return a players list.")
         for raw in raw_players:
-            player = MojangPlayer.from_dict(raw)
+            try:
+                player = MojangPlayer.from_dict(raw)
+            except (ValueError, TypeError, OverflowError, OSError) as error:
+                raise PlayerLookupError(
+                    "The player API returned an unreadable player in a bulk answer."
+                ) from error
             for key in (normalize_identifier(player.id), player.name.lower()):
                 if key in missing:
                     players[key] = player

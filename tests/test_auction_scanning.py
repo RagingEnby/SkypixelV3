@@ -161,6 +161,17 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         cog.last_scanned_active = 100_000
         return cog
 
+    async def test_stale_snapshot_never_moves_the_cursor_back(self) -> None:
+        cog = self.cog()
+        stale = self.page(0, [90_000], updated=50_000)
+        with (
+            patch.object(auctionhouse, "get_active_auctions", return_value=stale),
+            patch.object(cog, "process_auction", new_callable=AsyncMock) as process,
+        ):
+            await cog.active_scanner()
+        process.assert_not_awaited()
+        self.assertEqual(cog.last_scanned_active, 100_000)
+
     async def test_next_page_is_read_while_all_starts_exceed_the_cutoff(self) -> None:
         cog = self.cog()
         pages = [self.page(0, [150_000, 140_000]), self.page(1, [130_000, 100_000])]

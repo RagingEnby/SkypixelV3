@@ -155,13 +155,19 @@ class JobTrackerCog(PollingCog):
                 )
                 return
         self.empty_polls = 0
-        current = {job.title: job.to_dict() for job in jobs}
+        # Match jobs by listing ID, since two openings can share a title. Older
+        # saved state is keyed by title, so read the ID from each saved value.
+        current = {str(job.listing_id): job.to_dict() for job in jobs}
+        saved: dict[str, Job] = {
+            str(job.listing_id): job
+            for job in map(Job.from_dict, self.data.to_dict().values())
+        }
         alerts: list[Alert] = []
         for job in jobs:
-            if self.initialized and job.title not in self.data:
+            if self.initialized and str(job.listing_id) not in saved:
                 alerts += self.on_job_update(job, True)
-        for title, data in list(self.data.items()):
-            if title not in current:
-                alerts += self.on_job_update(Job.from_dict(data), False)
+        for listing_id, job in saved.items():
+            if listing_id not in current:
+                alerts += self.on_job_update(job, False)
         await self.data.replace(current, alerts)
         self.initialized = True

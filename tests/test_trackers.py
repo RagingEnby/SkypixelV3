@@ -868,8 +868,31 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         ):
             await cog.poll()
         notify.assert_not_called()
-        self.assertIn("Dev", cog.data)
+        self.assertIn("1", cog.data)
         self.assertTrue(cog.initialized)
+
+    async def test_jobs_with_the_same_title_are_tracked_apart(self) -> None:
+        cog = jobtracker.JobTrackerCog(support.make_bot())
+        first = jobtracker.Job("Dev", 1, ["q"], None, ["o"])
+        second = jobtracker.Job("Dev", 2, ["q"], None, ["o"])
+        # Older saved state is keyed by title.
+        cog.data.data = {"Dev": first.to_dict()}
+        cog.initialized = True
+        with (
+            patch.object(jobtracker, "get_jobs", return_value=[first, second]),
+            patch.object(cog, "on_job_update", return_value=[]) as notify,
+        ):
+            await cog.poll()
+        notify.assert_called_once_with(second, True)
+        self.assertEqual(set(cog.data), {"1", "2"})
+        with (
+            patch.object(jobtracker, "get_jobs", return_value=[second]),
+            patch.object(cog, "on_job_update", return_value=[]) as notify,
+        ):
+            await cog.poll()
+        notify.assert_called_once()
+        self.assertEqual(notify.call_args.args[0].listing_id, 1)
+        self.assertFalse(notify.call_args.args[1])
 
     async def test_new_job_after_an_empty_saved_list_is_announced(self) -> None:
         cog = jobtracker.JobTrackerCog(support.make_bot())
@@ -909,6 +932,23 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
             await cog.watch.callback(cog, inter, "Player")
         self.assertEqual(state.to_dict(), {"a": "rank"})
         self.assertEqual(support.error_title(inter), "Watchlist Full!")
+
+    async def test_unwatch_during_a_rank_lookup_is_kept(self) -> None:
+        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
+            support.make_database(), "rankwatchlist"
+        )
+        state.data = {"a": {"rankname": None, "name": "A", "added_by": 1}}
+        cog = ranktracker.RankTrackerCog(support.make_bot())
+        cog.watch_list = state
+
+        async def lookup(_: str) -> str:
+            # /ranks unwatch runs while the rank lookup waits on the network.
+            await state.remove_and_save("a")
+            return "[VIP] A"
+
+        with patch.object(ranktracker, "get_rankname", side_effect=lookup):
+            await cog.do_watchlist()
+        self.assertEqual(state.to_dict(), {})
 
     async def test_auction_items_decode_off_the_event_loop(self) -> None:
         cog = auctionhouse.AuctionTrackerCog(support.make_bot())
