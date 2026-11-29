@@ -12,7 +12,7 @@ from dns.resolver import LifetimeTimeout
 
 import tests.support as support
 from skypixel import app, subscriptions
-from skypixel.clients import http, minecraft
+from skypixel.clients import http, minecraft, mojang
 from skypixel.domain.types import JSON, Document
 from skypixel.storage.database import TrackerState
 from skypixel.storage.mongo import flush_queue
@@ -325,6 +325,28 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
             await cog.do_watchlist()
         get.assert_awaited_once_with("first")
         self.assertEqual(state.data, {"first": "same", "second": "same"})
+
+    async def test_unknown_watched_player_logs_a_warning_not_an_error(
+        self,
+    ) -> None:
+        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
+            support.make_database(), "rankwatchlist"
+        )
+        state.data = {"first": {"name": "First", "rankname": None}}
+        cog = ranktracker.RankTrackerCog(support.make_bot())
+        cog.watch_list = state
+        with (
+            patch.object(
+                ranktracker,
+                "get_rankname",
+                new_callable=AsyncMock,
+                side_effect=mojang.PlayerNotFound("first"),
+            ),
+            self.assertLogs(ranktracker.logger, level="WARNING") as logs,
+        ):
+            await cog.do_watchlist()
+        self.assertEqual([record.levelname for record in logs.records], ["WARNING"])
+        self.assertEqual(state.data, {"first": {"name": "First", "rankname": None}})
 
     async def test_invalidation_during_a_fetch_expires_the_fetched_lists(self) -> None:
         data: ranktracker.RankLists = {"staff": [{"id": "abc", "name": "Player"}]}
