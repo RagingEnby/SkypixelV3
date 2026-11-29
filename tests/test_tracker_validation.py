@@ -11,6 +11,7 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
         self,
     ) -> None:
         cog = ranktracker.RankTrackerCog(support.make_bot())
+        self.addCleanup(ranktracker.POI_UUIDS.clear)
         before: dict[str, ranktracker.PlayerRank] = {
             str(i): {"name": f"P{i}", "rank": "youtube"} for i in range(6)
         }
@@ -31,8 +32,10 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
             self.assertLogs(ranktracker.logger, level="ERROR"),
         ):
             for _ in snapshots:
+                ranktracker.POI_UUIDS.clear()
                 await cog.poll()
                 self.assertEqual(cog.shrunken_polls, 1)
+                self.assertLessEqual(set(before), ranktracker.POI_UUIDS)
             self.assertEqual(cog.data.to_dict(), before)
             remove.assert_not_called()
             counts.assert_not_awaited()

@@ -702,6 +702,9 @@ class RankTrackerCog(PollingCog):
                     self.confirm_polls,
                 )
                 invalidate_rank_lists()
+                # The fetch already replaced POI_UUIDS with the partial lists.
+                # Keep watching the saved players until the result is confirmed.
+                POI_UUIDS.update(self.data.data)
                 return
         self.shrunken_polls = 0
         self.shrunken_changes = None
