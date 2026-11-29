@@ -34,7 +34,8 @@ def register(bot: commands.InteractionBot) -> None:
             clean_content = message.content.replace("\u2069", "").replace("\u2068", "")
             source = clean_content.partition("\n")[2].strip("`")
             source = (
-                source.replace("\u201d", '"')
+                source.replace("\u201c", '"')
+                .replace("\u201d", '"')
                 .replace("\u2019", "'")
                 .replace("\u2018", "'")
             )
@@ -49,7 +50,11 @@ def register(bot: commands.InteractionBot) -> None:
             }
             exec(compile(code, "<owner command>", "exec"), namespace)
             await namespace["temp_func"]()
-            await message.add_reaction("\u2705")
+            # Answer the deferred response too, or Discord shows the command
+            # as failed after the code ran fine.
+            await asyncio.gather(
+                message.add_reaction("\u2705"), inter.send("Code ran without errors.")
+            )
         except Exception:
             error = traceback.format_exc()
             logger.exception("The owner command failed.")

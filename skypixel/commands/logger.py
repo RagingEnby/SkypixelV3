@@ -91,6 +91,8 @@ class LoggerCog(commands.Cog):
     def __init__(self, bot: SkypixelBot) -> None:
         self.bot: SkypixelBot = bot
         self.dm_notices: TrackerState[JSON] = TrackerState(bot.database, "dmnotices")
+        # Users whose notice is being sent, so two quick DMs send it once.
+        self._sending_notice: set[str] = set()
 
     @commands.Cog.listener()
     async def on_slash_command(
@@ -151,7 +153,9 @@ class LoggerCog(commands.Cog):
         embed = disnake.Embed(
             description=message.content or None,
             timestamp=message.created_at,
-            color=message.author.color or constants.DEFAULT_EMBED_COLOR,
+            # A DM author is a User, whose color is always Colour(0). Colour
+            # has no __bool__, so `color or default` never picked the default.
+            color=message.author.color.value or constants.DEFAULT_EMBED_COLOR,
         )
         embed.set_author(
             name=f"{message.author.display_name} ({message.author.id})",
@@ -171,11 +175,15 @@ class LoggerCog(commands.Cog):
     async def send_dm_notice(self, message: disnake.Message) -> None:
         """Tell each user once that the bot's owner can read their DMs."""
         key = str(message.author.id)
-        if key in self.dm_notices:
+        if key in self.dm_notices or key in self._sending_notice:
             return
+        self._sending_notice.add(key)
         try:
-            await message.channel.send(DM_NOTICE)
-        except disnake.HTTPException:
-            logger.warning("Cannot send the DM notice to %s.", message.author.name)
-            return
-        await self.dm_notices.set_and_save(key, True)
+            try:
+                await message.channel.send(DM_NOTICE)
+            except disnake.HTTPException:
+                logger.warning("Cannot send the DM notice to %s.", message.author.name)
+                return
+            await self.dm_notices.set_and_save(key, True)
+        finally:
+            self._sending_notice.discard(key)
