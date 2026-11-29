@@ -11,13 +11,31 @@ The bot reads its settings from environment variables. On startup it also loads 
 
 To pause Discord output, create an empty file named `muted` in the storage folder. Tracker alerts wait in the outbox and go out after you delete the file. Other messages, such as guild join logs, are skipped while the file exists.
 
+# Running it
+Skypixel needs [uv](https://docs.astral.sh/uv/), a Discord bot token, and a MongoDB database.
+
+1. Fill in `.env` as described above.
+2. Run `uv run main.py`.
+
+The bot keeps its state and logs in `storage/`.
+
+The channel and role IDs in `skypixel/constants.py` belong to the live bot's servers. Change them before you run your own copy.
+
+# Checks
+```sh
+uv run ruff check .
+uv run ruff format --check .
+uv run pyright
+uv run python -W error::ResourceWarning -m unittest discover -s tests -t .
+```
+
 # History
-- SkypixelV1 was HORRIBLY coded with abysmal performance, near constant crashes, and a level beyond spagetti code.
+- SkypixelV1 was HORRIBLY coded with abysmal performance, near constant crashes, and a level beyond spaghetti code.
 - SkypixelV2 was never finished as I lost interest before finishing it. Then, upon coming back to it, I realized just how bad the code was again!
 - SkypixelV3 is, hopefully, the final full recode of Skypixel made to fix all of these problems.
 
 # Future
-- Impliment a mineflayer bot to monitor when alpha opens/closes and when the kick message changes
+- Implement a mineflayer bot to monitor when alpha opens/closes and when the kick message changes
 - Eventually, I will make SkypixelV4 which will be done fully in GOLANG.
 
 # Thanks to...
@@ -26,3 +44,6 @@ To pause Discord output, create an empty file named `muted` in the storage folde
 - [Antisniper](https://api.antisniper.net/) for supplying the initial rank tracker data
 - [matdev](https://matdoes.dev/) for supplying a [VERY large Minecraft player database](https://matdoes.dev/minecraft-uuids) used in the bots backend
 - [Hypixel](https://api.hypixel.net/) for making this project possible
+
+# License
+Skypixel is licensed under the [GNU Affero General Public License v3.0](LICENSE). You may change and sell the code, but anything you build from it, including a hosted copy of the bot, must be released under the same license with its source.

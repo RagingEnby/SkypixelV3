@@ -3,21 +3,35 @@ import datetime
 import logging
 import random
 import re
+from contextlib import suppress
 from copy import deepcopy
 from pathlib import Path
+from typing import TYPE_CHECKING, TypedDict, Unpack
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 import disnake
 
 from skypixel import constants
 from skypixel.clients import hypixel
-from skypixel.storage.notifications import notification_fingerprint
+from skypixel.storage.notifications import SubmitOptions, notification_fingerprint
 
-logger = logging.getLogger(__name__)
-COLOR_CODE_PATTERN = re.compile(r"[§&][0-9a-fA-Fklmnor]")
+if TYPE_CHECKING:
+    from skypixel.app import SkypixelBot
 
 
-def make_error(title: str, *args) -> disnake.Embed:
+logger: logging.Logger = logging.getLogger(__name__)
+COLOR_CODE_PATTERN: re.Pattern[str] = re.compile(r"[§&][0-9a-fA-Fklmnor]")
+# Minecraft format codes and their ansi escapes: bold, strikethrough, underline,
+# italic, and reset. Obfuscated text (k) has no escape and becomes OBFUSCATED.
+ANSI_FORMATS: dict[str, int] = {"l": 1, "m": 9, "n": 4, "o": 3, "r": 0}
+OBFUSCATED: str = "\u2592"
+# Old items carry their creation time as text in Hypixel's server time, which
+# is US Eastern.
+HYPIXEL_TIMEZONE: ZoneInfo = ZoneInfo("America/New_York")
+
+
+def make_error(title: str, *args: object) -> disnake.Embed:
     return fit_embed(
         add_footer(
             disnake.Embed(
@@ -53,9 +67,9 @@ def fit_embed(embed: disnake.Embed, max_length: int = 6000) -> disnake.Embed:
             continue
         embed.set_field_at(
             index,
-            name=field.name[:256],
-            value=truncate(field.value, 1024),
-            inline=field.inline,
+            name=(field.name or "")[:256],
+            value=truncate(field.value or "", 1024),
+            inline=bool(field.inline),
         )
     if embed.author.name:
         embed.set_author(
@@ -70,12 +84,13 @@ def fit_embed(embed: disnake.Embed, max_length: int = 6000) -> disnake.Embed:
         if excess <= 0:
             break
         field = embed.fields[index]
-        if len(field.value) > excess:
+        value = field.value or ""
+        if len(value) > excess:
             embed.set_field_at(
                 index,
                 name=field.name,
-                value=truncate(field.value, len(field.value) - excess),
-                inline=field.inline,
+                value=truncate(value, len(value) - excess),
+                inline=bool(field.inline),
             )
         else:
             embed.remove_field(index)
@@ -126,16 +141,74 @@ def fit_embeds(embeds: list[disnake.Embed]) -> list[disnake.Embed]:
 
 
 async def respond(
-    inter: disnake.Interaction, *, embed: disnake.Embed, ephemeral: bool = True
+    inter: disnake.Interaction[disnake.Client],
+    *,
+    embed: disnake.Embed,
+    ephemeral: bool = True,
 ) -> None:
-    if inter.response.is_done():
-        await inter.followup.send(embed=fit_embed(embed), ephemeral=ephemeral)
-    else:
-        await inter.response.send_message(embed=fit_embed(embed), ephemeral=ephemeral)
+    embed = fit_embed(embed)
+    if not inter.response.is_done():
+        await inter.response.send_message(embed=embed, ephemeral=ephemeral)
+        return
+    if ephemeral:
+        # The first followup replaces the public "thinking" message and is
+        # public too. Delete that placeholder so this message can be private.
+        with suppress(disnake.HTTPException):
+            original = await inter.original_response()
+            if original.flags.loading:
+                await original.delete()
+    await inter.followup.send(embed=embed, ephemeral=ephemeral)
+
+
+async def send_error(
+    inter: disnake.Interaction[disnake.Client], title: str, *args: object
+) -> None:
+    """Show an error to the user who ran the command, and to nobody else."""
+    await respond(inter, embed=make_error(title, *args))
 
 
 def remove_color_codes(string: str) -> str:
     return COLOR_CODE_PATTERN.sub("", string)
+
+
+def to_ansi(string: str) -> str:
+    """Turn Minecraft color codes into the escapes of a Discord ansi code block.
+
+    Colors use 24-bit escapes with Minecraft's exact RGB values. Obfuscated
+    text shows as a block character in place of each letter.
+    """
+    if not COLOR_CODE_PATTERN.search(string):
+        return string
+    parts: list[str] = []
+    obfuscated = False
+    position = 0
+    for match in COLOR_CODE_PATTERN.finditer(string):
+        parts.append(_obfuscate(string[position : match.start()], obfuscated))
+        position = match.end()
+        code = match.group()[1].lower()
+        if code in constants.COLOR_CODES:
+            # A Minecraft color code also clears every format.
+            obfuscated = False
+            red, green, blue = constants.COLOR_CODES[code].to_bytes(3)
+            parts.append(f"\u001b[0;38;2;{red};{green};{blue}m")
+        elif code == "k":
+            obfuscated = True
+        else:
+            obfuscated = obfuscated and code != "r"
+            parts.append(f"\u001b[{ANSI_FORMATS[code]}m")
+    parts.append(_obfuscate(string[position:], obfuscated))
+    return "".join(parts) + "\u001b[0m"
+
+
+def _obfuscate(text: str, obfuscated: bool) -> str:
+    if not obfuscated:
+        return text
+    return "".join(char if char.isspace() else OBFUSCATED for char in text)
+
+
+def ansi_block(lines: list[str]) -> str:
+    """Return a code block that shows the lines with their Minecraft colors."""
+    return "```ansi\n" + "\n".join(to_ansi(line) for line in lines) + "```"
 
 
 def esc_mrkdwn(string: str) -> str:
@@ -167,13 +240,20 @@ def _is_external_guild(target: disnake.abc.Messageable) -> bool:
     return isinstance(guild_id, int) and guild_id != constants.DEV_SERVER_ID
 
 
+class SendOptions(TypedDict, total=False):
+    """Keyword arguments that send_to_channel() passes on to Discord."""
+
+    embed: disnake.Embed
+    embeds: list[disnake.Embed]
+
+
 async def send_to_channel(
     bot: disnake.Client,
     channel_id: int,
-    *args,
+    *args: str | None,
     thread_id: int | None = None,
     raise_permanent: bool = False,
-    **kwargs,
+    **kwargs: Unpack[SendOptions],
 ) -> disnake.Message | None:
     if is_discord_muted(bot):
         logger.warning(
@@ -198,7 +278,9 @@ async def send_to_channel(
     if "embeds" in kwargs:
         kwargs["embeds"] = fit_embeds(kwargs["embeds"])
     try:
-        return await target.send(*args, **kwargs)
+        # disnake's overloads take embed or embeds, not a dict that may hold
+        # either. The method itself accepts both forms.
+        return await target.send(*args, **kwargs)  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
     except (disnake.Forbidden, disnake.NotFound) as error:
         if not _is_external_guild(target):
             # A permission mistake in the bot's own server can be fixed, so
@@ -224,18 +306,19 @@ async def send_to_channel(
 
 
 async def broadcast(
-    bot: disnake.Client,
+    bot: SkypixelBot,
     channels: dict[int, str],
     *,
     embed: disnake.Embed | None = None,
     embeds: list[disnake.Embed] | None = None,
     ping: bool = True,
 ) -> None:
-    batches = []
+    batches: list[list[disnake.Embed] | None] = []
     if embeds is None:
         batches.append(None)
     else:
-        batch, length = [], 0
+        batch: list[disnake.Embed] = []
+        length = 0
         for candidate in embeds:
             fit_embed(candidate)
             if batch and (len(batch) == 10 or length + len(candidate) > 6000):
@@ -262,12 +345,17 @@ async def broadcast(
         }
     )
     async with bot.notifications.event("broadcast", version):
-        for batch in batches:
-            kwargs = {"embeds": batch} if batch is not None else {"embed": embed}
+        for embed_batch in batches:
+            # submit() uses embeds when it is set and embed otherwise.
+            batch_embed = embed if embed_batch is None else None
             results = await asyncio.gather(
                 *(
                     notify_to_channel(
-                        bot, channel_id, content if ping else "", **kwargs
+                        bot,
+                        channel_id,
+                        content if ping else "",
+                        embed=batch_embed,
+                        embeds=embed_batch,
                     )
                     for channel_id, content in channels.items()
                 ),
@@ -279,10 +367,10 @@ async def broadcast(
 
 
 async def notify_to_channel(
-    bot: disnake.Client,
+    bot: SkypixelBot,
     channel_id: int,
     content: str | None = None,
-    **kwargs,
+    **kwargs: Unpack[SubmitOptions],
 ) -> disnake.Message | None:
     return await bot.notifications.submit(channel_id, content, **kwargs)
 
@@ -312,12 +400,16 @@ def get_item_image(
 
 
 def numerize(num: int | float) -> str:
-    if num < 1000:
+    if abs(num) < 1000:
         return str(num)
     num = round(num)
     suffixes = ("", "K", "M", "B", "T")
     magnitude = 0
     while abs(num) >= 1000 and magnitude < len(suffixes) - 1:
+        num /= 1000
+        magnitude += 1
+    # 999,999 becomes 999.999, which prints as 1000.00. Move it to the next suffix.
+    if abs(round(num, 2)) >= 1000 and magnitude < len(suffixes) - 1:
         num /= 1000
         magnitude += 1
     return f"{num:.2f}".rstrip("0").rstrip(".") + suffixes[magnitude]
@@ -336,7 +428,8 @@ def timestamp_to_unix(date_str: str) -> int:
         pass
     for date_format in ("%m/%d/%y %I:%M %p", "%d/%m/%y %H:%M"):
         try:
-            return int(datetime.datetime.strptime(date_str, date_format).timestamp())
+            parsed = datetime.datetime.strptime(date_str, date_format)
+            return int(parsed.replace(tzinfo=HYPIXEL_TIMEZONE).timestamp())
         except ValueError:
             continue
     raise ValueError(f"Invalid timestamp: {date_str}")

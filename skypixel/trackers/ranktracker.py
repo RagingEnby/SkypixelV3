@@ -2,8 +2,8 @@ import asyncio
 import logging
 import time
 from collections import Counter
-from collections.abc import Awaitable, Callable
-from typing import Any, Literal
+from collections.abc import Awaitable, Callable, Mapping
+from typing import TYPE_CHECKING, TypedDict, TypeGuard
 
 import disnake
 from curl_cffi.requests.exceptions import HTTPError, RequestException
@@ -13,11 +13,40 @@ from skypixel import constants, utils
 from skypixel.clients import http, mojang
 from skypixel.clients.shared import SharedRequests
 from skypixel.commands.rank_views import RankListView
-from skypixel.domain.types import SpecialRank
-from skypixel.storage.json import JsonWrapper
+from skypixel.domain.types import JSON, SpecialRank
+from skypixel.storage.json_store import JsonWrapper
 from skypixel.trackers.base import PollingCog
 
-logger = logging.getLogger(__name__)
+if TYPE_CHECKING:
+    from skypixel.app import SkypixelBot
+
+
+class RankPlayer(TypedDict):
+    """One player in a rank list from the rank API."""
+
+    id: str
+    name: str
+
+
+class PlayerRank(TypedDict):
+    """The rank and name of one player, keyed by UUID in ranks.json."""
+
+    rank: str
+    name: str
+
+
+class WatchedPlayer(TypedDict, total=False):
+    rankname: str | None
+    name: str
+    added_by: int
+
+
+# Entries saved before the watchlist recorded who added a player are the rank
+# name itself.
+type WatchEntry = str | WatchedPlayer
+type RankLists = dict[str, list[RankPlayer]]
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 URL: str = http.API_URL + "/hypixel/ranks"
 RANK_URL: str = URL + "/{}"
@@ -25,21 +54,47 @@ COUNTS_URL: str = RANK_URL.format("counts")
 RAW_URL: str = RANK_URL.format("raw")
 RANKNAME_URL: str = http.API_URL + "/hypixel/rank/{}"
 # Keep this below the rank tracker's poll interval so every poll refetches.
-RANK_LIST_CACHE_TTL_SECONDS = 180
+RANK_LIST_CACHE_TTL_SECONDS: int = 180
 # The bot status only shows a count, so it accepts lists up to two polls old
 # instead of calling the counts endpoint between polls.
 RANK_STATUS_MAX_AGE_SECONDS: int = 600
-RANK_LIST_CACHE: dict[str, list[dict[str, str]]] | None = None
-RANK_LIST_CACHE_TIME = 0.0
-RANK_LIST_CACHE_LOCK = asyncio.Lock()
-RANK_LIST_GENERATION = 0
+RANK_LIST_CACHE: RankLists | None = None
+RANK_LIST_CACHE_TIME: float = 0.0
+RANK_LIST_CACHE_LOCK: asyncio.Lock = asyncio.Lock()
+RANK_LIST_GENERATION: int = 0
 POI_UUIDS: set[str] = set()
-WATCH_LIST_LIMIT = 25
+WATCH_LIST_LIMIT: int = 25
+
+
+def _is_player_list(players: JSON) -> TypeGuard[list[RankPlayer]]:
+    return isinstance(players, list) and not any(
+        not isinstance(player, dict)
+        or not isinstance(player.get("id"), str)
+        or not isinstance(player.get("name"), str)
+        for player in players
+    )
+
+
+def _is_rank_lists(data: JSON) -> TypeGuard[RankLists]:
+    return (
+        isinstance(data, dict)
+        and bool(data)
+        and all(_is_player_list(players) for players in data.values())
+    )
+
+
+def watched_rankname(entry: WatchEntry) -> str | None:
+    """Return the rank name stored for a watched player.
+
+    Entries saved before the watchlist recorded who added a player are the
+    rank name itself.
+    """
+    return entry.get("rankname") if isinstance(entry, dict) else entry
 
 
 def _fresh_rank_lists(
     max_age: float = RANK_LIST_CACHE_TTL_SECONDS,
-) -> dict[str, list[dict[str, str]]] | None:
+) -> RankLists | None:
     if time.monotonic() - RANK_LIST_CACHE_TIME >= max_age:
         return None
     return RANK_LIST_CACHE
@@ -48,8 +103,9 @@ def _fresh_rank_lists(
 def invalidate_rank_lists() -> None:
     """Refetch the player lists on the next read, even during a fetch."""
     global RANK_LIST_CACHE, RANK_LIST_GENERATION
-    RANK_LIST_CACHE = None
-    RANK_LIST_GENERATION += 1
+    # Tests patch these names, so they keep their uppercase spelling.
+    RANK_LIST_CACHE = None  # pyright: ignore[reportConstantRedefinition]
+    RANK_LIST_GENERATION += 1  # pyright: ignore[reportConstantRedefinition]
 
 
 _rankname_inflight: SharedRequests[str] = SharedRequests("rankname")
@@ -73,39 +129,39 @@ async def _fetch_rankname(identifier: str) -> str:
     if response.status_code == 404:
         raise mojang.PlayerNotFound(identifier)
     response.raise_for_status()
-    data = response.json()
-    if not isinstance(data, dict) or not isinstance(data.get("rankname"), str):
+    data = http.read_json(response)
+    rankname = data.get("rankname") if isinstance(data, dict) else None
+    if not isinstance(rankname, str):
         raise ValueError("The rank API did not return a rank name.")
-    return data["rankname"]
+    return rankname
 
 
 async def get_rank_counts() -> dict[str, int]:
-    data: Any = await http.get_json(COUNTS_URL)
-    if not isinstance(data, dict) or any(
-        not isinstance(rank, str) or not isinstance(count, int)
-        for rank, count in data.items()
+    data = await http.get_json(COUNTS_URL)
+    if not isinstance(data, dict) or not all(
+        isinstance(count, int) for count in data.values()
     ):
         raise ValueError("The rank API did not return rank counts.")
-    logger.debug("rank counts: %s", data)
-    return dict(sorted(data.items(), key=lambda item: item[1], reverse=True))
+    counts = {rank: count for rank, count in data.items() if isinstance(count, int)}
+    logger.debug("rank counts: %s", counts)
+    return dict(sorted(counts.items(), key=lambda item: item[1], reverse=True))
 
 
 def get_cached_rank_count(rank: str) -> int | None:
-    rank_lists: dict[str, list[dict[str, str]]] | None = _fresh_rank_lists(
-        RANK_STATUS_MAX_AGE_SECONDS
-    )
+    rank_lists: RankLists | None = _fresh_rank_lists(RANK_STATUS_MAX_AGE_SECONDS)
     if rank_lists is None:
         return None
     return len(rank_lists.get(rank, []))
 
 
-async def get_rank_list(rank: SpecialRank) -> list[dict[str, str]]:
-    return await http.get_json(RANK_URL.format(rank))
+async def get_rank_list(rank: SpecialRank) -> list[RankPlayer]:
+    players = await http.get_json(RANK_URL.format(rank))
+    if not _is_player_list(players):
+        raise ValueError("The rank API did not return a player list.")
+    return players
 
 
-async def edit_stat_channels(
-    bot: commands.InteractionBot, rank_data: dict[str, list[dict[str, str]]]
-):
+async def edit_stat_channels(bot: SkypixelBot, rank_data: RankLists) -> None:
     rank_data = rank_data.copy()
     rank_data["special"] = [
         player
@@ -113,7 +169,7 @@ async def edit_stat_channels(
         if key not in constants.RANK_TRACKER_CHANNELS
         for player in players
     ]
-    tasks = []
+    tasks: list[Awaitable[disnake.TextChannel | None]] = []
     for rank in constants.RANK_TRACKER_CHANNELS:
         players = rank_data.get(rank, [])
         channels = constants.RANK_TRACKER_CHANNELS[rank]
@@ -134,30 +190,19 @@ async def edit_stat_channels(
             logger.error("Cannot rename a rank channel.", exc_info=result)
 
 
-async def get_rank_lists() -> dict[SpecialRank, list[dict[str, str]]]:
+async def get_rank_lists() -> RankLists:
     global RANK_LIST_CACHE, RANK_LIST_CACHE_TIME
     async with RANK_LIST_CACHE_LOCK:
         rank_lists = _fresh_rank_lists()
         if rank_lists is None:
             generation = RANK_LIST_GENERATION
-            data = await http.get_json(URL, retry_statuses=http.RETRY_STATUSES - {429})
-            if (
-                not isinstance(data, dict)
-                or not data
-                or any(
-                    not isinstance(players, list)
-                    or any(
-                        not isinstance(player, dict)
-                        or not isinstance(player.get("id"), str)
-                        or not isinstance(player.get("name"), str)
-                        for player in players
-                    )
-                    for players in data.values()
-                )
-            ):
+            fetched = await http.get_json(
+                URL, retry_statuses=http.RETRY_STATUSES - {429}
+            )
+            if not _is_rank_lists(fetched):
                 raise ValueError("The rank API did not return player lists.")
-            rank_lists = RANK_LIST_CACHE = data
-            RANK_LIST_CACHE_TIME = (
+            rank_lists = RANK_LIST_CACHE = fetched  # pyright: ignore[reportConstantRedefinition]
+            RANK_LIST_CACHE_TIME = (  # pyright: ignore[reportConstantRedefinition]
                 time.monotonic()
                 if generation == RANK_LIST_GENERATION
                 else float("-inf")
@@ -173,24 +218,27 @@ async def get_rank_lists() -> dict[SpecialRank, list[dict[str, str]]]:
     return data
 
 
-async def get_raw_rank_lists() -> dict[SpecialRank, list[str]]:
-    data = await http.get_json(RAW_URL)
-    if (
-        not isinstance(data, dict)
-        or not data
-        or any(
-            not isinstance(uuids, list)
-            or any(not isinstance(uuid, str) for uuid in uuids)
+def _is_uuid_lists(data: JSON) -> TypeGuard[dict[str, list[str]]]:
+    return (
+        isinstance(data, dict)
+        and bool(data)
+        and all(
+            isinstance(uuids, list) and all(isinstance(uuid, str) for uuid in uuids)
             for uuids in data.values()
         )
-    ):
+    )
+
+
+async def get_raw_rank_lists() -> dict[str, list[str]]:
+    data = await http.get_json(RAW_URL)
+    if not _is_uuid_lists(data):
         raise ValueError("The raw rank API did not return UUID lists.")
     POI_UUIDS.clear()
     POI_UUIDS.update(uuid for uuids in data.values() for uuid in uuids)
     return data
 
 
-async def get_player_ranks() -> dict[str, dict[str, str | SpecialRank]]:
+async def get_player_ranks() -> dict[str, PlayerRank]:
     data = await get_rank_lists()
     return {
         player["id"]: {"rank": rank, "name": player["name"]}
@@ -200,11 +248,11 @@ async def get_player_ranks() -> dict[str, dict[str, str | SpecialRank]]:
 
 
 async def send(
-    bot: commands.InteractionBot,
-    rank: Literal["special"] | SpecialRank,
+    bot: SkypixelBot,
+    rank: str,
     embed: disnake.Embed,
     ping: bool = True,
-):
+) -> None:
     if rank not in constants.RANK_TRACKER_CHANNELS:
         rank = "special"
     await utils.broadcast(
@@ -213,7 +261,7 @@ async def send(
 
 
 def shrunken_ranks(
-    before: dict[str, dict[str, Any]], after: dict[str, dict[str, Any]]
+    before: Mapping[str, PlayerRank], after: Mapping[str, PlayerRank]
 ) -> list[str]:
     """Return ranks with at least five players that lost more than half."""
     old_counts = Counter(player["rank"] for player in before.values())
@@ -226,12 +274,10 @@ def shrunken_ranks(
 
 
 def format_rank(rank: str) -> str:
-    if rank.lower() == "staff":
-        return "[ዞ]"
     return "[" + rank.replace("_plus", "+").replace("_", " ").upper() + "]"
 
 
-def make_embed(uuid: str, name: str, rank: SpecialRank, title: str) -> disnake.Embed:
+def make_embed(uuid: str, name: str, rank: str, title: str) -> disnake.Embed:
     embed = utils.add_footer(
         disnake.Embed(
             title=title,
@@ -245,81 +291,117 @@ def make_embed(uuid: str, name: str, rank: SpecialRank, title: str) -> disnake.E
 
 
 class RankTrackerCog(PollingCog):
-    interval = 240
-    confirm_polls = 3
+    interval: float = 240
+    confirm_polls: int = 3
 
-    def __init__(self, bot: commands.InteractionBot):
+    def __init__(self, bot: SkypixelBot) -> None:
         super().__init__(bot)
-        self.data = JsonWrapper(bot.settings.storage_dir / "ranks.json")
-        self.watch_list = JsonWrapper(bot.settings.storage_dir / "rankwatchlist.json")
+        self.data: JsonWrapper[PlayerRank] = JsonWrapper(
+            bot.settings.storage_dir / "ranks.json"
+        )
+        self.watch_list: JsonWrapper[WatchEntry] = JsonWrapper(
+            bot.settings.storage_dir / "rankwatchlist.json"
+        )
         if stored := self.data.to_dict():
             POI_UUIDS.update(stored)
         else:
             logger.warning("ranks.json is empty")
         self.known_changes: set[tuple[str, ...]] = set()
-        self.shrunken_polls = 0
+        self.shrunken_polls: int = 0
         self.shrunken_changes: frozenset[tuple[str, str, str | None]] | None = None
 
-    async def update_stat_channels(self, player_ranks: dict[str, dict]) -> None:
-        ranks: dict[str, list[dict[str, str]]] = {}
+    async def update_stat_channels(
+        self, player_ranks: Mapping[str, PlayerRank]
+    ) -> None:
+        ranks: RankLists = {}
         for uuid, player in player_ranks.items():
             ranks.setdefault(player["rank"], []).append(
                 {"id": uuid, "name": player["name"]}
             )
         await edit_stat_channels(self.bot, ranks)
 
-    async def notify_change(
-        self, key: tuple[str, ...], notify: Callable[..., Awaitable[None]], *args: str
+    async def notify_change[*Args](
+        self,
+        key: tuple[str, ...],
+        notify: Callable[[*Args], Awaitable[None]],
+        *args: *Args,
     ) -> None:
         if key not in self.known_changes:
             await notify(*args)
             self.known_changes.add(key)
 
-    async def on_rank_add(self, uuid: str, name: str, rank: SpecialRank):
+    async def on_rank_add(self, uuid: str, name: str, rank: str) -> None:
         embed = make_embed(
             uuid,
             name,
             rank,
             f"{utils.esc_mrkdwn(name)} now has {format_rank(rank)} rank!",
         )
-        print(embed.title)
+        logger.info("rank tracker alert: %s", embed.title)
         await send(self.bot, rank, embed)
 
-    async def on_rank_remove(self, uuid: str, name: str, rank: SpecialRank):
+    async def on_rank_change(
+        self, uuid: str, name: str, before: str, after: str
+    ) -> None:
+        """Send one alert to every channel that follows the old or the new rank."""
+        embed = make_embed(
+            uuid,
+            name,
+            after,
+            f"{utils.esc_mrkdwn(name)} went from {format_rank(before)} "
+            f"to {format_rank(after)} rank!",
+        )
+        logger.info("rank tracker alert: %s", embed.title)
+        channels: dict[int, str] = {}
+        for rank in (before, after):
+            key = rank if rank in constants.RANK_TRACKER_CHANNELS else "special"
+            channels.update(constants.RANK_TRACKER_CHANNELS[key])
+        await utils.broadcast(self.bot, channels, embed=embed)
+
+    async def on_rank_remove(self, uuid: str, name: str, rank: str) -> None:
         embed = make_embed(
             uuid,
             name,
             rank,
             f"{utils.esc_mrkdwn(name)} has lost {format_rank(rank)} rank",
         )
-        print(embed.title)
+        logger.info("rank tracker alert: %s", embed.title)
         await send(self.bot, rank, embed)
 
     async def on_name_change(
-        self, uuid: str, before: str, after: str, rank: SpecialRank
-    ):
+        self, uuid: str, before: str, after: str, rank: str
+    ) -> None:
         embed = make_embed(
             uuid,
             after,
             rank,
             f"{utils.esc_mrkdwn(before)} changed their IGN to {utils.esc_mrkdwn(after)}",
         )
-        print(embed.title)
+        logger.info("rank tracker alert: %s", embed.title)
         await send(self.bot, rank, embed, ping=False)
 
-    async def do_watchlist(self):
-        for uuid, last_rankname in list(self.watch_list.items()):
+    async def do_watchlist(self) -> None:
+        for uuid, entry in list(self.watch_list.items()):
+            last_rankname = watched_rankname(entry)
             try:
                 rankname = await get_rankname(uuid)
                 logger.info("rank watchlist: %s -> %s", last_rankname, rankname)
                 if last_rankname is None:
-                    await self.watch_list.set_and_save(uuid, rankname)
+                    await self.watch_list.set_and_save(
+                        uuid,
+                        {**entry, "rankname": rankname}
+                        if isinstance(entry, dict)
+                        else rankname,
+                    )
                     continue
                 if rankname != last_rankname:
                     invalidate_rank_lists()
                     await self.watch_list.remove_and_save(uuid)
             except HTTPError as error:
-                if error.response is not None and error.response.status_code == 429:
+                # curl_cffi leaves HTTPError.response untyped, so read it with getattr.
+                response: object = getattr(error, "response", None)
+                status_code: object = getattr(response, "status_code", None)
+                if status_code == 429:
                     logger.warning(
                         "The rank API rate limit stopped the watchlist scan."
                     )
@@ -334,29 +416,32 @@ class RankTrackerCog(PollingCog):
         install_types=disnake.ApplicationInstallTypes.all(),
         contexts=disnake.InteractionContextTypes.all(),
     )
-    async def ranks(self, inter: disnake.AppCmdInter):
+    async def ranks(self, inter: disnake.AppCmdInter[disnake.Client]) -> None:
         await inter.response.defer()
 
     @ranks.sub_command(
-        name="update", description="Update's a player's rank in my database"
+        name="update", description="Update a player's rank in my database"
     )
-    async def update(self, inter: disnake.AppCmdInter, player: str):
+    async def update(
+        self, inter: disnake.AppCmdInter[disnake.Client], player: str
+    ) -> None:
+        """
+        Parameters
+        ----------
+        player: A Minecraft username or UUID
+        """
         try:
             rankname = await get_rankname(player)
             invalidate_rank_lists()
         except mojang.PlayerNotFound:
             if not mojang.is_valid_identifier(player):
-                return await inter.send(
-                    embed=utils.make_error(
-                        "Invalid player!",
-                        "Enter a Minecraft username or UUID.",
-                    )
+                return await utils.send_error(
+                    inter, "Invalid player!", "Enter a Minecraft username or UUID."
                 )
-            return await inter.send(
-                embed=utils.make_error(
-                    "Player not found!",
-                    f"No player named [{player}](https://namemc.com/search?q={player.lower()}) was found. Please check your spelling and try again.",
-                )
+            return await utils.send_error(
+                inter,
+                "Player not found!",
+                f"No player named [{player}](https://namemc.com/search?q={player.lower()}) was found. Please check your spelling and try again.",
             )
         unformatted = utils.remove_color_codes(rankname)
         embed = utils.add_footer(
@@ -369,34 +454,42 @@ class RankTrackerCog(PollingCog):
         return await inter.send(embed=embed)
 
     @ranks.sub_command(
-        name="watch", description="Watch a player for rank changes closer than others"
+        name="watch", description="Check a player for rank changes more often"
     )
-    async def watch(self, inter: disnake.AppCmdInter, player: str):
+    async def watch(
+        self, inter: disnake.AppCmdInter[disnake.Client], player: str
+    ) -> None:
+        """
+        Parameters
+        ----------
+        player: A Minecraft username or UUID
+        """
         try:
             player_obj = await mojang.get(player)
         except mojang.PlayerNotFound:
-            return await inter.send(
-                embed=utils.make_error(
-                    "Player not found!",
-                    f"I couldn't find the player `{player.replace('`', '')}`!",
-                )
+            return await utils.send_error(
+                inter,
+                "Player not found!",
+                f"I couldn't find the player `{player.replace('`', '')}`!",
             )
         if len(self.watch_list) >= WATCH_LIST_LIMIT:
-            return await inter.send(
-                embed=utils.make_error(
-                    "Watchlist Full!",
-                    f"The watchlist can hold {WATCH_LIST_LIMIT} players. "
-                    "Wait for a watched player's rank to change.",
-                )
+            return await utils.send_error(
+                inter,
+                "Watchlist Full!",
+                f"The watchlist can hold {WATCH_LIST_LIMIT} players. "
+                "Wait for a watched player's rank to change, "
+                "or remove one with /ranks unwatch.",
             )
         if player_obj.id in self.watch_list:
-            return await inter.send(
-                embed=utils.make_error(
-                    "Already Watching!",
-                    f"`{player_obj.name}` is already in the watchlist.",
-                )
+            return await utils.send_error(
+                inter,
+                "Already Watching!",
+                f"`{player_obj.name}` is already in the watchlist.",
             )
-        await self.watch_list.set_and_save(player_obj.id, None)
+        await self.watch_list.set_and_save(
+            player_obj.id,
+            {"rankname": None, "name": player_obj.name, "added_by": inter.author.id},
+        )
         await inter.send(
             embed=utils.add_footer(
                 disnake.Embed(
@@ -408,9 +501,71 @@ class RankTrackerCog(PollingCog):
         )
 
     @ranks.sub_command(
-        name="counts", description="Get the amount of players with each rank"
+        name="unwatch", description="Remove a player you added from the watchlist"
     )
-    async def counts(self, inter: disnake.AppCmdInter):
+    async def unwatch(
+        self, inter: disnake.AppCmdInter[disnake.Client], player: str
+    ) -> None:
+        """
+        Parameters
+        ----------
+        player: A Minecraft username or UUID
+        """
+        try:
+            player_obj = await mojang.get(player)
+        except mojang.PlayerNotFound:
+            return await utils.send_error(
+                inter,
+                "Player not found!",
+                f"I couldn't find the player `{player.replace('`', '')}`!",
+            )
+        if player_obj.id not in self.watch_list:
+            return await utils.send_error(
+                inter, "Not Watching!", f"`{player_obj.name}` is not in the watchlist."
+            )
+        entry = self.watch_list[player_obj.id]
+        added_by = entry.get("added_by") if isinstance(entry, dict) else None
+        if added_by != inter.author.id and not await self.bot.is_owner(inter.author):
+            return await utils.send_error(
+                inter,
+                "Not Your Player!",
+                "Only the user who added this player can remove them.",
+            )
+        await self.watch_list.remove_and_save(player_obj.id)
+        await inter.send(
+            embed=utils.add_footer(
+                disnake.Embed(
+                    title="Removed From Watchlist",
+                    description=f"No longer tracking `{player_obj.name}`.",
+                    color=constants.DEFAULT_EMBED_COLOR,
+                )
+            )
+        )
+
+    @ranks.sub_command(name="watchlist", description="Show the watched players")
+    async def show_watchlist(self, inter: disnake.AppCmdInter[disnake.Client]) -> None:
+        lines: list[str] = []
+        for uuid, entry in self.watch_list.items():
+            if isinstance(entry, dict):
+                lines.append(
+                    f"`{entry.get('name', uuid)}` added by <@{entry.get('added_by')}>"
+                )
+            else:
+                lines.append(f"`{uuid}`")
+        await inter.send(
+            embed=utils.add_footer(
+                disnake.Embed(
+                    title=f"Watchlist ({len(lines)}/{WATCH_LIST_LIMIT})",
+                    description="\n".join(lines) or "Nobody is being watched.",
+                    color=constants.DEFAULT_EMBED_COLOR,
+                )
+            )
+        )
+
+    @ranks.sub_command(
+        name="counts", description="Get the number of players with each rank"
+    )
+    async def counts(self, inter: disnake.AppCmdInter[disnake.Client]) -> None:
         counts = await get_rank_counts()
         counts.pop("normal", None)
         embed = utils.add_footer(
@@ -430,7 +585,14 @@ class RankTrackerCog(PollingCog):
     @ranks.sub_command(
         name="list", description="Get a list of players with a specific rank"
     )
-    async def list(self, inter: disnake.AppCmdInter, rank: SpecialRank):
+    async def list(
+        self, inter: disnake.AppCmdInter[disnake.Client], rank: SpecialRank
+    ) -> None:
+        """
+        Parameters
+        ----------
+        rank: The rank to list
+        """
         rank_list = await get_rank_list(rank)
         rank_list.sort(key=lambda player: player["name"].lower())
         color = constants.RANK_COLORS.get(rank, constants.DEFAULT_EMBED_COLOR)
@@ -467,11 +629,11 @@ class RankTrackerCog(PollingCog):
 
     async def _get_raw_player_ranks(
         self,
-    ) -> dict[str, dict[str, str | SpecialRank]] | None:
-        existing: dict[str, Any] = self.data.to_dict()
+    ) -> dict[str, PlayerRank] | None:
+        existing: dict[str, PlayerRank] = self.data.to_dict()
         if not existing:
             return None
-        raw_lists: dict[SpecialRank, list[str]] = await get_raw_rank_lists()
+        raw_lists: dict[str, list[str]] = await get_raw_rank_lists()
         new_uuids: list[str] = [
             uuid
             for uuids in raw_lists.values()
@@ -489,11 +651,11 @@ class RankTrackerCog(PollingCog):
                 )
             else:
                 names = {uuid: player.name for uuid, player in players.items()}
-        player_ranks: dict[str, dict[str, str | SpecialRank]] = {}
+        player_ranks: dict[str, PlayerRank] = {}
         skipped: int = 0
         for rank, uuids in raw_lists.items():
             for uuid in uuids:
-                old_data: dict[str, Any] | None = existing.get(uuid)
+                old_data: PlayerRank | None = existing.get(uuid)
                 name: str | None = (
                     old_data["name"] if old_data is not None else names.get(uuid)
                 )
@@ -507,12 +669,12 @@ class RankTrackerCog(PollingCog):
         )
         return player_ranks
 
-    async def poll(self):
+    async def poll(self) -> None:
         await self.do_watchlist()
         try:
             player_ranks = await get_player_ranks()
         except HTTPError as error:
-            if error.response is None or error.response.status_code != 429:
+            if error.response is None or error.response.status_code != 429:  # pyright: ignore[reportUnknownMemberType]
                 raise
             fallback = await self._get_raw_player_ranks()
             if fallback is None:
@@ -524,10 +686,11 @@ class RankTrackerCog(PollingCog):
             logger.info("wrote rank data to empty ranks.json")
             return
         if shrunken := shrunken_ranks(self.data.to_dict(), player_ranks):
+            new_ranks = {uuid: player["rank"] for uuid, player in player_ranks.items()}
             changes = frozenset(
-                (uuid, old["rank"], player_ranks.get(uuid, {}).get("rank"))
+                (uuid, old["rank"], new_ranks.get(uuid))
                 for uuid, old in self.data.items()
-                if old["rank"] != player_ranks.get(uuid, {}).get("rank")
+                if old["rank"] != new_ranks.get(uuid)
             )
             self.shrunken_polls = (
                 self.shrunken_polls + 1 if changes == self.shrunken_changes else 1
@@ -547,7 +710,7 @@ class RankTrackerCog(PollingCog):
         self.shrunken_polls = 0
         self.shrunken_changes = None
         for uuid, data in player_ranks.items():
-            old_data: dict[str, Any] | None = self.data.get(uuid)
+            old_data = self.data.get(uuid)
             if not old_data:
                 await self.notify_change(
                     ("add", uuid, data["rank"]),
@@ -559,18 +722,12 @@ class RankTrackerCog(PollingCog):
                 continue
             if old_data["rank"] != data["rank"]:
                 await self.notify_change(
-                    ("add", uuid, data["rank"]),
-                    self.on_rank_add,
-                    uuid,
-                    data["name"],
-                    data["rank"],
-                )
-                await self.notify_change(
-                    ("remove", uuid, old_data["rank"]),
-                    self.on_rank_remove,
+                    ("change", uuid, old_data["rank"], data["rank"]),
+                    self.on_rank_change,
                     uuid,
                     data["name"],
                     old_data["rank"],
+                    data["rank"],
                 )
             if old_data["name"] != data["name"]:
                 await self.notify_change(
@@ -590,6 +747,8 @@ class RankTrackerCog(PollingCog):
                     data["name"],
                     data["rank"],
                 )
-        await self.data.replace(player_ranks)
+        # Most polls find no change. Skip rewriting the file for those.
+        if player_ranks != self.data.to_dict():
+            await self.data.replace(player_ranks)
         self.known_changes.clear()
         await self.update_stat_channels(player_ranks)

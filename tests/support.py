@@ -2,7 +2,13 @@ import atexit
 import os
 import tempfile
 from contextlib import nullcontext
-from unittest.mock import Mock, patch
+from typing import TYPE_CHECKING
+from unittest.mock import AsyncMock, Mock, patch
+
+if TYPE_CHECKING:
+    from disnake.types.interactions import EditApplicationCommand
+
+    from skypixel.clients.hypixel import SkyblockItem
 
 TEST_STORAGE = tempfile.TemporaryDirectory(prefix="skypixel-tests-")
 atexit.register(TEST_STORAGE.cleanup)
@@ -10,7 +16,7 @@ os.environ["SKYPIXEL_STORAGE_DIR"] = TEST_STORAGE.name
 os.environ["SKYPIXEL_BOT_TOKEN"] = "test-token"
 os.environ["SKYPIXEL_MONGODB_URI"] = "mongodb://localhost:27017"
 
-ITEMS = [
+ITEMS: list[SkyblockItem] = [
     {
         "id": "TEST_MEMENTO",
         "name": "Test Memento",
@@ -32,10 +38,33 @@ from skypixel.settings import Settings  # noqa: E402
 SETTINGS = Settings.load()
 
 
-def make_bot(**kwargs) -> Mock:
+def make_bot(**kwargs: object) -> Mock:
     """Return a mock bot that carries the test settings."""
     kwargs.setdefault("notifications", Mock(event=Mock(return_value=nullcontext())))
-    return Mock(settings=SETTINGS, **kwargs)
+    bot = Mock(settings=SETTINGS)
+    bot.configure_mock(**kwargs)
+    return bot
+
+
+def make_inter(**kwargs: object) -> Mock:
+    """Return a mock command interaction that has not been answered yet."""
+    inter = Mock(
+        send=AsyncMock(),
+        response=Mock(
+            is_done=Mock(return_value=False),
+            send_message=AsyncMock(),
+            defer=AsyncMock(),
+        ),
+    )
+    inter.configure_mock(**kwargs)
+    return inter
+
+
+def error_title(inter: Mock) -> str:
+    """Return the title of the private error sent to a make_inter() mock."""
+    call = inter.response.send_message.call_args
+    assert call.kwargs["ephemeral"]
+    return call.kwargs["embed"].title
 
 
 with patch(
@@ -47,7 +76,7 @@ with patch(
     hypixel.initialize(ITEMS)
 
 
-def command_schema():
+def command_schema() -> list[EditApplicationCommand]:
     import asyncio
 
     import disnake

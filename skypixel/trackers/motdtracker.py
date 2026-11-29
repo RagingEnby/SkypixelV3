@@ -1,19 +1,23 @@
 import logging
 from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
 
 import disnake
 from curl_cffi.requests.exceptions import RequestException
-from disnake.ext import commands
 from dns.exception import DNSException
 from mcstatus.responses import JavaStatusResponse
 
 from skypixel import constants, utils
 from skypixel.clients import http, minecraft
-from skypixel.storage.json import JsonWrapper
+from skypixel.storage.json_store import JsonWrapper
 from skypixel.trackers.base import PollingCog
 
-logger = logging.getLogger(__name__)
-MCSTATUS_API_URL = "https://api.mcstatus.io/v2/status/java/mc.hypixel.net"
+if TYPE_CHECKING:
+    from skypixel.app import SkypixelBot
+
+
+logger: logging.Logger = logging.getLogger(__name__)
+MCSTATUS_API_URL: str = "https://api.mcstatus.io/v2/status/java/mc.hypixel.net"
 
 
 async def _get_motd_from_api() -> list[str] | None:
@@ -46,16 +50,18 @@ async def get_motd() -> list[str]:
     return [line.strip() for line in status.description.split("\n")]
 
 
-async def send(bot: commands.InteractionBot, embed: disnake.Embed, ping: bool = True):
+async def send(bot: SkypixelBot, embed: disnake.Embed, ping: bool = True) -> None:
     await utils.broadcast(bot, constants.MOTD_TRACKER_CHANNELS, embed=embed, ping=ping)
 
 
 class MotdTrackerCog(PollingCog):
-    interval = 240
+    interval: float = 240
 
-    def __init__(self, bot: commands.InteractionBot):
+    def __init__(self, bot: SkypixelBot) -> None:
         super().__init__(bot)
-        self.data = JsonWrapper(bot.settings.storage_dir / "motd.json")
+        self.data: JsonWrapper[list[str]] = JsonWrapper(
+            bot.settings.storage_dir / "motd.json"
+        )
         self._last_ping: datetime | None = None
 
     @property
@@ -66,24 +72,20 @@ class MotdTrackerCog(PollingCog):
             else timedelta.max
         )
 
-    async def on_motd_update(self, before: list[str], after: list[str]):
+    async def on_motd_update(self, before: list[str], after: list[str]) -> None:
         embed = utils.add_footer(
             disnake.Embed(
                 title="Hypixel MOTD update!", color=constants.DEFAULT_EMBED_COLOR
             )
         )
-        embed.add_field(
-            name="Before", value="```" + "\n".join(before) + "```", inline=False
-        )
-        embed.add_field(
-            name="After", value="```" + "\n".join(after) + "```", inline=False
-        )
+        embed.add_field(name="Before", value=utils.ansi_block(before), inline=False)
+        embed.add_field(name="After", value=utils.ansi_block(after), inline=False)
         should_ping = self.last_ping.total_seconds() / 60 > 10
         await send(self.bot, embed, ping=should_ping)
         if should_ping:
             self._last_ping = datetime.now(UTC)
 
-    async def poll(self):
+    async def poll(self) -> None:
         motd = await get_motd()
         if motd != self.data.get("motd"):
             logger.info("MOTD changed from %s to %s.", self.data.get("motd"), motd)
