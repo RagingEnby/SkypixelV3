@@ -76,7 +76,8 @@ def ensure_all_decoded(data: NBTData) -> NBTData:
     if isinstance(data, dict):
         for key, value in data.items():
             if key == "petInfo" and isinstance(value, str):
-                with suppress(json.JSONDecodeError):
+                # ValueError also covers numbers past the int digit limit.
+                with suppress(ValueError):
                     value = json.loads(value)
             data[key] = ensure_all_decoded(value)
         return data
