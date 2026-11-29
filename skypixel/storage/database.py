@@ -298,7 +298,12 @@ async def _run_to_completion[**P, R](
     try:
         return await asyncio.shield(task)
     except asyncio.CancelledError:
-        await task
+        # A failed write must not replace the cancellation, or the caller
+        # would keep running after it was told to stop.
+        try:
+            await task
+        except Exception:
+            logger.exception("A database write failed after its caller was cancelled.")
         raise
 
 

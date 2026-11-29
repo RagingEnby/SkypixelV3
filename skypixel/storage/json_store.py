@@ -67,5 +67,11 @@ async def write_json(
     try:
         await asyncio.shield(task)
     except asyncio.CancelledError:
-        await task
+        # A failed write must not replace the cancellation.
+        try:
+            await task
+        except Exception:
+            logger.exception(
+                "Writing %s failed after its caller was cancelled.", file_path
+            )
         raise

@@ -126,6 +126,29 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             await second
         self.assertEqual(TrackerState(self.database, "jobs").to_dict(), {"second": 2})
 
+    async def test_a_failed_write_keeps_the_caller_cancelled(self) -> None:
+        started = asyncio.Event()
+        release = threading.Event()
+        loop = asyncio.get_running_loop()
+
+        def write() -> None:
+            loop.call_soon_threadsafe(started.set)
+            release.wait(timeout=2)
+            raise sqlite3.OperationalError("database is locked")
+
+        task = asyncio.create_task(
+            database_module._run_to_completion(write)  # pyright: ignore[reportPrivateUsage]
+        )
+        await asyncio.wait_for(started.wait(), timeout=1)
+        task.cancel()
+        await asyncio.sleep(0)
+        release.set()
+        with (
+            self.assertLogs(database_module.logger, level="ERROR"),
+            self.assertRaises(asyncio.CancelledError),
+        ):
+            await task
+
     async def test_saves_run_off_the_event_loop(self) -> None:
         threads: list[int] = []
         original = self.database._save  # pyright: ignore[reportPrivateUsage]
