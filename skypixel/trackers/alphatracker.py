@@ -6,7 +6,7 @@ from mcstatus.responses import JavaStatusResponse
 
 from skypixel import constants, subscriptions, utils
 from skypixel.clients import minecraft
-from skypixel.storage.json_store import JsonWrapper
+from skypixel.storage.database import Alert, TrackerState
 from skypixel.trackers.base import PollingCog
 
 if TYPE_CHECKING:
@@ -35,8 +35,8 @@ async def get_alpha_data() -> dict[str, AlphaValue]:
     return flatten_status(status.raw)
 
 
-async def send(bot: SkypixelBot, embed: disnake.Embed) -> None:
-    await utils.broadcast(bot, subscriptions.current().alpha, embed=embed)
+def send(embed: disnake.Embed) -> list[Alert]:
+    return utils.broadcast(subscriptions.current().alpha, embed=embed)
 
 
 class AlphaTrackerCog(PollingCog):
@@ -44,16 +44,14 @@ class AlphaTrackerCog(PollingCog):
 
     def __init__(self, bot: SkypixelBot) -> None:
         super().__init__(bot)
-        self.data: JsonWrapper[AlphaValue] = JsonWrapper(
-            bot.settings.storage_dir / "alpha.json"
-        )
+        self.data: TrackerState[AlphaValue] = TrackerState(bot.database, "alpha")
 
-    async def on_status_update(
+    def on_status_update(
         self, before: dict[str, AlphaValue], after: dict[str, AlphaValue]
-    ) -> None:
+    ) -> list[Alert]:
         diff = [k for k, v in after.items() if v != before.get(k)]
         if not diff:
-            return
+            return []
         embed = utils.add_footer(
             disnake.Embed(
                 title="Alpha Status Updated!", color=constants.DEFAULT_EMBED_COLOR
@@ -69,12 +67,13 @@ class AlphaTrackerCog(PollingCog):
             else:
                 value = f"Before: `{old}`\nAfter: `{new}`"
             embed.add_field(name=key, value=value, inline=False)
-        await send(self.bot, embed)
+        return send(embed)
 
     async def poll(self) -> None:
         status = await get_alpha_data()
         if status != self.data.to_dict():
+            alerts: list[Alert] = []
             if self.data.to_dict():
                 logger.info("%s != %s", status, self.data.to_dict())
-                await self.on_status_update(self.data.to_dict(), status)
-            await self.data.replace(status)
+                alerts = self.on_status_update(self.data.to_dict(), status)
+            await self.data.replace(status, alerts)
