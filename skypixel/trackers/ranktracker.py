@@ -369,11 +369,13 @@ class RankTrackerCog(PollingCog):
                 rankname = await get_rankname(uuid)
                 logger.info("rank watchlist: %s -> %s", last_rankname, rankname)
                 if last_rankname is None:
+                    # /ranks unwatch may have removed the player during the lookup.
                     await self.watch_list.set_and_save(
                         uuid,
                         {**entry, "rankname": rankname}
                         if isinstance(entry, dict)
                         else rankname,
+                        only_if_present=True,
                     )
                     continue
                 if rankname != last_rankname:
@@ -454,7 +456,20 @@ class RankTrackerCog(PollingCog):
                 "Player not found!",
                 f"I couldn't find the player `{player.replace('`', '')}`!",
             )
-        if len(self.watch_list) >= WATCH_LIST_LIMIT:
+        if player_obj.id in self.watch_list:
+            return await delivery.send_error(
+                inter,
+                "Already Watching!",
+                f"`{player_obj.name}` is already in the watchlist.",
+            )
+        # The limit is checked under the save lock, so two watch commands at
+        # once cannot both take the last slot.
+        added: bool = await self.watch_list.set_and_save(
+            player_obj.id,
+            {"rankname": None, "name": player_obj.name, "added_by": inter.author.id},
+            max_size=WATCH_LIST_LIMIT,
+        )
+        if not added:
             return await delivery.send_error(
                 inter,
                 "Watchlist Full!",
@@ -462,16 +477,6 @@ class RankTrackerCog(PollingCog):
                 "Wait for a watched player's rank to change, "
                 "or remove one with /ranks unwatch.",
             )
-        if player_obj.id in self.watch_list:
-            return await delivery.send_error(
-                inter,
-                "Already Watching!",
-                f"`{player_obj.name}` is already in the watchlist.",
-            )
-        await self.watch_list.set_and_save(
-            player_obj.id,
-            {"rankname": None, "name": player_obj.name, "added_by": inter.author.id},
-        )
         await inter.send(
             embed=embed_utils.add_footer(
                 disnake.Embed(
@@ -626,7 +631,7 @@ class RankTrackerCog(PollingCog):
         if new_uuids:
             try:
                 players: dict[str, mojang.MojangPlayer] = await mojang.bulk(new_uuids)
-            except (RequestException, ValueError):  # fmt: skip
+            except (RequestException, ValueError, mojang.PlayerLookupError):  # fmt: skip
                 logger.warning(
                     "Cannot resolve %s new ranked players during the raw rank fallback.",
                     len(new_uuids),

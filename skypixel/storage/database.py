@@ -441,9 +441,32 @@ class TrackerState[V = JSON](MutableMapping[str, V]):
         async with self._save_lock:
             await self._replace(data, alerts)
 
-    async def set_and_save(self, key: str, value: V) -> None:
+    async def set_and_save(
+        self,
+        key: str,
+        value: V,
+        *,
+        only_if_present: bool = False,
+        max_size: int | None = None,
+    ) -> bool:
+        """Save one key and return whether it was written.
+
+        The conditions are checked under the save lock, so a concurrent remove
+        or add cannot slip in between the check and the write.
+        only_if_present skips the write when the key is gone. max_size skips
+        adding a new key when the state already holds that many keys.
+        """
         async with self._save_lock:
+            if only_if_present and key not in self.data:
+                return False
+            if (
+                max_size is not None
+                and key not in self.data
+                and len(self.data) >= max_size
+            ):
+                return False
             await self._replace({**self.data, key: value})
+            return True
 
     async def remove_and_save(self, key: str) -> None:
         async with self._save_lock:

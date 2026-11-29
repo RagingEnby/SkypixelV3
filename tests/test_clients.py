@@ -332,6 +332,22 @@ class MojangTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(mojang.PlayerNotFound):
                 await mojang.get("missing")
 
+    async def test_bulk_reports_an_unreadable_player_as_a_lookup_error(self) -> None:
+        with patch.object(
+            mojang.http,
+            "post",
+            new_callable=AsyncMock,
+            return_value=response(
+                data={
+                    "players": [
+                        {"id": "b" * 32, "name": "Other", "lastUpdated": "soon"}
+                    ]
+                }
+            ),
+        ):
+            with self.assertRaises(mojang.PlayerLookupError):
+                await mojang.bulk(["b" * 32])
+
     async def test_bulk_uses_both_uuid_and_name_keys(self) -> None:
         with patch.object(
             mojang.http,
