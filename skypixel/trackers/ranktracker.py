@@ -14,7 +14,7 @@ from skypixel.clients import http, mojang
 from skypixel.clients.shared import SharedRequests
 from skypixel.commands.rank_views import RankListView
 from skypixel.domain.types import JSON, SpecialRank
-from skypixel.storage.database import Alert, TrackerState
+from skypixel.storage.database import MISSING, Alert, TrackerState
 from skypixel.trackers.base import PollingCog
 
 if TYPE_CHECKING:
@@ -368,19 +368,20 @@ class RankTrackerCog(PollingCog):
             try:
                 rankname = await get_rankname(uuid)
                 logger.info("rank watchlist: %s -> %s", last_rankname, rankname)
+                # /ranks unwatch or watch may have changed the entry during the
+                # lookup. Write only if it is still the entry read above.
                 if last_rankname is None:
-                    # /ranks unwatch may have removed the player during the lookup.
                     await self.watch_list.set_and_save(
                         uuid,
                         {**entry, "rankname": rankname}
                         if isinstance(entry, dict)
                         else rankname,
-                        only_if_present=True,
+                        expected=entry,
                     )
                     continue
                 if rankname != last_rankname:
                     invalidate_rank_lists()
-                    await self.watch_list.remove_and_save(uuid)
+                    await self.watch_list.remove_and_save(uuid, expected=entry)
             except HTTPError as error:
                 # curl_cffi leaves HTTPError.response untyped, so read it with getattr.
                 response: object = getattr(error, "response", None)
@@ -462,13 +463,21 @@ class RankTrackerCog(PollingCog):
                 "Already Watching!",
                 f"`{player_obj.name}` is already in the watchlist.",
             )
-        # The limit is checked under the save lock, so two watch commands at
-        # once cannot both take the last slot.
+        # The limit and presence are checked under the save lock, so two watch
+        # commands at once cannot both take the last slot or overwrite each
+        # other's entry.
         added: bool = await self.watch_list.set_and_save(
             player_obj.id,
             {"rankname": None, "name": player_obj.name, "added_by": inter.author.id},
+            expected=MISSING,
             max_size=WATCH_LIST_LIMIT,
         )
+        if not added and player_obj.id in self.watch_list:
+            return await delivery.send_error(
+                inter,
+                "Already Watching!",
+                f"`{player_obj.name}` is already in the watchlist.",
+            )
         if not added:
             return await delivery.send_error(
                 inter,

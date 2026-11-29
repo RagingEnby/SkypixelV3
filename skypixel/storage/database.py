@@ -29,7 +29,7 @@ from collections.abc import (
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict, TypeGuard, cast
+from typing import TYPE_CHECKING, Final, TypedDict, TypeGuard, cast
 
 from skypixel.domain.types import JSON
 from skypixel.storage.json_store import read_json
@@ -398,6 +398,20 @@ def _import_legacy(
     return imported, files
 
 
+class _Marker:
+    def __init__(self, name: str) -> None:
+        self.name: str = name
+
+    def __repr__(self) -> str:
+        return self.name
+
+
+# Values for the expected argument of TrackerState.set_and_save and
+# remove_and_save. MISSING stands for an absent key, ANY_VALUE for no check.
+MISSING: Final[_Marker] = _Marker("MISSING")
+ANY_VALUE: Final[_Marker] = _Marker("ANY_VALUE")
+
+
 class TrackerState[V = JSON](MutableMapping[str, V]):
     """One tracker's state, kept in memory and saved to the database.
 
@@ -446,18 +460,19 @@ class TrackerState[V = JSON](MutableMapping[str, V]):
         key: str,
         value: V,
         *,
-        only_if_present: bool = False,
+        expected: object = ANY_VALUE,
         max_size: int | None = None,
     ) -> bool:
         """Save one key and return whether it was written.
 
         The conditions are checked under the save lock, so a concurrent remove
         or add cannot slip in between the check and the write.
-        only_if_present skips the write when the key is gone. max_size skips
-        adding a new key when the state already holds that many keys.
+        expected skips the write unless the key holds that value, or is absent
+        when expected is MISSING. max_size skips adding a new key when the
+        state already holds that many keys.
         """
         async with self._save_lock:
-            if only_if_present and key not in self.data:
+            if not self._holds(key, expected):
                 return False
             if (
                 max_size is not None
@@ -468,11 +483,21 @@ class TrackerState[V = JSON](MutableMapping[str, V]):
             await self._replace({**self.data, key: value})
             return True
 
-    async def remove_and_save(self, key: str) -> None:
+    async def remove_and_save(self, key: str, *, expected: object = ANY_VALUE) -> bool:
+        """Remove one key and return whether it was removed.
+
+        expected skips the removal unless the key still holds that value.
+        """
         async with self._save_lock:
+            if key not in self.data or not self._holds(key, expected):
+                return False
             await self._replace(
                 {name: value for name, value in self.data.items() if name != key}
             )
+            return True
+
+    def _holds(self, key: str, expected: object) -> bool:
+        return expected is ANY_VALUE or self.data.get(key, MISSING) == expected
 
     async def _replace(self, data: dict[str, V], alerts: Sequence[Alert] = ()) -> None:
         await self.database.save(self.tracker, data, alerts)
