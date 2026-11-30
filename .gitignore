@@ -80,8 +80,7 @@ generated-icon.png
 attached_assets/*
 .env.*
 !.env.example
-storage/*.json
-storage/*.log*
+storage/
 .ruff_cache/
 
 # Host-local error reporting hook, copied in by ~/error-inbox sync.
