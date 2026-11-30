@@ -169,6 +169,16 @@ class LoggerCog(commands.Cog):
             embed.add_field(
                 name=attachment.filename, value=attachment.url, inline=False
             )
+        # fit_embed cuts fields before the description, so a long Nitro DM with
+        # many attachments would lose links. Cut the text first instead.
+        excess: int = len(embed) - 6000
+        if excess > 0 and embed.description:
+            embed.description = (
+                embed_utils.truncate(
+                    embed.description, max(0, len(embed.description) - excess)
+                )
+                or None
+            )
         await delivery.send_to_channel(self.bot, constants.DM_LOG_CHANNEL, embed=embed)
         await self.send_dm_notice(message)
 

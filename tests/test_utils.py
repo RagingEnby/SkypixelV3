@@ -328,6 +328,34 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
             await cog.on_message(message)
         message.channel.send.assert_awaited_once()
 
+    async def test_long_dm_text_is_cut_before_attachment_links(self) -> None:
+        attachments: list[Mock] = [
+            Mock(url="u" * 230, filename=f"{index}.png") for index in range(10)
+        ]
+        message = Mock(
+            content="t" * 4000,
+            guild=None,
+            attachments=attachments,
+            created_at=None,
+            channel=Mock(send=AsyncMock()),
+            author=Mock(
+                bot=False,
+                display_name="User",
+                id=1,
+                color=disnake.Colour(0),
+                display_avatar=None,
+            ),
+        )
+        cog = LoggerCog(support.make_bot())
+        cog.dm_notices = Mock(__contains__=Mock(return_value=True))
+        with patch.object(delivery, "send_to_channel", new_callable=AsyncMock) as send:
+            await cog.on_message(message)
+        assert send.await_args is not None
+        embed: disnake.Embed = send.await_args.kwargs["embed"]
+        self.assertLessEqual(len(embed), 6000)
+        self.assertEqual([f.value for f in embed.fields], ["u" * 230] * 10)
+        self.assertLess(len(embed.description or ""), 4000)
+
 
 class OldDateTests(unittest.TestCase):
     def test_text_dates_are_read_as_us_eastern_time(self) -> None:
