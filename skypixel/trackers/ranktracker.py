@@ -176,10 +176,10 @@ async def edit_stat_channels(bot: SkypixelBot, rank_data: RankLists) -> None:
         for channel_id in channels:
             channel = bot.get_channel(channel_id)
             name = f"{rank}-{len(players)}"
+            # Rank lists may hold threads, and an archived thread is not cached.
+            # Only text channels can be stat channels, so skip the rest quietly
+            # instead of logging an error on every poll.
             if not isinstance(channel, disnake.TextChannel):
-                logger.error(
-                    "channel %s is not a text channel: %s", channel_id, type(channel)
-                )
                 continue
             if channel.name.startswith(f"{rank}-") and channel.name != name:
                 logger.info("renaming #%s (%s) to %s", channel.name, channel.id, name)

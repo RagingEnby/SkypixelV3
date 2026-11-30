@@ -434,7 +434,8 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
     async def test_channel_counts_do_not_add_a_synthetic_player_rank(self) -> None:
         data: ranktracker.RankLists = {"innit": [{"id": "abc", "name": "Player"}]}
         bot = Mock(get_channel=Mock(return_value=None))
-        with self.assertLogs(ranktracker.logger, level="ERROR"):
+        # An uncached channel (such as an archived thread) is skipped quietly.
+        with self.assertNoLogs(ranktracker.logger, level="ERROR"):
             await ranktracker.edit_stat_channels(bot, data)
         self.assertEqual(set(data), {"innit"})
 
