@@ -1,4 +1,5 @@
-# Type stub for the parts of the vendored NBT library that Skypixel uses.
+# Type stub for the parts of the NBT library (github.com/RagingEnby/NBT) that
+# Skypixel uses. The library ships no types.
 from typing import IO, ClassVar
 
 class MalformedFileError(Exception): ...

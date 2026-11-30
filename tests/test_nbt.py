@@ -5,6 +5,7 @@ from base64 import b64encode
 from unittest.mock import patch
 
 from nbt import nbt
+
 from skypixel.domain import nbt as item_nbt
 from skypixel.domain.nbt import ItemDecodeError, decode_single, ensure_all_decoded
 

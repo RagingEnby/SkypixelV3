@@ -10,7 +10,7 @@ dependencies = [
     "curl-cffi>=0.13.0,<1",
     "disnake>=2.11,<3",
     "mcstatus>=11.1.1,<15",
-    "mutf8>=1.0.6,<2",
+    "nbt @ git+https://github.com/RagingEnby/NBT@01ac05aee1665ec63a538cc10ebf29c34c3e6aea",
     "pymongo>=4.13,<5",
     "python-dotenv>=1.1,<2",
 ]
@@ -28,13 +28,15 @@ dev = [
     "ruff>=0.14,<1",
 ]
 
+[tool.hatch.metadata]
+allow-direct-references = true
+
 [tool.hatch.build.targets.wheel]
-packages = ["skypixel", "nbt"]
+packages = ["skypixel"]
 
 [tool.ruff]
 target-version = "py314"
 line-length = 88
-extend-exclude = ["nbt"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "G", "I", "UP", "B", "RUF", "BLE", "ASYNC", "S102", "PIE", "C4", "PERF", "SIM", "ANN"]

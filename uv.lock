@@ -333,6 +333,14 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ca/31/3c57313757b3a47dcf32d2a9bad55d913b797efc8814db31bed8a7142396/mutf8-1.0.6.tar.gz", hash = "sha256:1bbbefb67c2e5a57104750bb04b0912200b57b2fa9841be245279e83859cb346", size = 6424, upload-time = "2021-12-29T03:02:17.271Z" }
 
 [[package]]
+name = "nbt"
+version = "1.5.1"
+source = { git = "https://github.com/RagingEnby/NBT?rev=01ac05aee1665ec63a538cc10ebf29c34c3e6aea#01ac05aee1665ec63a538cc10ebf29c34c3e6aea" }
+dependencies = [
+    { name = "mutf8" },
+]
+
+[[package]]
 name = "nodeenv"
 version = "1.12.0"
 source = { registry = "https://pypi.org/simple" }
@@ -501,7 +509,7 @@ dependencies = [
     { name = "curl-cffi" },
     { name = "disnake" },
     { name = "mcstatus" },
-    { name = "mutf8" },
+    { name = "nbt" },
     { name = "pymongo" },
     { name = "python-dotenv" },
 ]
@@ -517,7 +525,7 @@ requires-dist = [
     { name = "curl-cffi", specifier = ">=0.13.0,<1" },
     { name = "disnake", specifier = ">=2.11,<3" },
     { name = "mcstatus", specifier = ">=11.1.1,<15" },
-    { name = "mutf8", specifier = ">=1.0.6,<2" },
+    { name = "nbt", git = "https://github.com/RagingEnby/NBT?rev=01ac05aee1665ec63a538cc10ebf29c34c3e6aea" },
     { name = "pymongo", specifier = ">=4.13,<5" },
     { name = "python-dotenv", specifier = ">=1.1,<2" },
 ]
