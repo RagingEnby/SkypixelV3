@@ -36,9 +36,13 @@ class GuildCog(commands.Cog):
             name="Guild Info",
             value=f"**ID:** {guild.id}\n**Created:** <t:{creation_unix}> (<t:{creation_unix}:R>)",
         )
+        # guild.owner needs the owner in the member cache. The bot does not
+        # chunk guilds and has no presences intent, so a new guild's owner is
+        # almost never cached. owner_id is always known.
+        owner: str = f"<@{guild.owner_id}>" if guild.owner_id else "`Unknown`"
         embed.add_field(
             name="Member Info",
-            value=f"**Members:** {guild.member_count}\n**Owner:** {guild.owner.mention if guild.owner else '`Unknown`'}",
+            value=f"**Members:** {guild.member_count}\n**Owner:** {owner}",
         )
         await delivery.send_to_channel(
             self.bot, constants.INVITE_LOG_CHANNEL, embed=embed
