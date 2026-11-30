@@ -3,6 +3,8 @@ import logging
 from collections.abc import Mapping
 from typing import Any, TypedDict
 
+import bson
+from bson.errors import InvalidDocument
 from pymongo import AsyncMongoClient, UpdateOne
 from pymongo.asynchronous.collection import AsyncCollection
 from pymongo.asynchronous.cursor import AsyncCursor
@@ -24,11 +26,38 @@ class WriteError(TypedDict):
     index: int
 
 
+def _encodable(doc: Document) -> bool:
+    try:
+        bson.encode(doc)
+    except InvalidDocument, OverflowError, UnicodeEncodeError:
+        return False
+    return True
+
+
 async def flush_queue(collection: Collection, queue: list[Document]) -> None:
     while queue:
         batch = queue[:1000]
         try:
             await collection.update_many(batch)
+        except InvalidDocument, OverflowError, UnicodeEncodeError:
+            # PyMongo encodes on the client, so one document it cannot encode
+            # (an int above 2^63, a lone surrogate) fails the whole batch before
+            # anything is sent. Keeping the batch would block the queue forever,
+            # so drop only the documents that cannot be encoded and go on.
+            bad: list[int] = [i for i, doc in enumerate(batch) if not _encodable(doc)]
+            if not bad:
+                raise
+            logger.error(
+                "Dropped %s documents that MongoDB cannot encode from %s: %s",
+                len(bad),
+                getattr(collection, "collection_name", "a collection"),
+                [batch[i].get("_id") for i in bad[:10]],
+            )
+            # The batch is still at the front of the queue, because append
+            # only adds at the end.
+            for i in reversed(bad):
+                del queue[i]
+            continue
         except BulkWriteError as error:
             # The batch is unordered, so MongoDB wrote every document it did not
             # reject. Retrying would only repeat the rejected documents forever.

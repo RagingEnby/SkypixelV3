@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from typing import cast
 from unittest.mock import AsyncMock, Mock, patch
 
+import bson
 from curl_cffi.requests.exceptions import HTTPError
 from dns.resolver import LifetimeTimeout
 
@@ -14,6 +15,7 @@ import tests.support as support
 from skypixel import app, subscriptions
 from skypixel.clients import http, minecraft, mojang
 from skypixel.domain.types import JSON, Document
+from skypixel.storage import mongo
 from skypixel.storage.database import TrackerState
 from skypixel.storage.mongo import flush_queue
 from skypixel.trackers import (
@@ -764,6 +766,25 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
 
         await flush_queue(Mock(update_many=AsyncMock(side_effect=update)), queue)
         self.assertEqual(uploaded, [{"_id": "first"}, {"_id": "second"}])
+        self.assertEqual(queue, [])
+
+    async def test_upload_drops_documents_that_cannot_be_encoded(self) -> None:
+        queue: list[Document] = [
+            {"_id": "good"},
+            {"_id": "big", "n": 2**64},
+            {"_id": "surrogate", "s": "\ud800"},
+            {"_id": "last"},
+        ]
+        uploaded: list[Document] = []
+
+        async def update(docs: list[Document]) -> None:
+            for doc in docs:
+                bson.encode(doc)
+            uploaded.extend(docs)
+
+        with self.assertLogs(mongo.logger, level="ERROR"):
+            await flush_queue(Mock(update_many=AsyncMock(side_effect=update)), queue)
+        self.assertEqual(uploaded, [{"_id": "good"}, {"_id": "last"}])
         self.assertEqual(queue, [])
 
     async def test_failed_upload_retains_the_queue(self) -> None:
