@@ -1,6 +1,7 @@
 import logging
 import tempfile
 import unittest
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -410,7 +411,7 @@ class MemberLogTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(args[2], "<@1>")
         self.assertIsNotNone(kwargs["embed"].timestamp)
 
-    async def leave(self, member: Mock) -> tuple[tuple[object, ...], dict[str, Any]]:
+    async def leave(self, member: Mock) -> tuple[tuple[object, ...], Mapping[str, Any]]:
         """Log a leave of the dev server and return send_to_channel's arguments."""
         guild = Mock(id=constants.DEV_SERVER_ID, icon=None)
         guild.name = "Dev"
