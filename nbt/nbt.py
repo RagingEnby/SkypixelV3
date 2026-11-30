@@ -357,17 +357,20 @@ class TAG_String(TAG, Sequence):
             self._parse_buffer(buffer)
 
     # Parsers and Generators
+    # The NBT spec stores a string's length as an unsigned short. TAG_Short is
+    # signed, so a string of 32768 bytes or more would get a negative length.
+    _length_fmt = Struct(">H")
+
     def _parse_buffer(self, buffer):
-        length = TAG_Short(buffer=buffer)
-        read = buffer.read(length.value)
-        if len(read) != length.value:
+        (length,) = self._length_fmt.unpack(buffer.read(self._length_fmt.size))
+        read = buffer.read(length)
+        if len(read) != length:
             raise StructError()
         self.value = mutf8.decode_modified_utf8(read)
 
     def _render_buffer(self, buffer):
         save_val = mutf8.encode_modified_utf8(self.value)
-        length = TAG_Short(len(save_val))
-        length._render_buffer(buffer)
+        buffer.write(self._length_fmt.pack(len(save_val)))
         buffer.write(save_val)
 
     # Mixin methods

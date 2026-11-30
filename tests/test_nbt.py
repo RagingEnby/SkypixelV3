@@ -55,6 +55,14 @@ class NbtTests(unittest.TestCase):
         tag._render_buffer(buffer)
         self.assertEqual(buffer.getvalue(), b"\x00\x03a\xc0\x80")
 
+    def test_strings_of_32768_bytes_or_more_round_trip(self) -> None:
+        value: str = "a" * 40000
+        buffer = io.BytesIO()
+        nbt.TAG_String(value=value)._render_buffer(buffer)
+        self.assertEqual(buffer.getvalue()[:2], b"\x9c\x40")
+        buffer.seek(0)
+        self.assertEqual(nbt.TAG_String(buffer=buffer).value, value)
+
     def test_round_trip_item_and_pet_info(self) -> None:
         root = nbt.NBTFile()
         items = nbt.TAG_List(name="i", type=nbt.TAG_Compound)
