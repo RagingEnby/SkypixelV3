@@ -4,7 +4,7 @@ import unittest
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
-from typing import cast
+from typing import Any, cast
 from unittest.mock import AsyncMock, Mock, patch
 
 import disnake
@@ -391,18 +391,36 @@ class MemberLogTests(unittest.IsolatedAsyncioTestCase):
     async def test_leave_embed_shows_when_the_member_joined(self) -> None:
         joined_at = datetime(2024, 1, 2, tzinfo=UTC)
         member = Mock(
-            guild=Mock(id=constants.DEV_SERVER_ID, icon=None),
+            spec=disnake.Member,
             joined_at=joined_at,
             display_avatar=None,
             display_name="User",
             mention="<@1>",
         )
         member.name = "user"
-        member.guild.name = "Dev"
+        _, kwargs = await self.leave(member)
+        self.assertEqual(kwargs["embed"].timestamp, joined_at)
+
+    async def test_uncached_member_leave_is_still_logged(self) -> None:
+        user = Mock(
+            spec=disnake.User, display_avatar=None, display_name="User", mention="<@1>"
+        )
+        user.name = "user"
+        args, kwargs = await self.leave(user)
+        self.assertEqual(args[2], "<@1>")
+        self.assertIsNotNone(kwargs["embed"].timestamp)
+
+    async def leave(self, member: Mock) -> tuple[tuple[object, ...], dict[str, Any]]:
+        """Log a leave of the dev server and return send_to_channel's arguments."""
+        guild = Mock(id=constants.DEV_SERVER_ID, icon=None)
+        guild.name = "Dev"
+        bot = support.make_bot()
+        bot.get_guild = Mock(return_value=guild)
+        payload = Mock(user=member, guild_id=constants.DEV_SERVER_ID)
         with patch.object(delivery, "send_to_channel", new_callable=AsyncMock) as send:
-            await GuildCog(support.make_bot()).on_member_remove(member)
+            await GuildCog(bot).on_raw_member_remove(payload)
         assert send.await_args is not None
-        self.assertEqual(send.await_args.kwargs["embed"].timestamp, joined_at)
+        return send.await_args.args, send.await_args.kwargs
 
 
 class AnsiTests(unittest.TestCase):

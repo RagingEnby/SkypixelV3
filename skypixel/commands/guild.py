@@ -49,25 +49,35 @@ class GuildCog(commands.Cog):
         )
 
     async def on_member_joinleave(
-        self, member: disnake.Member, action: JoinLeave
+        self,
+        member: disnake.Member | disnake.User,
+        guild: disnake.Guild,
+        action: JoinLeave,
     ) -> None:
-        if member.guild.id != constants.DEV_SERVER_ID:
+        if guild.id != constants.DEV_SERVER_ID:
             return
         verb = "joined" if action == "join" else "left"
-        logger.info("%s %s %s", member.name, verb, member.guild.name)
+        logger.info("%s %s %s", member.name, verb, guild.name)
+        # A member who left is only a User when they were not cached, and then
+        # the join date is unknown.
+        joined_at: datetime | None = (
+            member.joined_at if isinstance(member, disnake.Member) else None
+        )
         embed = disnake.Embed(
             color=constants.COLOR_CODES["a"]
             if action == "join"
             else constants.COLOR_CODES["c"],
-            timestamp=member.joined_at if action == "leave" else datetime.now(UTC),
+            timestamp=joined_at
+            if action == "leave" and joined_at
+            else datetime.now(UTC),
         )
         embed.set_author(
             name=f"{member.display_name} {verb} the server!",
             icon_url=member.display_avatar,
         )
         embed.set_footer(
-            text=member.guild.name,
-            icon_url=member.guild.icon.url if member.guild.icon else None,
+            text=guild.name,
+            icon_url=guild.icon.url if guild.icon else None,
         )
         await delivery.send_to_channel(
             self.bot, constants.JOIN_LOG_CHANNEL, member.mention, embed=embed
@@ -75,11 +85,19 @@ class GuildCog(commands.Cog):
 
     @commands.Cog.listener()
     async def on_member_join(self, member: disnake.Member) -> None:
-        return await self.on_member_joinleave(member, "join")
+        return await self.on_member_joinleave(member, member.guild, "join")
 
+    # on_member_remove fires only for cached members. The bot does not chunk
+    # guilds, so members who joined before a restart are not cached. The raw
+    # event fires for every leave.
     @commands.Cog.listener()
-    async def on_member_remove(self, member: disnake.Member) -> None:
-        return await self.on_member_joinleave(member, "leave")
+    async def on_raw_member_remove(
+        self, payload: disnake.RawGuildMemberRemoveEvent
+    ) -> None:
+        guild: disnake.Guild | None = self.bot.get_guild(payload.guild_id)
+        if guild is None:
+            return
+        return await self.on_member_joinleave(payload.user, guild, "leave")
 
     @commands.Cog.listener()
     async def on_guild_join(self, guild: disnake.Guild) -> None:
