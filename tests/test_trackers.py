@@ -50,7 +50,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
             await cog._rank_status("staff")
         counts.assert_not_awaited()
         activity = bot.change_presence.await_args.kwargs["activity"]
-        self.assertEqual(activity.state, "Tracking 2 [STAFF] players")
+        self.assertEqual(activity.state, "Tracking 2 [ዞ] players")
 
     async def test_rank_status_handles_an_empty_special_rank(self) -> None:
         bot = Mock(change_presence=AsyncMock(), guilds=[])
@@ -91,7 +91,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
                 lists.assert_not_awaited()
                 counts.assert_awaited_once_with()
                 activity = bot.change_presence.await_args.kwargs["activity"]
-                self.assertEqual(activity.state, "Tracking 3 [STAFF] players")
+                self.assertEqual(activity.state, "Tracking 3 [ዞ] players")
 
     async def test_rank_status_uses_lists_older_than_the_tracker_ttl(self) -> None:
         bot = Mock(change_presence=AsyncMock())
@@ -112,7 +112,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
             await cog._rank_status("staff")
         counts.assert_not_awaited()
         activity = bot.change_presence.await_args.kwargs["activity"]
-        self.assertEqual(activity.state, "Tracking 2 [STAFF] players")
+        self.assertEqual(activity.state, "Tracking 2 [ዞ] players")
 
     async def test_rank_status_shows_zero_for_a_rank_missing_from_counts(self) -> None:
         bot = Mock(change_presence=AsyncMock())
@@ -630,8 +630,8 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             [alert.embeds[0].get("title") for alert in alerts],
             [
-                "After went from [YOUTUBE] to [STAFF] rank!",
-                "After went from [YOUTUBE] to [STAFF] rank!",
+                "After went from [YOUTUBE] to [ዞ] rank!",
+                "After went from [YOUTUBE] to [ዞ] rank!",
                 "Before changed their IGN to After",
             ],
         )
@@ -1234,7 +1234,7 @@ class RankChangeAlertTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             {alert.embeds[0].get("title") for alert in alerts},
-            {"Name went from [YOUTUBE] to [STAFF] rank!"},
+            {"Name went from [YOUTUBE] to [ዞ] rank!"},
         )
 
 

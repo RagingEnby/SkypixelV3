@@ -268,6 +268,8 @@ def shrunken_ranks(
 
 
 def format_rank(rank: str) -> str:
+    if rank.lower() == "staff":
+        return "[ዞ]"
     return "[" + rank.replace("_plus", "+").replace("_", " ").upper() + "]"
 
 

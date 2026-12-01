@@ -50,7 +50,7 @@ class ContractTests(unittest.TestCase):
             formatting.remove_color_codes("§c[ADMIN] &aPlayer"), "[ADMIN] Player"
         )
         self.assertEqual(ranktracker.format_rank("pig_plus_plus_plus"), "[PIG+++]")
-        self.assertEqual(ranktracker.format_rank("staff"), "[STAFF]")
+        self.assertEqual(ranktracker.format_rank("staff"), "[ዞ]")
         self.assertEqual(formatting.normalize_timestamp(1700000000000), 1700000000)
         self.assertEqual(formatting.timestamp_to_unix("1700000000000L"), 1700000000000)
 
