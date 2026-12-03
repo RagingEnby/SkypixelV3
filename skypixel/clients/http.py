@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Literal, Unpack
 from urllib.parse import urlsplit
 
 import curl_cffi
-from curl_cffi.const import CurlHttpVersion
+from curl_cffi.const import CurlHttpVersion, CurlOpt
 from curl_cffi.requests.exceptions import RequestException
 
 from skypixel.domain.types import JSON
@@ -60,7 +60,11 @@ async def get_session() -> curl_cffi.AsyncSession[curl_cffi.Response]:
     if CLOSED:
         raise RuntimeError("The HTTP client has shut down.")
     if SESSION is None:
-        SESSION = curl_cffi.AsyncSession(discard_cookies=True, timeout=(10, 30))  # pyright: ignore[reportConstantRedefinition]
+        SESSION = curl_cffi.AsyncSession(  # pyright: ignore[reportConstantRedefinition]
+            discard_cookies=True,
+            timeout=(10, 30),
+            curl_options={CurlOpt.SSL_EC_CURVES: "X25519MLKEM768:X25519:P-256:P-384"},
+        )
     return SESSION
 
 
