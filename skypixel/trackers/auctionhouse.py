@@ -15,7 +15,7 @@ from skypixel.domain import colors
 from skypixel.domain.nbt import ItemDecodeError, NBTData, decode_single
 from skypixel.domain.types import JSON, Document
 from skypixel.storage.database import Alert, TrackerState
-from skypixel.storage.mongo import UploadQueue
+from skypixel.storage.mongo import UploadQueue, spool_path
 from skypixel.trackers import ranktracker
 from skypixel.trackers.base import PollingCog
 
@@ -475,11 +475,18 @@ class AuctionTrackerCog(PollingCog):
 
     def __init__(self, bot: SkypixelBot) -> None:
         super().__init__(bot)
+        storage_dir = bot.settings.storage_dir
         self.active_uploads: UploadQueue = UploadQueue(
-            bot.settings.mongodb_uri, "SkyBlock", "auctions"
+            bot.settings.mongodb_uri,
+            "SkyBlock",
+            "auctions",
+            spool_path(storage_dir, "SkyBlock", "auctions"),
         )
         self.ended_uploads: UploadQueue = UploadQueue(
-            bot.settings.mongodb_uri, "SkyBlock", "ended_auctions"
+            bot.settings.mongodb_uri,
+            "SkyBlock",
+            "ended_auctions",
+            spool_path(storage_dir, "SkyBlock", "ended_auctions"),
         )
         # Save the scan cursors so a quick restart picks up where it stopped.
         # After a long outage, start fresh instead of alerting on every
@@ -516,7 +523,14 @@ class AuctionTrackerCog(PollingCog):
         return float(min(2**late_polls, 16))
 
     async def upload_queue(self) -> None:
-        await finish_tasks(self.active_uploads.flush(), self.ended_uploads.flush())
+        """Save the new records to disk and start uploading them.
+
+        This does not wait for MongoDB, so a locked or slow server cannot stop
+        the scans.
+        """
+        await finish_tasks(
+            self.active_uploads.schedule_flush(), self.ended_uploads.schedule_flush()
+        )
 
     def log_auction(self, auction: Auction, item: Item, ended: bool) -> None:
         # item_data is the decoded item_bytes, so storing both doubles the item.
@@ -673,9 +687,9 @@ class AuctionTrackerCog(PollingCog):
         try:
             await self.upload_queue()
         except Exception:
-            # The queues keep failed batches, so the next poll retries them.
-            # Scanning should keep its own schedule while MongoDB is down.
-            logger.exception("Cannot upload auction records.")
+            # Only a failed save to disk lands here. The records stay in
+            # memory and the next poll tries again.
+            logger.exception("Cannot save auction records for upload.")
         try:
             await self.save_cursors()
         except OSError, sqlite3.Error:
