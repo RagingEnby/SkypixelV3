@@ -1,0 +1,146 @@
+package logging
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+func TestRedact(t *testing.T) {
+	tests := []struct {
+		name    string
+		text    string
+		secrets []string
+		want    string
+	}{
+		{"replaces each secret", "token=abc uri=mongodb://x", []string{"abc", "mongodb://x"}, "token=[redacted] uri=[redacted]"},
+		{"skips empty secrets", "nothing here", []string{"", ""}, "nothing here"},
+		{"replaces every copy", "abc abc", []string{"abc"}, "[redacted] [redacted]"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := Redact(test.text, test.secrets); got != test.want {
+				t.Errorf("Redact() = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
+// Python: test_log_formatter_redacts_exception_text.
+func TestFormatterRedactsErrorText(t *testing.T) {
+	var out bytes.Buffer
+	handler := NewHandler("test", []string{"private-token"}, Output{Writer: &out, Level: slog.LevelDebug})
+	logger := slog.New(handler)
+	logger.Error("Request failed for private-token", "error", errors.New("credential=private-token"))
+	if strings.Contains(out.String(), "private-token") {
+		t.Fatalf("the secret is in the log: %q", out.String())
+	}
+	if !strings.Contains(out.String(), Redacted) {
+		t.Fatalf("the log has no redaction marker: %q", out.String())
+	}
+}
+
+func TestLineLayoutMatchesPython(t *testing.T) {
+	var out bytes.Buffer
+	logger := slog.New(NewHandler(DefaultName, nil, Output{Writer: &out, Level: slog.LevelDebug}))
+	Named(logger, "skypixel.test").Warn("Hello there.", "count", 3, "where", "a b")
+	pattern := regexp.MustCompile(`^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d{3}:WARNING:skypixel\.test:\d+\] Hello there\. count=3 where="a b"\n$`)
+	if !pattern.MatchString(out.String()) {
+		t.Fatalf("unexpected line %q", out.String())
+	}
+	out.Reset()
+	logger.With(slog.String(NameKey, "skypixel.other")).WithGroup("g").Info("x", "k", "v")
+	if !strings.Contains(out.String(), ":INFO:skypixel.other:") || !strings.HasSuffix(out.String(), "] x g.k=v\n") {
+		t.Fatalf("unexpected line %q", out.String())
+	}
+}
+
+// Python: test_only_the_bot_logs_debug_messages.
+func TestOnlyTheBotLogsDebugMessages(t *testing.T) {
+	dir := t.TempDir()
+	var console bytes.Buffer
+	logs, err := Configure(dir, Options{Console: &console, Secrets: []string{"secret"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer logs.Close()
+	ctx := context.Background()
+	if logs.Discord.Enabled(ctx, slog.LevelDebug) {
+		t.Error("the Discord logger records DEBUG")
+	}
+	if !logs.Bot.Enabled(ctx, slog.LevelDebug) {
+		t.Error("the bot logger does not record DEBUG")
+	}
+	logs.Bot.Debug("debug line")
+	logs.Bot.Info("info line secret")
+	logs.Discord.Info("gateway line")
+	if strings.Contains(console.String(), "debug line") || !strings.Contains(console.String(), "info line [redacted]") {
+		t.Errorf("console got %q", console.String())
+	}
+	if strings.Contains(console.String(), "gateway line") {
+		t.Error("Discord records reached the console")
+	}
+	botLog, _ := os.ReadFile(filepath.Join(dir, "skypixel.log"))
+	if !strings.Contains(string(botLog), "debug line") || !strings.Contains(string(botLog), "info line [redacted]") {
+		t.Errorf("skypixel.log got %q", botLog)
+	}
+	discordLog, _ := os.ReadFile(filepath.Join(dir, "disnake.log"))
+	if !strings.Contains(string(discordLog), ":INFO:disnake:") || strings.Contains(string(discordLog), "info line") {
+		t.Errorf("disnake.log got %q", discordLog)
+	}
+}
+
+func TestExtraHandlersSeeBothLoggers(t *testing.T) {
+	var extra bytes.Buffer
+	logs, err := Configure(t.TempDir(), Options{
+		Console: &bytes.Buffer{},
+		Extra:   []slog.Handler{slog.NewTextHandler(&extra, &slog.HandlerOptions{Level: slog.LevelError})},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer logs.Close()
+	logs.Bot.Error("bot failure")
+	logs.Discord.Error("gateway failure")
+	logs.Bot.Info("not an error")
+	if !strings.Contains(extra.String(), "bot failure") || !strings.Contains(extra.String(), "gateway failure") {
+		t.Errorf("extra handler got %q", extra.String())
+	}
+	if strings.Contains(extra.String(), "not an error") {
+		t.Error("extra handler level was ignored")
+	}
+}
+
+func TestRotatingFileKeepsThreeBackups(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "test.log")
+	file, err := OpenRotating(path, 100, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	line := []byte(strings.Repeat("x", 39) + "\n")
+	for range 20 {
+		if _, err := file.Write(line); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{"test.log", "test.log.1", "test.log.2", "test.log.3"} {
+		info, err := os.Stat(filepath.Join(filepath.Dir(path), name))
+		if err != nil {
+			t.Fatalf("missing %s: %v", name, err)
+		}
+		// Two 40-byte lines fit under 100 bytes; a third would reach it.
+		if info.Size() > 80 {
+			t.Errorf("%s has %d bytes", name, info.Size())
+		}
+	}
+	if _, err := os.Stat(path + ".4"); !errors.Is(err, os.ErrNotExist) {
+		t.Error("a fourth backup exists")
+	}
+}
