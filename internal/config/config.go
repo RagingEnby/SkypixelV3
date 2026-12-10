@@ -3,6 +3,7 @@ package config
 
 import (
 	"errors"
+	"log/slog"
 	"os"
 	"strings"
 
@@ -27,6 +28,23 @@ type Settings struct {
 	MongoDBURI string
 	StorageDir string
 	APIURL     string
+}
+
+// String hides the bot token and the MongoDB URI, as the Python dataclass's
+// repr did.
+func (s Settings) String() string {
+	return "Settings(storage_dir=" + s.StorageDir + ", api_url=" + s.APIURL + ")"
+}
+
+// GoString hides the secrets from %#v too.
+func (s Settings) GoString() string { return s.String() }
+
+// LogValue hides the secrets from slog.
+func (s Settings) LogValue() slog.Value {
+	return slog.GroupValue(
+		slog.String("storage_dir", s.StorageDir),
+		slog.String("api_url", s.APIURL),
+	)
 }
 
 // LoadEnvFile copies variables from path into the environment. Variables that
