@@ -1,0 +1,349 @@
+// Package delivery sends messages to a command user or a Discord channel. It
+// is the Go port of skypixel/delivery.py.
+package delivery
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"github.com/bwmarrin/discordgo"
+
+	"github.com/RagingEnby/SkypixelV3/internal/constants"
+	"github.com/RagingEnby/SkypixelV3/internal/embeds"
+	"github.com/RagingEnby/SkypixelV3/internal/logging"
+)
+
+// LoggerName is the Python logger name that delivery log lines keep.
+const LoggerName string = "skypixel.delivery"
+
+// MutedFile is the file in the storage directory that mutes Discord output.
+const MutedFile string = "muted"
+
+// Discord is the part of the Discord client that channel sends use.
+// SessionDiscord adapts a discordgo session.
+type Discord interface {
+	// Channel returns a cached channel or thread, or nil when it is not cached.
+	Channel(id int64) *discordgo.Channel
+	// FetchChannel fetches a channel or thread from the API.
+	FetchChannel(ctx context.Context, id int64) (*discordgo.Channel, error)
+	// SendMessage posts a message in a channel or thread.
+	SendMessage(ctx context.Context, channelID int64, message *discordgo.MessageSend) (*discordgo.Message, error)
+}
+
+// SessionDiscord is the Discord interface on top of a discordgo session.
+type SessionDiscord struct {
+	Session *discordgo.Session
+}
+
+// Channel returns the channel or thread from the session state.
+func (s SessionDiscord) Channel(id int64) *discordgo.Channel {
+	if s.Session == nil || s.Session.State == nil {
+		return nil
+	}
+	channel, err := s.Session.State.Channel(strconv.FormatInt(id, 10))
+	if err != nil {
+		return nil
+	}
+	return channel
+}
+
+// FetchChannel fetches a channel or thread over REST.
+func (s SessionDiscord) FetchChannel(ctx context.Context, id int64) (*discordgo.Channel, error) {
+	return s.Session.Channel(strconv.FormatInt(id, 10), discordgo.WithContext(ctx))
+}
+
+// SendMessage posts a message over REST.
+func (s SessionDiscord) SendMessage(ctx context.Context, channelID int64, message *discordgo.MessageSend) (*discordgo.Message, error) {
+	return s.Session.ChannelMessageSendComplex(strconv.FormatInt(channelID, 10), message, discordgo.WithContext(ctx))
+}
+
+// PermanentError means Discord permanently rejected a channel send. Python
+// names it PermanentDeliveryError.
+type PermanentError struct {
+	Err *discordgo.RESTError
+}
+
+func (e *PermanentError) Error() string {
+	return HTTPErrorText(e.Err)
+}
+
+func (e *PermanentError) Unwrap() error {
+	return e.Err
+}
+
+// HTTPErrorText formats a Discord REST error the way disnake's HTTPException
+// does, for example "403 Forbidden (error code: 50013): Missing Permissions".
+func HTTPErrorText(err *discordgo.RESTError) string {
+	status := 0
+	reason := ""
+	if err.Response != nil {
+		status = err.Response.StatusCode
+		reason = strings.TrimPrefix(err.Response.Status, strconv.Itoa(status)+" ")
+		if reason == "" || reason == err.Response.Status {
+			reason = http.StatusText(status)
+		}
+	}
+	code := 0
+	message := string(err.ResponseBody)
+	if err.Message != nil {
+		code = err.Message.Code
+		message = err.Message.Message
+	} else if json.Valid(err.ResponseBody) {
+		message = ""
+	}
+	text := fmt.Sprintf("%d %s (error code: %d)", status, reason, code)
+	if message != "" {
+		text += ": " + message
+	}
+	return text
+}
+
+// ThreadText formats a thread id for a log line. Zero means no thread, which
+// Python printed as None.
+func ThreadText(threadID int64) string {
+	if threadID == 0 {
+		return "None"
+	}
+	return strconv.FormatInt(threadID, 10)
+}
+
+// Deliverer sends messages to Discord channels and checks the mute flag.
+type Deliverer struct {
+	discord    Discord
+	storageDir string
+	logger     *slog.Logger
+}
+
+// New returns a Deliverer. An empty storageDir means output is never muted.
+func New(discord Discord, storageDir string, logger *slog.Logger) *Deliverer {
+	if logger == nil {
+		logger = slog.Default()
+	}
+	return &Deliverer{discord: discord, storageDir: storageDir, logger: logging.Named(logger, LoggerName)}
+}
+
+// Muted reports whether the storage directory holds the muted file. Python
+// names it is_discord_muted.
+func (d *Deliverer) Muted() bool {
+	if d.storageDir == "" {
+		return false
+	}
+	_, err := os.Stat(filepath.Join(d.storageDir, MutedFile))
+	return err == nil
+}
+
+// SendOptions are the optional parts of a channel send.
+type SendOptions struct {
+	// ThreadID is the thread to post in. Zero posts in the channel itself.
+	ThreadID int64
+	// Content is the message text. Empty sends no text.
+	Content string
+	// Embed is fitted to Discord's limits in place, like Python's embed=.
+	Embed *discordgo.MessageEmbed
+	// Embeds are copied and fitted together, like Python's embeds=.
+	Embeds []*discordgo.MessageEmbed
+	// RaisePermanent returns a *PermanentError when an external server
+	// rejects the send, instead of nil.
+	RaisePermanent bool
+}
+
+// SendToChannel posts a message in a channel or one of its threads. It
+// returns nil and no error when the output is muted, the target is missing,
+// or Discord rejects the send, after logging why. Errors that are not
+// Discord HTTP errors, such as a dropped connection, are returned.
+func (d *Deliverer) SendToChannel(ctx context.Context, channelID int64, opts SendOptions) (*discordgo.Message, error) {
+	threadID := opts.ThreadID
+	if d.Muted() {
+		d.logger.Warn(fmt.Sprintf("Discord output is muted; suppressed message to channel %d (thread %s).", channelID, ThreadText(threadID)))
+		return nil, nil
+	}
+	channel := d.discord.Channel(channelID)
+	var target *discordgo.Channel
+	if threadID != 0 {
+		if !isTextOrForum(channel) {
+			d.logger.Warn(fmt.Sprintf("Cannot find the parent channel %d.", channelID))
+			return nil, nil
+		}
+		target = d.cachedThread(channel, threadID)
+		if target == nil {
+			target = d.FetchThread(ctx, channelID, threadID)
+		}
+	} else {
+		if channel == nil {
+			// A subscription can name an archived thread, which is missing
+			// from the cache after a restart.
+			fetched, err := d.discord.FetchChannel(ctx, channelID)
+			if err == nil {
+				channel = fetched
+			} else if !isHTTPError(err) {
+				return nil, err
+			}
+		}
+		// A subscription can name a thread directly. The startup check in
+		// internal/subscriptions accepts the same two types.
+		if isTextOrThread(channel) {
+			target = channel
+		}
+	}
+	if target == nil {
+		d.logger.Warn(fmt.Sprintf("Cannot find channel %d or thread %s.", channelID, ThreadText(threadID)))
+		return nil, nil
+	}
+	message := &discordgo.MessageSend{Content: opts.Content}
+	if opts.Embed != nil {
+		embeds.Fit(opts.Embed)
+		message.Embeds = []*discordgo.MessageEmbed{opts.Embed}
+	}
+	if opts.Embeds != nil {
+		message.Embeds = embeds.FitAll(opts.Embeds)
+	}
+	targetID, err := strconv.ParseInt(target.ID, 10, 64)
+	if err != nil {
+		return nil, fmt.Errorf("channel %q has a bad id: %w", target.ID, err)
+	}
+	sent, err := d.discord.SendMessage(ctx, targetID, message)
+	if err == nil {
+		return sent, nil
+	}
+	var restErr *discordgo.RESTError
+	if !errors.As(err, &restErr) {
+		return nil, err
+	}
+	status := 0
+	if restErr.Response != nil {
+		status = restErr.Response.StatusCode
+	}
+	if status == http.StatusForbidden || status == http.StatusNotFound {
+		if !isExternalGuild(target) {
+			// A permission mistake in the bot's own server can be fixed, so
+			// the outbox keeps the alert and retries it.
+			d.logger.Error(fmt.Sprintf("Cannot send to channel %d or thread %s.", channelID, ThreadText(threadID)), "error", err)
+			return nil, nil
+		}
+		d.logger.Warn(fmt.Sprintf("Cannot send to external channel %d or thread %s: %s", channelID, ThreadText(threadID), HTTPErrorText(restErr)))
+		if opts.RaisePermanent {
+			return nil, &PermanentError{Err: restErr}
+		}
+		return nil, nil
+	}
+	d.logger.Error(fmt.Sprintf("Cannot send to channel %d or thread %s.", channelID, ThreadText(threadID)), "error", err)
+	return nil, nil
+}
+
+// cachedThread returns a cached thread anywhere in the parent's server, like
+// disnake's TextChannel.get_thread.
+func (d *Deliverer) cachedThread(parent *discordgo.Channel, threadID int64) *discordgo.Channel {
+	thread := d.discord.Channel(threadID)
+	if thread == nil || !thread.IsThread() || thread.GuildID != parent.GuildID {
+		return nil
+	}
+	return thread
+}
+
+// FetchThread fetches a thread that is missing from the cache. After a
+// restart the cache holds only active threads. An archived thread has to be
+// fetched, and posting in it unarchives it. It returns nil when the fetch
+// fails or the channel is not a thread of channelID.
+func (d *Deliverer) FetchThread(ctx context.Context, channelID int64, threadID int64) *discordgo.Channel {
+	thread, err := d.discord.FetchChannel(ctx, threadID)
+	if err != nil || thread == nil || !thread.IsThread() {
+		return nil
+	}
+	if thread.ParentID != strconv.FormatInt(channelID, 10) {
+		return nil
+	}
+	return thread
+}
+
+func isTextOrForum(channel *discordgo.Channel) bool {
+	if channel == nil {
+		return false
+	}
+	switch channel.Type {
+	case discordgo.ChannelTypeGuildText, discordgo.ChannelTypeGuildNews, discordgo.ChannelTypeGuildForum:
+		return true
+	}
+	return false
+}
+
+func isTextOrThread(channel *discordgo.Channel) bool {
+	if channel == nil {
+		return false
+	}
+	switch channel.Type {
+	case discordgo.ChannelTypeGuildText, discordgo.ChannelTypeGuildNews:
+		return true
+	}
+	return channel.IsThread()
+}
+
+func isExternalGuild(target *discordgo.Channel) bool {
+	guildID, err := strconv.ParseInt(target.GuildID, 10, 64)
+	return err == nil && guildID != constants.DevServerID
+}
+
+func isHTTPError(err error) bool {
+	var restErr *discordgo.RESTError
+	return errors.As(err, &restErr)
+}
+
+// Responder is the part of an application command or component interaction
+// that Respond uses. The bot package's Interaction implements it.
+type Responder interface {
+	// ResponseDone reports whether the interaction has its initial response.
+	ResponseDone() bool
+	// SendMessage sends the initial response as a message.
+	SendMessage(ctx context.Context, data *discordgo.InteractionResponseData) error
+	// OriginalResponse fetches the initial response message.
+	OriginalResponse(ctx context.Context) (*discordgo.Message, error)
+	// DeleteOriginal deletes the initial response message.
+	DeleteOriginal(ctx context.Context) error
+	// Followup sends a followup message.
+	Followup(ctx context.Context, params *discordgo.WebhookParams) (*discordgo.Message, error)
+}
+
+// Respond shows an embed to the user of an interaction. Ephemeral messages
+// are visible only to that user.
+func Respond(ctx context.Context, inter Responder, embed *discordgo.MessageEmbed, ephemeral bool) error {
+	embeds.Fit(embed)
+	var flags discordgo.MessageFlags
+	if ephemeral {
+		flags = discordgo.MessageFlagsEphemeral
+	}
+	if !inter.ResponseDone() {
+		return inter.SendMessage(ctx, &discordgo.InteractionResponseData{
+			Embeds: []*discordgo.MessageEmbed{embed},
+			Flags:  flags,
+		})
+	}
+	if ephemeral {
+		// The first followup replaces the public "thinking" message and is
+		// public too. Delete that placeholder so this message can be private.
+		original, err := inter.OriginalResponse(ctx)
+		if err == nil && original.Flags&discordgo.MessageFlagsLoading != 0 {
+			err = inter.DeleteOriginal(ctx)
+		}
+		if err != nil && !isHTTPError(err) {
+			return err
+		}
+	}
+	_, err := inter.Followup(ctx, &discordgo.WebhookParams{
+		Embeds: []*discordgo.MessageEmbed{embed},
+		Flags:  flags,
+	})
+	return err
+}
+
+// SendError shows an error to the user who ran the command, and to nobody
+// else. Each argument becomes one line of the description.
+func SendError(ctx context.Context, inter Responder, title string, args ...any) error {
+	return Respond(ctx, inter, embeds.MakeError(title, args...), true)
+}
