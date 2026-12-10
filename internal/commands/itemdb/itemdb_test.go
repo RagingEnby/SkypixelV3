@@ -386,8 +386,9 @@ func TestSoulButtonsStartAtTheFirstPage(t *testing.T) {
 		t.Fatalf("previous %v next %v", view.Previous.Disabled, view.Next.Disabled)
 	}
 	components, _ := json.Marshal(view.Components())
-	want := `[{"components":[{"label":"","style":1,"disabled":true,"emoji":{"name":"⬅️"},"custom_id":"` + view.Previous.CustomID +
-		`","type":2},{"label":"","style":1,"disabled":false,"emoji":{"name":"➡️"},"custom_id":"` + view.Next.CustomID + `","type":2}],"type":1}]`
+	// Emoji-only buttons carry no label, as disnake sent them.
+	want := `[{"components":[{"type":2,"style":1,"disabled":true,"emoji":{"name":"⬅️"},"custom_id":"` + view.Previous.CustomID +
+		`"},{"type":2,"style":1,"disabled":false,"emoji":{"name":"➡️"},"custom_id":"` + view.Next.CustomID + `"}],"type":1}]`
 	if string(components) != want {
 		t.Fatalf("components %s\nwant %s", components, want)
 	}

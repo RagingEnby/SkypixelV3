@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -84,14 +85,35 @@ func (b *Button) component() discordgo.MessageComponent {
 	if b.URL != "" {
 		style = discordgo.LinkButton
 	}
-	return discordgo.Button{
+	return buttonComponent{discordgo.Button{
 		Label:    b.Label,
 		Style:    style,
 		Disabled: b.Disabled,
 		Emoji:    b.Emoji,
 		URL:      b.URL,
 		CustomID: b.CustomID,
-	}
+	}}
+}
+
+// buttonComponent leaves out an empty label. discordgo always sends "label",
+// and Discord rejects "label": "" on emoji-only buttons, which disnake never
+// sent.
+type buttonComponent struct{ discordgo.Button }
+
+// MarshalJSON writes the button the way disnake did.
+func (b buttonComponent) MarshalJSON() ([]byte, error) {
+	return json.Marshal(struct {
+		Type     discordgo.ComponentType   `json:"type"`
+		Label    string                    `json:"label,omitempty"`
+		Style    discordgo.ButtonStyle     `json:"style"`
+		Disabled bool                      `json:"disabled"`
+		Emoji    *discordgo.ComponentEmoji `json:"emoji,omitempty"`
+		URL      string                    `json:"url,omitempty"`
+		CustomID string                    `json:"custom_id,omitempty"`
+	}{
+		Type: discordgo.ButtonComponent, Label: b.Label, Style: b.Style, Disabled: b.Disabled,
+		Emoji: b.Emoji, URL: b.URL, CustomID: b.CustomID,
+	})
 }
 
 func (b *Button) componentType() discordgo.ComponentType { return discordgo.ButtonComponent }
@@ -180,6 +202,11 @@ type View struct {
 	OnTimeout func(ctx context.Context)
 
 	id string
+
+	// callMu runs one item callback or timeout handler at a time, so a
+	// callback can change the view's items without racing another one.
+	// disnake ran them all on one event loop thread.
+	callMu sync.Mutex
 
 	mu      sync.Mutex
 	items   []Item
@@ -341,6 +368,8 @@ func (v *View) checkTimeout() {
 	v.mu.Unlock()
 	if onTimeout != nil && b != nil {
 		b.goTask("view timeout", func(ctx context.Context) error {
+			v.callMu.Lock()
+			defer v.callMu.Unlock()
 			onTimeout(ctx)
 			return nil
 		})
@@ -364,6 +393,8 @@ func (v *View) dispatchItem(b *Bot, item Item, inter *Interaction) {
 		check := v.Check
 		v.mu.Unlock()
 		err := func() (err error) {
+			v.callMu.Lock()
+			defer v.callMu.Unlock()
 			defer recoverError(&err)
 			if check != nil {
 				allow, err := check(ctx, inter)

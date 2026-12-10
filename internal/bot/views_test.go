@@ -51,7 +51,7 @@ func TestViewLayoutFollowsDisnakeRows(t *testing.T) {
 	if len(first) != 3 || len(second) != 1 {
 		t.Fatalf("rows %d and %d", len(first), len(second))
 	}
-	if first[2].(discordgo.Button).Style != discordgo.LinkButton || first[2].(discordgo.Button).CustomID != "" {
+	if first[2].(buttonComponent).Style != discordgo.LinkButton || first[2].(buttonComponent).CustomID != "" {
 		t.Fatalf("link %+v", first[2])
 	}
 	if len(previous.CustomID) != 32 || previous.CustomID == next.CustomID {
@@ -361,5 +361,23 @@ func TestInteractionHelpers(t *testing.T) {
 	}
 	if !IsOwner(447861538095759365) || IsOwner(4) {
 		t.Fatal("owner check")
+	}
+}
+
+func TestEmojiOnlyButtonOmitsLabel(t *testing.T) {
+	button := &Button{Emoji: &discordgo.ComponentEmoji{Name: "⬅"}, CustomID: "prev"}
+	data, err := json.Marshal(button.component())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]any
+	if err := json.Unmarshal(data, &fields); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := fields["label"]; ok {
+		t.Fatalf("emoji-only button sent a label: %s", data)
+	}
+	if fields["type"] != float64(discordgo.ButtonComponent) || fields["custom_id"] != "prev" {
+		t.Fatalf("unexpected button JSON: %s", data)
 	}
 }
