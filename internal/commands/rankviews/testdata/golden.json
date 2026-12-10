@@ -1,0 +1,3353 @@
+{
+ "commands": [
+  {
+   "name": "update ok",
+   "args": {
+    "player": "Player",
+    "rankname": "§c[ADMIN] Player"
+   },
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "image": {
+      "url": "https://api.ragingenby.dev/render/text.png?scale=4&text=%C2%A7c%5BADMIN%5D%20Player"
+     },
+     "color": 5635925,
+     "type": "rich",
+     "description": "Successfully updated `[ADMIN] Player`"
+    }
+   }
+  },
+  {
+   "name": "update ok",
+   "args": {
+    "player": "Player",
+    "rankname": "[MVP§c+§r] Some_Name"
+   },
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "image": {
+      "url": "https://api.ragingenby.dev/render/text.png?scale=4&text=%5BMVP%C2%A7c%2B%C2%A7r%5D%20Some_Name"
+     },
+     "color": 5635925,
+     "type": "rich",
+     "description": "Successfully updated `[MVP+] Some_Name`"
+    }
+   }
+  },
+  {
+   "name": "update ok",
+   "args": {
+    "player": "Player",
+    "rankname": "§7Plain"
+   },
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "image": {
+      "url": "https://api.ragingenby.dev/render/text.png?scale=4&text=%C2%A77Plain"
+     },
+     "color": 5635925,
+     "type": "rich",
+     "description": "Successfully updated `Plain`"
+    }
+   }
+  },
+  {
+   "name": "update invalid",
+   "args": {
+    "player": "../bad name"
+   },
+   "reply": {
+    "kind": "error",
+    "ephemeral": true,
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "Enter a Minecraft username or UUID.",
+     "title": "Invalid player!"
+    }
+   }
+  },
+  {
+   "name": "update not found",
+   "args": {
+    "player": "Nobody_Here"
+   },
+   "reply": {
+    "kind": "error",
+    "ephemeral": true,
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "No player named [Nobody_Here](https://namemc.com/search?q=nobody_here) was found. Please check your spelling and try again.",
+     "title": "Player not found!"
+    }
+   }
+  },
+  {
+   "name": "watch not found",
+   "args": {
+    "player": "Nobody"
+   },
+   "reply": {
+    "kind": "error",
+    "ephemeral": true,
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "I couldn't find the player `Nobody`!",
+     "title": "Player not found!"
+    }
+   }
+  },
+  {
+   "name": "unwatch not found",
+   "args": {
+    "player": "Nobody"
+   },
+   "reply": {
+    "kind": "error",
+    "ephemeral": true,
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "I couldn't find the player `Nobody`!",
+     "title": "Player not found!"
+    }
+   }
+  },
+  {
+   "name": "watch not found",
+   "args": {
+    "player": "`bad`name`"
+   },
+   "reply": {
+    "kind": "error",
+    "ephemeral": true,
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "I couldn't find the player `badname`!",
+     "title": "Player not found!"
+    }
+   }
+  },
+  {
+   "name": "unwatch not found",
+   "args": {
+    "player": "`bad`name`"
+   },
+   "reply": {
+    "kind": "error",
+    "ephemeral": true,
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "I couldn't find the player `badname`!",
+     "title": "Player not found!"
+    }
+   }
+  },
+  {
+   "name": "watch already",
+   "args": {
+    "player": "player",
+    "watch": {
+     "b": {
+      "rankname": null,
+      "name": "Player",
+      "added_by": 1
+     }
+    }
+   },
+   "reply": {
+    "kind": "error",
+    "ephemeral": true,
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "`Player` is already in the watchlist.",
+     "title": "Already Watching!"
+    }
+   }
+  },
+  {
+   "name": "watch full",
+   "args": {
+    "player": "player",
+    "watch": {
+     "u0": "rank",
+     "u1": "rank",
+     "u2": "rank",
+     "u3": "rank",
+     "u4": "rank",
+     "u5": "rank",
+     "u6": "rank",
+     "u7": "rank",
+     "u8": "rank",
+     "u9": "rank",
+     "u10": "rank",
+     "u11": "rank",
+     "u12": "rank",
+     "u13": "rank",
+     "u14": "rank",
+     "u15": "rank",
+     "u16": "rank",
+     "u17": "rank",
+     "u18": "rank",
+     "u19": "rank",
+     "u20": "rank",
+     "u21": "rank",
+     "u22": "rank",
+     "u23": "rank",
+     "u24": "rank"
+    }
+   },
+   "reply": {
+    "kind": "error",
+    "ephemeral": true,
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "The watchlist can hold 25 players. Wait for a watched player's rank to change, or remove one with /ranks unwatch.",
+     "title": "Watchlist Full!"
+    }
+   }
+  },
+  {
+   "name": "watch added",
+   "args": {
+    "player": "player",
+    "watch": {},
+    "user": 7
+   },
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 43520,
+     "type": "rich",
+     "description": "Now tracking `Player` for rank changes!",
+     "title": "Added To Watchlist"
+    }
+   },
+   "saved": {
+    "b": {
+     "rankname": null,
+     "name": "Player",
+     "added_by": 7
+    }
+   }
+  },
+  {
+   "name": "unwatch not watching",
+   "args": {
+    "player": "player",
+    "watch": {}
+   },
+   "reply": {
+    "kind": "error",
+    "ephemeral": true,
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "`Player` is not in the watchlist.",
+     "title": "Not Watching!"
+    }
+   }
+  },
+  {
+   "name": "unwatch not yours",
+   "args": {
+    "player": "player",
+    "watch": {
+     "b": {
+      "rankname": null,
+      "name": "Player",
+      "added_by": 1
+     }
+    },
+    "user": 2
+   },
+   "reply": {
+    "kind": "error",
+    "ephemeral": true,
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "Only the user who added this player can remove them.",
+     "title": "Not Your Player!"
+    }
+   }
+  },
+  {
+   "name": "unwatch removed",
+   "args": {
+    "player": "player",
+    "watch": {
+     "b": {
+      "rankname": null,
+      "name": "Player",
+      "added_by": 1
+     }
+    },
+    "user": 1
+   },
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 43520,
+     "type": "rich",
+     "description": "No longer tracking `Player`.",
+     "title": "Removed From Watchlist"
+    }
+   }
+  },
+  {
+   "name": "unwatch by owner",
+   "args": {
+    "player": "player",
+    "watch": {
+     "b": {
+      "rankname": null,
+      "name": "Player",
+      "added_by": 1
+     }
+    },
+    "user": 2,
+    "owner": true
+   },
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 43520,
+     "type": "rich",
+     "description": "No longer tracking `Player`.",
+     "title": "Removed From Watchlist"
+    }
+   }
+  },
+  {
+   "name": "unwatch legacy entry",
+   "args": {
+    "player": "player",
+    "watch": {
+     "b": "[VIP] Player"
+    },
+    "user": 1
+   },
+   "reply": {
+    "kind": "error",
+    "ephemeral": true,
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "Only the user who added this player can remove them.",
+     "title": "Not Your Player!"
+    }
+   }
+  },
+  {
+   "name": "watchlist",
+   "args": {
+    "watch": {}
+   },
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 43520,
+     "type": "rich",
+     "description": "Nobody is being watched.",
+     "title": "Watchlist (0/25)"
+    }
+   }
+  },
+  {
+   "name": "watchlist",
+   "args": {
+    "watch": {
+     "legacy": "[VIP] Old",
+     "b": {
+      "rankname": null,
+      "name": "Player",
+      "added_by": 1
+     },
+     "c": {
+      "rankname": "§7C",
+      "added_by": 447861538095759365
+     },
+     "d": {
+      "rankname": null,
+      "name": "*Star*"
+     }
+    }
+   },
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 43520,
+     "type": "rich",
+     "description": "`legacy`\n`Player` added by <@1>\n`c` added by <@447861538095759365>\n`*Star*` added by <@None>",
+     "title": "Watchlist (4/25)"
+    }
+   }
+  },
+  {
+   "name": "counts",
+   "args": {
+    "counts": {
+     "youtube": 31,
+     "normal": 123456789,
+     "staff": 1204,
+     "mcp": 31,
+     "pig_plus_plus_plus": 1,
+     "events": 0
+    }
+   },
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 43520,
+     "type": "rich",
+     "description": "**[ዞ]:** `1,204`\n**[YOUTUBE]:** `31`\n**[MCP]:** `31`\n**[PIG+++]:** `1`\n**[EVENTS]:** `0`",
+     "title": "Rank Counts"
+    }
+   }
+  },
+  {
+   "name": "counts",
+   "args": {
+    "counts": {
+     "normal": 5
+    }
+   },
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 43520,
+     "type": "rich",
+     "title": "Rank Counts"
+    }
+   }
+  }
+ ],
+ "lists": [
+  {
+   "rank": "youtube",
+   "players": [],
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "title": "[YOUTUBE] Ranks! (0)"
+    }
+   }
+  },
+  {
+   "rank": "staff",
+   "players": [
+    {
+     "id": "a",
+     "name": "solo"
+    }
+   ],
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "solo",
+     "title": "[ዞ] Ranks! (1)"
+    }
+   }
+  },
+  {
+   "rank": "pig_plus_plus_plus",
+   "players": [
+    {
+     "id": "a",
+     "name": "bob"
+    },
+    {
+     "id": "b",
+     "name": "Alice"
+    },
+    {
+     "id": "c",
+     "name": "_under_"
+    },
+    {
+     "id": "d",
+     "name": "alice"
+    },
+    {
+     "id": "e",
+     "name": "*star*"
+    },
+    {
+     "id": "f",
+     "name": "Zed"
+    }
+   ],
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733695,
+     "type": "rich",
+     "description": "\\*star\\*, \\_under\\_, Alice, alice, bob, Zed",
+     "title": "[PIG+++] Ranks! (6)"
+    }
+   }
+  },
+  {
+   "rank": "events",
+   "players": [
+    {
+     "id": "00000000000000000000000000000000",
+     "name": "Ev000_x"
+    },
+    {
+     "id": "00000000000000000000000000000001",
+     "name": "Ev919_x"
+    },
+    {
+     "id": "00000000000000000000000000000002",
+     "name": "Ev838_x"
+    },
+    {
+     "id": "00000000000000000000000000000003",
+     "name": "Ev757_x"
+    },
+    {
+     "id": "00000000000000000000000000000004",
+     "name": "Ev676_x"
+    },
+    {
+     "id": "00000000000000000000000000000005",
+     "name": "Ev595_x"
+    },
+    {
+     "id": "00000000000000000000000000000006",
+     "name": "Ev514_x"
+    },
+    {
+     "id": "00000000000000000000000000000007",
+     "name": "Ev433_x"
+    },
+    {
+     "id": "00000000000000000000000000000008",
+     "name": "Ev352_x"
+    },
+    {
+     "id": "00000000000000000000000000000009",
+     "name": "Ev271_x"
+    },
+    {
+     "id": "0000000000000000000000000000000a",
+     "name": "Ev190_x"
+    },
+    {
+     "id": "0000000000000000000000000000000b",
+     "name": "Ev109_x"
+    },
+    {
+     "id": "0000000000000000000000000000000c",
+     "name": "Ev028_x"
+    },
+    {
+     "id": "0000000000000000000000000000000d",
+     "name": "Ev947_x"
+    },
+    {
+     "id": "0000000000000000000000000000000e",
+     "name": "Ev866_x"
+    },
+    {
+     "id": "0000000000000000000000000000000f",
+     "name": "Ev785_x"
+    },
+    {
+     "id": "00000000000000000000000000000010",
+     "name": "Ev704_x"
+    },
+    {
+     "id": "00000000000000000000000000000011",
+     "name": "Ev623_x"
+    },
+    {
+     "id": "00000000000000000000000000000012",
+     "name": "Ev542_x"
+    },
+    {
+     "id": "00000000000000000000000000000013",
+     "name": "Ev461_x"
+    },
+    {
+     "id": "00000000000000000000000000000014",
+     "name": "Ev380_x"
+    },
+    {
+     "id": "00000000000000000000000000000015",
+     "name": "Ev299_x"
+    },
+    {
+     "id": "00000000000000000000000000000016",
+     "name": "Ev218_x"
+    },
+    {
+     "id": "00000000000000000000000000000017",
+     "name": "Ev137_x"
+    },
+    {
+     "id": "00000000000000000000000000000018",
+     "name": "Ev056_x"
+    },
+    {
+     "id": "00000000000000000000000000000019",
+     "name": "Ev975_x"
+    },
+    {
+     "id": "0000000000000000000000000000001a",
+     "name": "Ev894_x"
+    },
+    {
+     "id": "0000000000000000000000000000001b",
+     "name": "Ev813_x"
+    },
+    {
+     "id": "0000000000000000000000000000001c",
+     "name": "Ev732_x"
+    },
+    {
+     "id": "0000000000000000000000000000001d",
+     "name": "Ev651_x"
+    },
+    {
+     "id": "0000000000000000000000000000001e",
+     "name": "Ev570_x"
+    },
+    {
+     "id": "0000000000000000000000000000001f",
+     "name": "Ev489_x"
+    },
+    {
+     "id": "00000000000000000000000000000020",
+     "name": "Ev408_x"
+    },
+    {
+     "id": "00000000000000000000000000000021",
+     "name": "Ev327_x"
+    },
+    {
+     "id": "00000000000000000000000000000022",
+     "name": "Ev246_x"
+    },
+    {
+     "id": "00000000000000000000000000000023",
+     "name": "Ev165_x"
+    },
+    {
+     "id": "00000000000000000000000000000024",
+     "name": "Ev084_x"
+    },
+    {
+     "id": "00000000000000000000000000000025",
+     "name": "Ev003_x"
+    },
+    {
+     "id": "00000000000000000000000000000026",
+     "name": "Ev922_x"
+    },
+    {
+     "id": "00000000000000000000000000000027",
+     "name": "Ev841_x"
+    },
+    {
+     "id": "00000000000000000000000000000028",
+     "name": "Ev760_x"
+    },
+    {
+     "id": "00000000000000000000000000000029",
+     "name": "Ev679_x"
+    },
+    {
+     "id": "0000000000000000000000000000002a",
+     "name": "Ev598_x"
+    },
+    {
+     "id": "0000000000000000000000000000002b",
+     "name": "Ev517_x"
+    },
+    {
+     "id": "0000000000000000000000000000002c",
+     "name": "Ev436_x"
+    },
+    {
+     "id": "0000000000000000000000000000002d",
+     "name": "Ev355_x"
+    },
+    {
+     "id": "0000000000000000000000000000002e",
+     "name": "Ev274_x"
+    },
+    {
+     "id": "0000000000000000000000000000002f",
+     "name": "Ev193_x"
+    },
+    {
+     "id": "00000000000000000000000000000030",
+     "name": "Ev112_x"
+    },
+    {
+     "id": "00000000000000000000000000000031",
+     "name": "Ev031_x"
+    },
+    {
+     "id": "00000000000000000000000000000032",
+     "name": "Ev950_x"
+    },
+    {
+     "id": "00000000000000000000000000000033",
+     "name": "Ev869_x"
+    },
+    {
+     "id": "00000000000000000000000000000034",
+     "name": "Ev788_x"
+    },
+    {
+     "id": "00000000000000000000000000000035",
+     "name": "Ev707_x"
+    },
+    {
+     "id": "00000000000000000000000000000036",
+     "name": "Ev626_x"
+    },
+    {
+     "id": "00000000000000000000000000000037",
+     "name": "Ev545_x"
+    },
+    {
+     "id": "00000000000000000000000000000038",
+     "name": "Ev464_x"
+    },
+    {
+     "id": "00000000000000000000000000000039",
+     "name": "Ev383_x"
+    },
+    {
+     "id": "0000000000000000000000000000003a",
+     "name": "Ev302_x"
+    },
+    {
+     "id": "0000000000000000000000000000003b",
+     "name": "Ev221_x"
+    },
+    {
+     "id": "0000000000000000000000000000003c",
+     "name": "Ev140_x"
+    },
+    {
+     "id": "0000000000000000000000000000003d",
+     "name": "Ev059_x"
+    },
+    {
+     "id": "0000000000000000000000000000003e",
+     "name": "Ev978_x"
+    },
+    {
+     "id": "0000000000000000000000000000003f",
+     "name": "Ev897_x"
+    },
+    {
+     "id": "00000000000000000000000000000040",
+     "name": "Ev816_x"
+    },
+    {
+     "id": "00000000000000000000000000000041",
+     "name": "Ev735_x"
+    },
+    {
+     "id": "00000000000000000000000000000042",
+     "name": "Ev654_x"
+    },
+    {
+     "id": "00000000000000000000000000000043",
+     "name": "Ev573_x"
+    },
+    {
+     "id": "00000000000000000000000000000044",
+     "name": "Ev492_x"
+    },
+    {
+     "id": "00000000000000000000000000000045",
+     "name": "Ev411_x"
+    },
+    {
+     "id": "00000000000000000000000000000046",
+     "name": "Ev330_x"
+    },
+    {
+     "id": "00000000000000000000000000000047",
+     "name": "Ev249_x"
+    },
+    {
+     "id": "00000000000000000000000000000048",
+     "name": "Ev168_x"
+    },
+    {
+     "id": "00000000000000000000000000000049",
+     "name": "Ev087_x"
+    },
+    {
+     "id": "0000000000000000000000000000004a",
+     "name": "Ev006_x"
+    },
+    {
+     "id": "0000000000000000000000000000004b",
+     "name": "Ev925_x"
+    },
+    {
+     "id": "0000000000000000000000000000004c",
+     "name": "Ev844_x"
+    },
+    {
+     "id": "0000000000000000000000000000004d",
+     "name": "Ev763_x"
+    },
+    {
+     "id": "0000000000000000000000000000004e",
+     "name": "Ev682_x"
+    },
+    {
+     "id": "0000000000000000000000000000004f",
+     "name": "Ev601_x"
+    },
+    {
+     "id": "00000000000000000000000000000050",
+     "name": "Ev520_x"
+    },
+    {
+     "id": "00000000000000000000000000000051",
+     "name": "Ev439_x"
+    },
+    {
+     "id": "00000000000000000000000000000052",
+     "name": "Ev358_x"
+    },
+    {
+     "id": "00000000000000000000000000000053",
+     "name": "Ev277_x"
+    },
+    {
+     "id": "00000000000000000000000000000054",
+     "name": "Ev196_x"
+    },
+    {
+     "id": "00000000000000000000000000000055",
+     "name": "Ev115_x"
+    },
+    {
+     "id": "00000000000000000000000000000056",
+     "name": "Ev034_x"
+    },
+    {
+     "id": "00000000000000000000000000000057",
+     "name": "Ev953_x"
+    },
+    {
+     "id": "00000000000000000000000000000058",
+     "name": "Ev872_x"
+    },
+    {
+     "id": "00000000000000000000000000000059",
+     "name": "Ev791_x"
+    },
+    {
+     "id": "0000000000000000000000000000005a",
+     "name": "Ev710_x"
+    },
+    {
+     "id": "0000000000000000000000000000005b",
+     "name": "Ev629_x"
+    },
+    {
+     "id": "0000000000000000000000000000005c",
+     "name": "Ev548_x"
+    },
+    {
+     "id": "0000000000000000000000000000005d",
+     "name": "Ev467_x"
+    },
+    {
+     "id": "0000000000000000000000000000005e",
+     "name": "Ev386_x"
+    },
+    {
+     "id": "0000000000000000000000000000005f",
+     "name": "Ev305_x"
+    },
+    {
+     "id": "00000000000000000000000000000060",
+     "name": "Ev224_x"
+    },
+    {
+     "id": "00000000000000000000000000000061",
+     "name": "Ev143_x"
+    },
+    {
+     "id": "00000000000000000000000000000062",
+     "name": "Ev062_x"
+    },
+    {
+     "id": "00000000000000000000000000000063",
+     "name": "Ev981_x"
+    },
+    {
+     "id": "00000000000000000000000000000064",
+     "name": "Ev900_x"
+    },
+    {
+     "id": "00000000000000000000000000000065",
+     "name": "Ev819_x"
+    },
+    {
+     "id": "00000000000000000000000000000066",
+     "name": "Ev738_x"
+    },
+    {
+     "id": "00000000000000000000000000000067",
+     "name": "Ev657_x"
+    },
+    {
+     "id": "00000000000000000000000000000068",
+     "name": "Ev576_x"
+    },
+    {
+     "id": "00000000000000000000000000000069",
+     "name": "Ev495_x"
+    },
+    {
+     "id": "0000000000000000000000000000006a",
+     "name": "Ev414_x"
+    },
+    {
+     "id": "0000000000000000000000000000006b",
+     "name": "Ev333_x"
+    },
+    {
+     "id": "0000000000000000000000000000006c",
+     "name": "Ev252_x"
+    },
+    {
+     "id": "0000000000000000000000000000006d",
+     "name": "Ev171_x"
+    },
+    {
+     "id": "0000000000000000000000000000006e",
+     "name": "Ev090_x"
+    },
+    {
+     "id": "0000000000000000000000000000006f",
+     "name": "Ev009_x"
+    },
+    {
+     "id": "00000000000000000000000000000070",
+     "name": "Ev928_x"
+    },
+    {
+     "id": "00000000000000000000000000000071",
+     "name": "Ev847_x"
+    },
+    {
+     "id": "00000000000000000000000000000072",
+     "name": "Ev766_x"
+    },
+    {
+     "id": "00000000000000000000000000000073",
+     "name": "Ev685_x"
+    },
+    {
+     "id": "00000000000000000000000000000074",
+     "name": "Ev604_x"
+    },
+    {
+     "id": "00000000000000000000000000000075",
+     "name": "Ev523_x"
+    },
+    {
+     "id": "00000000000000000000000000000076",
+     "name": "Ev442_x"
+    },
+    {
+     "id": "00000000000000000000000000000077",
+     "name": "Ev361_x"
+    }
+   ],
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "Page 1/2"
+     },
+     "color": 16755200,
+     "type": "rich",
+     "description": "Ev000\\_x, Ev003\\_x, Ev006\\_x, Ev009\\_x, Ev028\\_x, Ev031\\_x, Ev034\\_x, Ev056\\_x, Ev059\\_x, Ev062\\_x, Ev084\\_x, Ev087\\_x, Ev090\\_x, Ev109\\_x, Ev112\\_x, Ev115\\_x, Ev137\\_x, Ev140\\_x, Ev143\\_x, Ev165\\_x, Ev168\\_x, Ev171\\_x, Ev190\\_x, Ev193\\_x, Ev196\\_x, Ev218\\_x, Ev221\\_x, Ev224\\_x, Ev246\\_x, Ev249\\_x, Ev252\\_x, Ev271\\_x, Ev274\\_x, Ev277\\_x, Ev299\\_x, Ev302\\_x, Ev305\\_x, Ev327\\_x, Ev330\\_x, Ev333\\_x, Ev352\\_x, Ev355\\_x, Ev358\\_x, Ev361\\_x, Ev380\\_x, Ev383\\_x, Ev386\\_x, Ev408\\_x, Ev411\\_x, Ev414\\_x, Ev433\\_x, Ev436\\_x, Ev439\\_x, Ev442\\_x, Ev461\\_x, Ev464\\_x, Ev467\\_x, Ev489\\_x, Ev492\\_x, Ev495\\_x, Ev514\\_x, Ev517\\_x, Ev520\\_x, Ev523\\_x, Ev542\\_x, Ev545\\_x, Ev548\\_x, Ev570\\_x, Ev573\\_x, Ev576\\_x, Ev595\\_x, Ev598\\_x, Ev601\\_x, Ev604\\_x, Ev623\\_x, Ev626\\_x, Ev629\\_x, Ev651\\_x, Ev654\\_x, Ev657\\_x, Ev676\\_x, Ev679\\_x, Ev682\\_x, Ev685\\_x, Ev704\\_x, Ev707\\_x, Ev710\\_x, Ev732\\_x, Ev735\\_x, Ev738\\_x, Ev757\\_x, Ev760\\_x, Ev763\\_x, Ev766\\_x, Ev785\\_x, Ev788\\_x, Ev791\\_x, Ev813\\_x, Ev816\\_x, Ev819\\_x, ",
+     "title": "[EVENTS] Ranks! (120)"
+    },
+    "pages": [
+     {
+      "footer": {
+       "text": "Page 1/2"
+      },
+      "color": 16755200,
+      "type": "rich",
+      "description": "Ev000\\_x, Ev003\\_x, Ev006\\_x, Ev009\\_x, Ev028\\_x, Ev031\\_x, Ev034\\_x, Ev056\\_x, Ev059\\_x, Ev062\\_x, Ev084\\_x, Ev087\\_x, Ev090\\_x, Ev109\\_x, Ev112\\_x, Ev115\\_x, Ev137\\_x, Ev140\\_x, Ev143\\_x, Ev165\\_x, Ev168\\_x, Ev171\\_x, Ev190\\_x, Ev193\\_x, Ev196\\_x, Ev218\\_x, Ev221\\_x, Ev224\\_x, Ev246\\_x, Ev249\\_x, Ev252\\_x, Ev271\\_x, Ev274\\_x, Ev277\\_x, Ev299\\_x, Ev302\\_x, Ev305\\_x, Ev327\\_x, Ev330\\_x, Ev333\\_x, Ev352\\_x, Ev355\\_x, Ev358\\_x, Ev361\\_x, Ev380\\_x, Ev383\\_x, Ev386\\_x, Ev408\\_x, Ev411\\_x, Ev414\\_x, Ev433\\_x, Ev436\\_x, Ev439\\_x, Ev442\\_x, Ev461\\_x, Ev464\\_x, Ev467\\_x, Ev489\\_x, Ev492\\_x, Ev495\\_x, Ev514\\_x, Ev517\\_x, Ev520\\_x, Ev523\\_x, Ev542\\_x, Ev545\\_x, Ev548\\_x, Ev570\\_x, Ev573\\_x, Ev576\\_x, Ev595\\_x, Ev598\\_x, Ev601\\_x, Ev604\\_x, Ev623\\_x, Ev626\\_x, Ev629\\_x, Ev651\\_x, Ev654\\_x, Ev657\\_x, Ev676\\_x, Ev679\\_x, Ev682\\_x, Ev685\\_x, Ev704\\_x, Ev707\\_x, Ev710\\_x, Ev732\\_x, Ev735\\_x, Ev738\\_x, Ev757\\_x, Ev760\\_x, Ev763\\_x, Ev766\\_x, Ev785\\_x, Ev788\\_x, Ev791\\_x, Ev813\\_x, Ev816\\_x, Ev819\\_x, ",
+      "title": "[EVENTS] Ranks! (120)"
+     },
+     {
+      "color": 16755200,
+      "type": "rich",
+      "description": "Ev838\\_x, Ev841\\_x, Ev844\\_x, Ev847\\_x, Ev866\\_x, Ev869\\_x, Ev872\\_x, Ev894\\_x, Ev897\\_x, Ev900\\_x, Ev919\\_x, Ev922\\_x, Ev925\\_x, Ev928\\_x, Ev947\\_x, Ev950\\_x, Ev953\\_x, Ev975\\_x, Ev978\\_x, Ev981\\_x",
+      "title": "[EVENTS] Ranks! (120)"
+     }
+    ],
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": true,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "rank": "mcp",
+   "players": [
+    {
+     "id": "00000000000000000000000000000000",
+     "name": "Mc000_x"
+    },
+    {
+     "id": "00000000000000000000000000000001",
+     "name": "Mc919_x"
+    },
+    {
+     "id": "00000000000000000000000000000002",
+     "name": "Mc838_x"
+    },
+    {
+     "id": "00000000000000000000000000000003",
+     "name": "Mc757_x"
+    },
+    {
+     "id": "00000000000000000000000000000004",
+     "name": "Mc676_x"
+    },
+    {
+     "id": "00000000000000000000000000000005",
+     "name": "Mc595_x"
+    },
+    {
+     "id": "00000000000000000000000000000006",
+     "name": "Mc514_x"
+    },
+    {
+     "id": "00000000000000000000000000000007",
+     "name": "Mc433_x"
+    },
+    {
+     "id": "00000000000000000000000000000008",
+     "name": "Mc352_x"
+    },
+    {
+     "id": "00000000000000000000000000000009",
+     "name": "Mc271_x"
+    },
+    {
+     "id": "0000000000000000000000000000000a",
+     "name": "Mc190_x"
+    },
+    {
+     "id": "0000000000000000000000000000000b",
+     "name": "Mc109_x"
+    },
+    {
+     "id": "0000000000000000000000000000000c",
+     "name": "Mc028_x"
+    },
+    {
+     "id": "0000000000000000000000000000000d",
+     "name": "Mc947_x"
+    },
+    {
+     "id": "0000000000000000000000000000000e",
+     "name": "Mc866_x"
+    },
+    {
+     "id": "0000000000000000000000000000000f",
+     "name": "Mc785_x"
+    },
+    {
+     "id": "00000000000000000000000000000010",
+     "name": "Mc704_x"
+    },
+    {
+     "id": "00000000000000000000000000000011",
+     "name": "Mc623_x"
+    },
+    {
+     "id": "00000000000000000000000000000012",
+     "name": "Mc542_x"
+    },
+    {
+     "id": "00000000000000000000000000000013",
+     "name": "Mc461_x"
+    },
+    {
+     "id": "00000000000000000000000000000014",
+     "name": "Mc380_x"
+    },
+    {
+     "id": "00000000000000000000000000000015",
+     "name": "Mc299_x"
+    },
+    {
+     "id": "00000000000000000000000000000016",
+     "name": "Mc218_x"
+    },
+    {
+     "id": "00000000000000000000000000000017",
+     "name": "Mc137_x"
+    },
+    {
+     "id": "00000000000000000000000000000018",
+     "name": "Mc056_x"
+    },
+    {
+     "id": "00000000000000000000000000000019",
+     "name": "Mc975_x"
+    },
+    {
+     "id": "0000000000000000000000000000001a",
+     "name": "Mc894_x"
+    },
+    {
+     "id": "0000000000000000000000000000001b",
+     "name": "Mc813_x"
+    },
+    {
+     "id": "0000000000000000000000000000001c",
+     "name": "Mc732_x"
+    },
+    {
+     "id": "0000000000000000000000000000001d",
+     "name": "Mc651_x"
+    },
+    {
+     "id": "0000000000000000000000000000001e",
+     "name": "Mc570_x"
+    },
+    {
+     "id": "0000000000000000000000000000001f",
+     "name": "Mc489_x"
+    },
+    {
+     "id": "00000000000000000000000000000020",
+     "name": "Mc408_x"
+    },
+    {
+     "id": "00000000000000000000000000000021",
+     "name": "Mc327_x"
+    },
+    {
+     "id": "00000000000000000000000000000022",
+     "name": "Mc246_x"
+    },
+    {
+     "id": "00000000000000000000000000000023",
+     "name": "Mc165_x"
+    },
+    {
+     "id": "00000000000000000000000000000024",
+     "name": "Mc084_x"
+    },
+    {
+     "id": "00000000000000000000000000000025",
+     "name": "Mc003_x"
+    },
+    {
+     "id": "00000000000000000000000000000026",
+     "name": "Mc922_x"
+    },
+    {
+     "id": "00000000000000000000000000000027",
+     "name": "Mc841_x"
+    },
+    {
+     "id": "00000000000000000000000000000028",
+     "name": "Mc760_x"
+    },
+    {
+     "id": "00000000000000000000000000000029",
+     "name": "Mc679_x"
+    },
+    {
+     "id": "0000000000000000000000000000002a",
+     "name": "Mc598_x"
+    },
+    {
+     "id": "0000000000000000000000000000002b",
+     "name": "Mc517_x"
+    },
+    {
+     "id": "0000000000000000000000000000002c",
+     "name": "Mc436_x"
+    },
+    {
+     "id": "0000000000000000000000000000002d",
+     "name": "Mc355_x"
+    },
+    {
+     "id": "0000000000000000000000000000002e",
+     "name": "Mc274_x"
+    },
+    {
+     "id": "0000000000000000000000000000002f",
+     "name": "Mc193_x"
+    },
+    {
+     "id": "00000000000000000000000000000030",
+     "name": "Mc112_x"
+    },
+    {
+     "id": "00000000000000000000000000000031",
+     "name": "Mc031_x"
+    },
+    {
+     "id": "00000000000000000000000000000032",
+     "name": "Mc950_x"
+    },
+    {
+     "id": "00000000000000000000000000000033",
+     "name": "Mc869_x"
+    },
+    {
+     "id": "00000000000000000000000000000034",
+     "name": "Mc788_x"
+    },
+    {
+     "id": "00000000000000000000000000000035",
+     "name": "Mc707_x"
+    },
+    {
+     "id": "00000000000000000000000000000036",
+     "name": "Mc626_x"
+    },
+    {
+     "id": "00000000000000000000000000000037",
+     "name": "Mc545_x"
+    },
+    {
+     "id": "00000000000000000000000000000038",
+     "name": "Mc464_x"
+    },
+    {
+     "id": "00000000000000000000000000000039",
+     "name": "Mc383_x"
+    },
+    {
+     "id": "0000000000000000000000000000003a",
+     "name": "Mc302_x"
+    },
+    {
+     "id": "0000000000000000000000000000003b",
+     "name": "Mc221_x"
+    },
+    {
+     "id": "0000000000000000000000000000003c",
+     "name": "Mc140_x"
+    },
+    {
+     "id": "0000000000000000000000000000003d",
+     "name": "Mc059_x"
+    },
+    {
+     "id": "0000000000000000000000000000003e",
+     "name": "Mc978_x"
+    },
+    {
+     "id": "0000000000000000000000000000003f",
+     "name": "Mc897_x"
+    },
+    {
+     "id": "00000000000000000000000000000040",
+     "name": "Mc816_x"
+    },
+    {
+     "id": "00000000000000000000000000000041",
+     "name": "Mc735_x"
+    },
+    {
+     "id": "00000000000000000000000000000042",
+     "name": "Mc654_x"
+    },
+    {
+     "id": "00000000000000000000000000000043",
+     "name": "Mc573_x"
+    },
+    {
+     "id": "00000000000000000000000000000044",
+     "name": "Mc492_x"
+    },
+    {
+     "id": "00000000000000000000000000000045",
+     "name": "Mc411_x"
+    },
+    {
+     "id": "00000000000000000000000000000046",
+     "name": "Mc330_x"
+    },
+    {
+     "id": "00000000000000000000000000000047",
+     "name": "Mc249_x"
+    },
+    {
+     "id": "00000000000000000000000000000048",
+     "name": "Mc168_x"
+    },
+    {
+     "id": "00000000000000000000000000000049",
+     "name": "Mc087_x"
+    },
+    {
+     "id": "0000000000000000000000000000004a",
+     "name": "Mc006_x"
+    },
+    {
+     "id": "0000000000000000000000000000004b",
+     "name": "Mc925_x"
+    },
+    {
+     "id": "0000000000000000000000000000004c",
+     "name": "Mc844_x"
+    },
+    {
+     "id": "0000000000000000000000000000004d",
+     "name": "Mc763_x"
+    },
+    {
+     "id": "0000000000000000000000000000004e",
+     "name": "Mc682_x"
+    },
+    {
+     "id": "0000000000000000000000000000004f",
+     "name": "Mc601_x"
+    },
+    {
+     "id": "00000000000000000000000000000050",
+     "name": "Mc520_x"
+    },
+    {
+     "id": "00000000000000000000000000000051",
+     "name": "Mc439_x"
+    },
+    {
+     "id": "00000000000000000000000000000052",
+     "name": "Mc358_x"
+    },
+    {
+     "id": "00000000000000000000000000000053",
+     "name": "Mc277_x"
+    },
+    {
+     "id": "00000000000000000000000000000054",
+     "name": "Mc196_x"
+    },
+    {
+     "id": "00000000000000000000000000000055",
+     "name": "Mc115_x"
+    },
+    {
+     "id": "00000000000000000000000000000056",
+     "name": "Mc034_x"
+    },
+    {
+     "id": "00000000000000000000000000000057",
+     "name": "Mc953_x"
+    },
+    {
+     "id": "00000000000000000000000000000058",
+     "name": "Mc872_x"
+    },
+    {
+     "id": "00000000000000000000000000000059",
+     "name": "Mc791_x"
+    },
+    {
+     "id": "0000000000000000000000000000005a",
+     "name": "Mc710_x"
+    },
+    {
+     "id": "0000000000000000000000000000005b",
+     "name": "Mc629_x"
+    },
+    {
+     "id": "0000000000000000000000000000005c",
+     "name": "Mc548_x"
+    },
+    {
+     "id": "0000000000000000000000000000005d",
+     "name": "Mc467_x"
+    },
+    {
+     "id": "0000000000000000000000000000005e",
+     "name": "Mc386_x"
+    },
+    {
+     "id": "0000000000000000000000000000005f",
+     "name": "Mc305_x"
+    },
+    {
+     "id": "00000000000000000000000000000060",
+     "name": "Mc224_x"
+    },
+    {
+     "id": "00000000000000000000000000000061",
+     "name": "Mc143_x"
+    },
+    {
+     "id": "00000000000000000000000000000062",
+     "name": "Mc062_x"
+    },
+    {
+     "id": "00000000000000000000000000000063",
+     "name": "Mc981_x"
+    },
+    {
+     "id": "00000000000000000000000000000064",
+     "name": "Mc900_x"
+    },
+    {
+     "id": "00000000000000000000000000000065",
+     "name": "Mc819_x"
+    },
+    {
+     "id": "00000000000000000000000000000066",
+     "name": "Mc738_x"
+    },
+    {
+     "id": "00000000000000000000000000000067",
+     "name": "Mc657_x"
+    },
+    {
+     "id": "00000000000000000000000000000068",
+     "name": "Mc576_x"
+    },
+    {
+     "id": "00000000000000000000000000000069",
+     "name": "Mc495_x"
+    },
+    {
+     "id": "0000000000000000000000000000006a",
+     "name": "Mc414_x"
+    },
+    {
+     "id": "0000000000000000000000000000006b",
+     "name": "Mc333_x"
+    },
+    {
+     "id": "0000000000000000000000000000006c",
+     "name": "Mc252_x"
+    },
+    {
+     "id": "0000000000000000000000000000006d",
+     "name": "Mc171_x"
+    },
+    {
+     "id": "0000000000000000000000000000006e",
+     "name": "Mc090_x"
+    },
+    {
+     "id": "0000000000000000000000000000006f",
+     "name": "Mc009_x"
+    },
+    {
+     "id": "00000000000000000000000000000070",
+     "name": "Mc928_x"
+    },
+    {
+     "id": "00000000000000000000000000000071",
+     "name": "Mc847_x"
+    },
+    {
+     "id": "00000000000000000000000000000072",
+     "name": "Mc766_x"
+    },
+    {
+     "id": "00000000000000000000000000000073",
+     "name": "Mc685_x"
+    },
+    {
+     "id": "00000000000000000000000000000074",
+     "name": "Mc604_x"
+    },
+    {
+     "id": "00000000000000000000000000000075",
+     "name": "Mc523_x"
+    },
+    {
+     "id": "00000000000000000000000000000076",
+     "name": "Mc442_x"
+    },
+    {
+     "id": "00000000000000000000000000000077",
+     "name": "Mc361_x"
+    },
+    {
+     "id": "00000000000000000000000000000078",
+     "name": "Mc280_x"
+    },
+    {
+     "id": "00000000000000000000000000000079",
+     "name": "Mc199_x"
+    },
+    {
+     "id": "0000000000000000000000000000007a",
+     "name": "Mc118_x"
+    },
+    {
+     "id": "0000000000000000000000000000007b",
+     "name": "Mc037_x"
+    },
+    {
+     "id": "0000000000000000000000000000007c",
+     "name": "Mc956_x"
+    },
+    {
+     "id": "0000000000000000000000000000007d",
+     "name": "Mc875_x"
+    },
+    {
+     "id": "0000000000000000000000000000007e",
+     "name": "Mc794_x"
+    },
+    {
+     "id": "0000000000000000000000000000007f",
+     "name": "Mc713_x"
+    },
+    {
+     "id": "00000000000000000000000000000080",
+     "name": "Mc632_x"
+    },
+    {
+     "id": "00000000000000000000000000000081",
+     "name": "Mc551_x"
+    },
+    {
+     "id": "00000000000000000000000000000082",
+     "name": "Mc470_x"
+    },
+    {
+     "id": "00000000000000000000000000000083",
+     "name": "Mc389_x"
+    },
+    {
+     "id": "00000000000000000000000000000084",
+     "name": "Mc308_x"
+    },
+    {
+     "id": "00000000000000000000000000000085",
+     "name": "Mc227_x"
+    },
+    {
+     "id": "00000000000000000000000000000086",
+     "name": "Mc146_x"
+    },
+    {
+     "id": "00000000000000000000000000000087",
+     "name": "Mc065_x"
+    },
+    {
+     "id": "00000000000000000000000000000088",
+     "name": "Mc984_x"
+    },
+    {
+     "id": "00000000000000000000000000000089",
+     "name": "Mc903_x"
+    },
+    {
+     "id": "0000000000000000000000000000008a",
+     "name": "Mc822_x"
+    },
+    {
+     "id": "0000000000000000000000000000008b",
+     "name": "Mc741_x"
+    },
+    {
+     "id": "0000000000000000000000000000008c",
+     "name": "Mc660_x"
+    },
+    {
+     "id": "0000000000000000000000000000008d",
+     "name": "Mc579_x"
+    },
+    {
+     "id": "0000000000000000000000000000008e",
+     "name": "Mc498_x"
+    },
+    {
+     "id": "0000000000000000000000000000008f",
+     "name": "Mc417_x"
+    },
+    {
+     "id": "00000000000000000000000000000090",
+     "name": "Mc336_x"
+    },
+    {
+     "id": "00000000000000000000000000000091",
+     "name": "Mc255_x"
+    },
+    {
+     "id": "00000000000000000000000000000092",
+     "name": "Mc174_x"
+    },
+    {
+     "id": "00000000000000000000000000000093",
+     "name": "Mc093_x"
+    },
+    {
+     "id": "00000000000000000000000000000094",
+     "name": "Mc012_x"
+    },
+    {
+     "id": "00000000000000000000000000000095",
+     "name": "Mc931_x"
+    },
+    {
+     "id": "00000000000000000000000000000096",
+     "name": "Mc850_x"
+    },
+    {
+     "id": "00000000000000000000000000000097",
+     "name": "Mc769_x"
+    },
+    {
+     "id": "00000000000000000000000000000098",
+     "name": "Mc688_x"
+    },
+    {
+     "id": "00000000000000000000000000000099",
+     "name": "Mc607_x"
+    },
+    {
+     "id": "0000000000000000000000000000009a",
+     "name": "Mc526_x"
+    },
+    {
+     "id": "0000000000000000000000000000009b",
+     "name": "Mc445_x"
+    },
+    {
+     "id": "0000000000000000000000000000009c",
+     "name": "Mc364_x"
+    },
+    {
+     "id": "0000000000000000000000000000009d",
+     "name": "Mc283_x"
+    },
+    {
+     "id": "0000000000000000000000000000009e",
+     "name": "Mc202_x"
+    },
+    {
+     "id": "0000000000000000000000000000009f",
+     "name": "Mc121_x"
+    },
+    {
+     "id": "000000000000000000000000000000a0",
+     "name": "Mc040_x"
+    },
+    {
+     "id": "000000000000000000000000000000a1",
+     "name": "Mc959_x"
+    },
+    {
+     "id": "000000000000000000000000000000a2",
+     "name": "Mc878_x"
+    },
+    {
+     "id": "000000000000000000000000000000a3",
+     "name": "Mc797_x"
+    },
+    {
+     "id": "000000000000000000000000000000a4",
+     "name": "Mc716_x"
+    },
+    {
+     "id": "000000000000000000000000000000a5",
+     "name": "Mc635_x"
+    },
+    {
+     "id": "000000000000000000000000000000a6",
+     "name": "Mc554_x"
+    },
+    {
+     "id": "000000000000000000000000000000a7",
+     "name": "Mc473_x"
+    },
+    {
+     "id": "000000000000000000000000000000a8",
+     "name": "Mc392_x"
+    },
+    {
+     "id": "000000000000000000000000000000a9",
+     "name": "Mc311_x"
+    },
+    {
+     "id": "000000000000000000000000000000aa",
+     "name": "Mc230_x"
+    },
+    {
+     "id": "000000000000000000000000000000ab",
+     "name": "Mc149_x"
+    },
+    {
+     "id": "000000000000000000000000000000ac",
+     "name": "Mc068_x"
+    },
+    {
+     "id": "000000000000000000000000000000ad",
+     "name": "Mc987_x"
+    },
+    {
+     "id": "000000000000000000000000000000ae",
+     "name": "Mc906_x"
+    },
+    {
+     "id": "000000000000000000000000000000af",
+     "name": "Mc825_x"
+    },
+    {
+     "id": "000000000000000000000000000000b0",
+     "name": "Mc744_x"
+    },
+    {
+     "id": "000000000000000000000000000000b1",
+     "name": "Mc663_x"
+    },
+    {
+     "id": "000000000000000000000000000000b2",
+     "name": "Mc582_x"
+    },
+    {
+     "id": "000000000000000000000000000000b3",
+     "name": "Mc501_x"
+    },
+    {
+     "id": "000000000000000000000000000000b4",
+     "name": "Mc420_x"
+    },
+    {
+     "id": "000000000000000000000000000000b5",
+     "name": "Mc339_x"
+    },
+    {
+     "id": "000000000000000000000000000000b6",
+     "name": "Mc258_x"
+    },
+    {
+     "id": "000000000000000000000000000000b7",
+     "name": "Mc177_x"
+    },
+    {
+     "id": "000000000000000000000000000000b8",
+     "name": "Mc096_x"
+    },
+    {
+     "id": "000000000000000000000000000000b9",
+     "name": "Mc015_x"
+    },
+    {
+     "id": "000000000000000000000000000000ba",
+     "name": "Mc934_x"
+    },
+    {
+     "id": "000000000000000000000000000000bb",
+     "name": "Mc853_x"
+    },
+    {
+     "id": "000000000000000000000000000000bc",
+     "name": "Mc772_x"
+    },
+    {
+     "id": "000000000000000000000000000000bd",
+     "name": "Mc691_x"
+    },
+    {
+     "id": "000000000000000000000000000000be",
+     "name": "Mc610_x"
+    },
+    {
+     "id": "000000000000000000000000000000bf",
+     "name": "Mc529_x"
+    },
+    {
+     "id": "000000000000000000000000000000c0",
+     "name": "Mc448_x"
+    },
+    {
+     "id": "000000000000000000000000000000c1",
+     "name": "Mc367_x"
+    },
+    {
+     "id": "000000000000000000000000000000c2",
+     "name": "Mc286_x"
+    },
+    {
+     "id": "000000000000000000000000000000c3",
+     "name": "Mc205_x"
+    },
+    {
+     "id": "000000000000000000000000000000c4",
+     "name": "Mc124_x"
+    },
+    {
+     "id": "000000000000000000000000000000c5",
+     "name": "Mc043_x"
+    },
+    {
+     "id": "000000000000000000000000000000c6",
+     "name": "Mc962_x"
+    },
+    {
+     "id": "000000000000000000000000000000c7",
+     "name": "Mc881_x"
+    },
+    {
+     "id": "000000000000000000000000000000c8",
+     "name": "Mc800_x"
+    },
+    {
+     "id": "000000000000000000000000000000c9",
+     "name": "Mc719_x"
+    },
+    {
+     "id": "000000000000000000000000000000ca",
+     "name": "Mc638_x"
+    },
+    {
+     "id": "000000000000000000000000000000cb",
+     "name": "Mc557_x"
+    },
+    {
+     "id": "000000000000000000000000000000cc",
+     "name": "Mc476_x"
+    },
+    {
+     "id": "000000000000000000000000000000cd",
+     "name": "Mc395_x"
+    },
+    {
+     "id": "000000000000000000000000000000ce",
+     "name": "Mc314_x"
+    },
+    {
+     "id": "000000000000000000000000000000cf",
+     "name": "Mc233_x"
+    },
+    {
+     "id": "000000000000000000000000000000d0",
+     "name": "Mc152_x"
+    },
+    {
+     "id": "000000000000000000000000000000d1",
+     "name": "Mc071_x"
+    },
+    {
+     "id": "000000000000000000000000000000d2",
+     "name": "Mc990_x"
+    },
+    {
+     "id": "000000000000000000000000000000d3",
+     "name": "Mc909_x"
+    },
+    {
+     "id": "000000000000000000000000000000d4",
+     "name": "Mc828_x"
+    },
+    {
+     "id": "000000000000000000000000000000d5",
+     "name": "Mc747_x"
+    },
+    {
+     "id": "000000000000000000000000000000d6",
+     "name": "Mc666_x"
+    },
+    {
+     "id": "000000000000000000000000000000d7",
+     "name": "Mc585_x"
+    },
+    {
+     "id": "000000000000000000000000000000d8",
+     "name": "Mc504_x"
+    },
+    {
+     "id": "000000000000000000000000000000d9",
+     "name": "Mc423_x"
+    },
+    {
+     "id": "000000000000000000000000000000da",
+     "name": "Mc342_x"
+    },
+    {
+     "id": "000000000000000000000000000000db",
+     "name": "Mc261_x"
+    },
+    {
+     "id": "000000000000000000000000000000dc",
+     "name": "Mc180_x"
+    },
+    {
+     "id": "000000000000000000000000000000dd",
+     "name": "Mc099_x"
+    },
+    {
+     "id": "000000000000000000000000000000de",
+     "name": "Mc018_x"
+    },
+    {
+     "id": "000000000000000000000000000000df",
+     "name": "Mc937_x"
+    },
+    {
+     "id": "000000000000000000000000000000e0",
+     "name": "Mc856_x"
+    },
+    {
+     "id": "000000000000000000000000000000e1",
+     "name": "Mc775_x"
+    },
+    {
+     "id": "000000000000000000000000000000e2",
+     "name": "Mc694_x"
+    },
+    {
+     "id": "000000000000000000000000000000e3",
+     "name": "Mc613_x"
+    },
+    {
+     "id": "000000000000000000000000000000e4",
+     "name": "Mc532_x"
+    },
+    {
+     "id": "000000000000000000000000000000e5",
+     "name": "Mc451_x"
+    },
+    {
+     "id": "000000000000000000000000000000e6",
+     "name": "Mc370_x"
+    },
+    {
+     "id": "000000000000000000000000000000e7",
+     "name": "Mc289_x"
+    },
+    {
+     "id": "000000000000000000000000000000e8",
+     "name": "Mc208_x"
+    },
+    {
+     "id": "000000000000000000000000000000e9",
+     "name": "Mc127_x"
+    },
+    {
+     "id": "000000000000000000000000000000ea",
+     "name": "Mc046_x"
+    },
+    {
+     "id": "000000000000000000000000000000eb",
+     "name": "Mc965_x"
+    },
+    {
+     "id": "000000000000000000000000000000ec",
+     "name": "Mc884_x"
+    },
+    {
+     "id": "000000000000000000000000000000ed",
+     "name": "Mc803_x"
+    },
+    {
+     "id": "000000000000000000000000000000ee",
+     "name": "Mc722_x"
+    },
+    {
+     "id": "000000000000000000000000000000ef",
+     "name": "Mc641_x"
+    },
+    {
+     "id": "000000000000000000000000000000f0",
+     "name": "Mc560_x"
+    },
+    {
+     "id": "000000000000000000000000000000f1",
+     "name": "Mc479_x"
+    },
+    {
+     "id": "000000000000000000000000000000f2",
+     "name": "Mc398_x"
+    },
+    {
+     "id": "000000000000000000000000000000f3",
+     "name": "Mc317_x"
+    },
+    {
+     "id": "000000000000000000000000000000f4",
+     "name": "Mc236_x"
+    },
+    {
+     "id": "000000000000000000000000000000f5",
+     "name": "Mc155_x"
+    },
+    {
+     "id": "000000000000000000000000000000f6",
+     "name": "Mc074_x"
+    },
+    {
+     "id": "000000000000000000000000000000f7",
+     "name": "Mc993_x"
+    },
+    {
+     "id": "000000000000000000000000000000f8",
+     "name": "Mc912_x"
+    },
+    {
+     "id": "000000000000000000000000000000f9",
+     "name": "Mc831_x"
+    },
+    {
+     "id": "000000000000000000000000000000fa",
+     "name": "Mc750_x"
+    },
+    {
+     "id": "000000000000000000000000000000fb",
+     "name": "Mc669_x"
+    },
+    {
+     "id": "000000000000000000000000000000fc",
+     "name": "Mc588_x"
+    },
+    {
+     "id": "000000000000000000000000000000fd",
+     "name": "Mc507_x"
+    },
+    {
+     "id": "000000000000000000000000000000fe",
+     "name": "Mc426_x"
+    },
+    {
+     "id": "000000000000000000000000000000ff",
+     "name": "Mc345_x"
+    },
+    {
+     "id": "00000000000000000000000000000100",
+     "name": "Mc264_x"
+    },
+    {
+     "id": "00000000000000000000000000000101",
+     "name": "Mc183_x"
+    },
+    {
+     "id": "00000000000000000000000000000102",
+     "name": "Mc102_x"
+    },
+    {
+     "id": "00000000000000000000000000000103",
+     "name": "Mc021_x"
+    }
+   ],
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "Page 1/3"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "Mc000\\_x, Mc003\\_x, Mc006\\_x, Mc009\\_x, Mc012\\_x, Mc015\\_x, Mc018\\_x, Mc021\\_x, Mc028\\_x, Mc031\\_x, Mc034\\_x, Mc037\\_x, Mc040\\_x, Mc043\\_x, Mc046\\_x, Mc056\\_x, Mc059\\_x, Mc062\\_x, Mc065\\_x, Mc068\\_x, Mc071\\_x, Mc074\\_x, Mc084\\_x, Mc087\\_x, Mc090\\_x, Mc093\\_x, Mc096\\_x, Mc099\\_x, Mc102\\_x, Mc109\\_x, Mc112\\_x, Mc115\\_x, Mc118\\_x, Mc121\\_x, Mc124\\_x, Mc127\\_x, Mc137\\_x, Mc140\\_x, Mc143\\_x, Mc146\\_x, Mc149\\_x, Mc152\\_x, Mc155\\_x, Mc165\\_x, Mc168\\_x, Mc171\\_x, Mc174\\_x, Mc177\\_x, Mc180\\_x, Mc183\\_x, Mc190\\_x, Mc193\\_x, Mc196\\_x, Mc199\\_x, Mc202\\_x, Mc205\\_x, Mc208\\_x, Mc218\\_x, Mc221\\_x, Mc224\\_x, Mc227\\_x, Mc230\\_x, Mc233\\_x, Mc236\\_x, Mc246\\_x, Mc249\\_x, Mc252\\_x, Mc255\\_x, Mc258\\_x, Mc261\\_x, Mc264\\_x, Mc271\\_x, Mc274\\_x, Mc277\\_x, Mc280\\_x, Mc283\\_x, Mc286\\_x, Mc289\\_x, Mc299\\_x, Mc302\\_x, Mc305\\_x, Mc308\\_x, Mc311\\_x, Mc314\\_x, Mc317\\_x, Mc327\\_x, Mc330\\_x, Mc333\\_x, Mc336\\_x, Mc339\\_x, Mc342\\_x, Mc345\\_x, Mc352\\_x, Mc355\\_x, Mc358\\_x, Mc361\\_x, Mc364\\_x, Mc367\\_x, Mc370\\_x, Mc380\\_x, ",
+     "title": "[MCP] Ranks! (260)"
+    },
+    "pages": [
+     {
+      "footer": {
+       "text": "Page 1/3"
+      },
+      "color": 16733525,
+      "type": "rich",
+      "description": "Mc000\\_x, Mc003\\_x, Mc006\\_x, Mc009\\_x, Mc012\\_x, Mc015\\_x, Mc018\\_x, Mc021\\_x, Mc028\\_x, Mc031\\_x, Mc034\\_x, Mc037\\_x, Mc040\\_x, Mc043\\_x, Mc046\\_x, Mc056\\_x, Mc059\\_x, Mc062\\_x, Mc065\\_x, Mc068\\_x, Mc071\\_x, Mc074\\_x, Mc084\\_x, Mc087\\_x, Mc090\\_x, Mc093\\_x, Mc096\\_x, Mc099\\_x, Mc102\\_x, Mc109\\_x, Mc112\\_x, Mc115\\_x, Mc118\\_x, Mc121\\_x, Mc124\\_x, Mc127\\_x, Mc137\\_x, Mc140\\_x, Mc143\\_x, Mc146\\_x, Mc149\\_x, Mc152\\_x, Mc155\\_x, Mc165\\_x, Mc168\\_x, Mc171\\_x, Mc174\\_x, Mc177\\_x, Mc180\\_x, Mc183\\_x, Mc190\\_x, Mc193\\_x, Mc196\\_x, Mc199\\_x, Mc202\\_x, Mc205\\_x, Mc208\\_x, Mc218\\_x, Mc221\\_x, Mc224\\_x, Mc227\\_x, Mc230\\_x, Mc233\\_x, Mc236\\_x, Mc246\\_x, Mc249\\_x, Mc252\\_x, Mc255\\_x, Mc258\\_x, Mc261\\_x, Mc264\\_x, Mc271\\_x, Mc274\\_x, Mc277\\_x, Mc280\\_x, Mc283\\_x, Mc286\\_x, Mc289\\_x, Mc299\\_x, Mc302\\_x, Mc305\\_x, Mc308\\_x, Mc311\\_x, Mc314\\_x, Mc317\\_x, Mc327\\_x, Mc330\\_x, Mc333\\_x, Mc336\\_x, Mc339\\_x, Mc342\\_x, Mc345\\_x, Mc352\\_x, Mc355\\_x, Mc358\\_x, Mc361\\_x, Mc364\\_x, Mc367\\_x, Mc370\\_x, Mc380\\_x, ",
+      "title": "[MCP] Ranks! (260)"
+     },
+     {
+      "color": 16733525,
+      "type": "rich",
+      "description": "Mc383\\_x, Mc386\\_x, Mc389\\_x, Mc392\\_x, Mc395\\_x, Mc398\\_x, Mc408\\_x, Mc411\\_x, Mc414\\_x, Mc417\\_x, Mc420\\_x, Mc423\\_x, Mc426\\_x, Mc433\\_x, Mc436\\_x, Mc439\\_x, Mc442\\_x, Mc445\\_x, Mc448\\_x, Mc451\\_x, Mc461\\_x, Mc464\\_x, Mc467\\_x, Mc470\\_x, Mc473\\_x, Mc476\\_x, Mc479\\_x, Mc489\\_x, Mc492\\_x, Mc495\\_x, Mc498\\_x, Mc501\\_x, Mc504\\_x, Mc507\\_x, Mc514\\_x, Mc517\\_x, Mc520\\_x, Mc523\\_x, Mc526\\_x, Mc529\\_x, Mc532\\_x, Mc542\\_x, Mc545\\_x, Mc548\\_x, Mc551\\_x, Mc554\\_x, Mc557\\_x, Mc560\\_x, Mc570\\_x, Mc573\\_x, Mc576\\_x, Mc579\\_x, Mc582\\_x, Mc585\\_x, Mc588\\_x, Mc595\\_x, Mc598\\_x, Mc601\\_x, Mc604\\_x, Mc607\\_x, Mc610\\_x, Mc613\\_x, Mc623\\_x, Mc626\\_x, Mc629\\_x, Mc632\\_x, Mc635\\_x, Mc638\\_x, Mc641\\_x, Mc651\\_x, Mc654\\_x, Mc657\\_x, Mc660\\_x, Mc663\\_x, Mc666\\_x, Mc669\\_x, Mc676\\_x, Mc679\\_x, Mc682\\_x, Mc685\\_x, Mc688\\_x, Mc691\\_x, Mc694\\_x, Mc704\\_x, Mc707\\_x, Mc710\\_x, Mc713\\_x, Mc716\\_x, Mc719\\_x, Mc722\\_x, Mc732\\_x, Mc735\\_x, Mc738\\_x, Mc741\\_x, Mc744\\_x, Mc747\\_x, Mc750\\_x, Mc757\\_x, Mc760\\_x, Mc763\\_x, ",
+      "title": "[MCP] Ranks! (260)"
+     },
+     {
+      "color": 16733525,
+      "type": "rich",
+      "description": "Mc766\\_x, Mc769\\_x, Mc772\\_x, Mc775\\_x, Mc785\\_x, Mc788\\_x, Mc791\\_x, Mc794\\_x, Mc797\\_x, Mc800\\_x, Mc803\\_x, Mc813\\_x, Mc816\\_x, Mc819\\_x, Mc822\\_x, Mc825\\_x, Mc828\\_x, Mc831\\_x, Mc838\\_x, Mc841\\_x, Mc844\\_x, Mc847\\_x, Mc850\\_x, Mc853\\_x, Mc856\\_x, Mc866\\_x, Mc869\\_x, Mc872\\_x, Mc875\\_x, Mc878\\_x, Mc881\\_x, Mc884\\_x, Mc894\\_x, Mc897\\_x, Mc900\\_x, Mc903\\_x, Mc906\\_x, Mc909\\_x, Mc912\\_x, Mc919\\_x, Mc922\\_x, Mc925\\_x, Mc928\\_x, Mc931\\_x, Mc934\\_x, Mc937\\_x, Mc947\\_x, Mc950\\_x, Mc953\\_x, Mc956\\_x, Mc959\\_x, Mc962\\_x, Mc965\\_x, Mc975\\_x, Mc978\\_x, Mc981\\_x, Mc984\\_x, Mc987\\_x, Mc990\\_x, Mc993\\_x",
+      "title": "[MCP] Ranks! (260)"
+     }
+    ],
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": true,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "rank": "innit",
+   "players": [
+    {
+     "id": "u0",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü0"
+    },
+    {
+     "id": "u1",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü1"
+    },
+    {
+     "id": "u2",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü2"
+    },
+    {
+     "id": "u3",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü3"
+    },
+    {
+     "id": "u4",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü4"
+    },
+    {
+     "id": "u5",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü5"
+    },
+    {
+     "id": "u6",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü6"
+    },
+    {
+     "id": "u7",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü7"
+    },
+    {
+     "id": "u8",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü8"
+    },
+    {
+     "id": "u9",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü9"
+    },
+    {
+     "id": "u10",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü10"
+    },
+    {
+     "id": "u11",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü11"
+    },
+    {
+     "id": "u12",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü12"
+    },
+    {
+     "id": "u13",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü13"
+    },
+    {
+     "id": "u14",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü14"
+    },
+    {
+     "id": "u15",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü15"
+    },
+    {
+     "id": "u16",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü16"
+    },
+    {
+     "id": "u17",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü17"
+    },
+    {
+     "id": "u18",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü18"
+    },
+    {
+     "id": "u19",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü19"
+    },
+    {
+     "id": "u20",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü20"
+    },
+    {
+     "id": "u21",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü21"
+    },
+    {
+     "id": "u22",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü22"
+    },
+    {
+     "id": "u23",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü23"
+    },
+    {
+     "id": "u24",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü24"
+    },
+    {
+     "id": "u25",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü25"
+    },
+    {
+     "id": "u26",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü26"
+    },
+    {
+     "id": "u27",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü27"
+    },
+    {
+     "id": "u28",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü28"
+    },
+    {
+     "id": "u29",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü29"
+    },
+    {
+     "id": "u30",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü30"
+    },
+    {
+     "id": "u31",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü31"
+    },
+    {
+     "id": "u32",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü32"
+    },
+    {
+     "id": "u33",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü33"
+    },
+    {
+     "id": "u34",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü34"
+    },
+    {
+     "id": "u35",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü35"
+    },
+    {
+     "id": "u36",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü36"
+    },
+    {
+     "id": "u37",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü37"
+    },
+    {
+     "id": "u38",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü38"
+    },
+    {
+     "id": "u39",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü39"
+    },
+    {
+     "id": "u40",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü40"
+    },
+    {
+     "id": "u41",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü41"
+    },
+    {
+     "id": "u42",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü42"
+    },
+    {
+     "id": "u43",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü43"
+    },
+    {
+     "id": "u44",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü44"
+    },
+    {
+     "id": "u45",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü45"
+    },
+    {
+     "id": "u46",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü46"
+    },
+    {
+     "id": "u47",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü47"
+    },
+    {
+     "id": "u48",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü48"
+    },
+    {
+     "id": "u49",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü49"
+    },
+    {
+     "id": "u50",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü50"
+    },
+    {
+     "id": "u51",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü51"
+    },
+    {
+     "id": "u52",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü52"
+    },
+    {
+     "id": "u53",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü53"
+    },
+    {
+     "id": "u54",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü54"
+    },
+    {
+     "id": "u55",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü55"
+    },
+    {
+     "id": "u56",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü56"
+    },
+    {
+     "id": "u57",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü57"
+    },
+    {
+     "id": "u58",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü58"
+    },
+    {
+     "id": "u59",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü59"
+    },
+    {
+     "id": "u60",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü60"
+    },
+    {
+     "id": "u61",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü61"
+    },
+    {
+     "id": "u62",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü62"
+    },
+    {
+     "id": "u63",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü63"
+    },
+    {
+     "id": "u64",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü64"
+    },
+    {
+     "id": "u65",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü65"
+    },
+    {
+     "id": "u66",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü66"
+    },
+    {
+     "id": "u67",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü67"
+    },
+    {
+     "id": "u68",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü68"
+    },
+    {
+     "id": "u69",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü69"
+    },
+    {
+     "id": "u70",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü70"
+    },
+    {
+     "id": "u71",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü71"
+    },
+    {
+     "id": "u72",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü72"
+    },
+    {
+     "id": "u73",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü73"
+    },
+    {
+     "id": "u74",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü74"
+    },
+    {
+     "id": "u75",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü75"
+    },
+    {
+     "id": "u76",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü76"
+    },
+    {
+     "id": "u77",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü77"
+    },
+    {
+     "id": "u78",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü78"
+    },
+    {
+     "id": "u79",
+     "name": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü79"
+    }
+   ],
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "Page 1/3"
+     },
+     "color": 16733695,
+     "type": "rich",
+     "description": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü0, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü1, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü10, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü11, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü12, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü13, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü14, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü15, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü16, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü17, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü18, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü19, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü2, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü20, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü21, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü22, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü23, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü24, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü25, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü26, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü27, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü28, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü29, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü3, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü30, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü31, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü32, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü33, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü34, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü35, ",
+     "title": "[INNIT] Ranks! (80)"
+    },
+    "pages": [
+     {
+      "footer": {
+       "text": "Page 1/3"
+      },
+      "color": 16733695,
+      "type": "rich",
+      "description": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü0, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü1, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü10, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü11, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü12, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü13, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü14, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü15, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü16, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü17, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü18, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü19, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü2, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü20, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü21, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü22, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü23, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü24, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü25, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü26, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü27, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü28, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü29, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü3, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü30, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü31, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü32, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü33, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü34, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü35, ",
+      "title": "[INNIT] Ranks! (80)"
+     },
+     {
+      "color": 16733695,
+      "type": "rich",
+      "description": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü36, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü37, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü38, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü39, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü4, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü40, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü41, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü42, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü43, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü44, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü45, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü46, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü47, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü48, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü49, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü5, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü50, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü51, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü52, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü53, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü54, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü55, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü56, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü57, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü58, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü59, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü6, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü60, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü61, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü62, ",
+      "title": "[INNIT] Ranks! (80)"
+     },
+     {
+      "color": 16733695,
+      "type": "rich",
+      "description": "üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü63, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü64, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü65, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü66, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü67, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü68, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü69, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü7, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü70, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü71, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü72, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü73, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü74, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü75, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü76, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü77, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü78, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü79, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü8, üüüüüüüüüüüüüüüüüüüüüüüüüüüüüü9",
+      "title": "[INNIT] Ranks! (80)"
+     }
+    ],
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": true,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "rank": "mojang",
+   "players": [
+    {
+     "id": "u0",
+     "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+     "id": "u1",
+     "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+     "id": "u2",
+     "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   ],
+   "reply": {
+    "kind": "send",
+    "embed": {
+     "footer": {
+      "text": "Page 1/3"
+     },
+     "color": 16755200,
+     "type": "rich",
+     "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, ",
+     "title": "[MOJANG] Ranks! (3)"
+    },
+    "pages": [
+     {
+      "footer": {
+       "text": "Page 1/3"
+      },
+      "color": 16755200,
+      "type": "rich",
+      "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, ",
+      "title": "[MOJANG] Ranks! (3)"
+     },
+     {
+      "color": 16755200,
+      "type": "rich",
+      "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, ",
+      "title": "[MOJANG] Ranks! (3)"
+     },
+     {
+      "color": 16755200,
+      "type": "rich",
+      "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "title": "[MOJANG] Ranks! (3)"
+     }
+    ],
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": true,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "view": {
+  "start": {
+   "embed": {
+    "footer": {
+     "text": "Page 1/4"
+    },
+    "type": "rich",
+    "description": "x",
+    "title": "Page 0"
+   },
+   "components": [
+    {
+     "type": 1,
+     "id": 0,
+     "components": [
+      {
+       "type": 2,
+       "id": 0,
+       "style": 1,
+       "disabled": true,
+       "emoji": {
+        "name": "⬅️",
+        "id": null
+       }
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "style": 2,
+       "disabled": false,
+       "emoji": {
+        "name": "🔢",
+        "id": null
+       }
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "style": 1,
+       "disabled": false,
+       "emoji": {
+        "name": "➡️",
+        "id": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "steps": [
+   {
+    "action": "previous",
+    "text": null,
+    "page": 0,
+    "embed": {
+     "footer": {
+      "text": "Page 1/4"
+     },
+     "type": "rich",
+     "description": "x",
+     "title": "Page 0"
+    },
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": true,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "action": "next",
+    "text": null,
+    "page": 1,
+    "embed": {
+     "footer": {
+      "text": "Page 2/4"
+     },
+     "type": "rich",
+     "description": "x",
+     "title": "Page 1"
+    },
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "action": "next",
+    "text": null,
+    "page": 2,
+    "embed": {
+     "footer": {
+      "text": "Page 3/4"
+     },
+     "type": "rich",
+     "description": "x",
+     "title": "Page 2"
+    },
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "action": "goto",
+    "text": "4",
+    "page": 3,
+    "embed": {
+     "footer": {
+      "text": "Page 4/4"
+     },
+     "type": "rich",
+     "description": "x",
+     "title": "Page 3"
+    },
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": true,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "action": "next",
+    "text": null,
+    "page": 3,
+    "embed": {
+     "footer": {
+      "text": "Page 4/4"
+     },
+     "type": "rich",
+     "description": "x",
+     "title": "Page 3"
+    },
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": true,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "action": "goto",
+    "text": " 1 ",
+    "page": 0,
+    "embed": {
+     "footer": {
+      "text": "Page 1/4"
+     },
+     "type": "rich",
+     "description": "x",
+     "title": "Page 0"
+    },
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": true,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "action": "goto",
+    "text": "abc",
+    "page": 0,
+    "error": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "Please enter a valid number",
+     "title": "Invalid Page"
+    },
+    "ephemeral": true
+   },
+   {
+    "action": "goto",
+    "text": "",
+    "page": 0,
+    "error": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "Please enter a valid number",
+     "title": "Invalid Page"
+    },
+    "ephemeral": true
+   },
+   {
+    "action": "goto",
+    "text": "0",
+    "page": 0,
+    "error": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "Please choose a page between 1 and 4",
+     "title": "Invalid Page"
+    },
+    "ephemeral": true
+   },
+   {
+    "action": "goto",
+    "text": "5",
+    "page": 0,
+    "error": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "Please choose a page between 1 and 4",
+     "title": "Invalid Page"
+    },
+    "ephemeral": true
+   },
+   {
+    "action": "goto",
+    "text": "-1",
+    "page": 0,
+    "error": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "Please choose a page between 1 and 4",
+     "title": "Invalid Page"
+    },
+    "ephemeral": true
+   },
+   {
+    "action": "goto",
+    "text": "1_0",
+    "page": 0,
+    "error": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "Please choose a page between 1 and 4",
+     "title": "Invalid Page"
+    },
+    "ephemeral": true
+   },
+   {
+    "action": "goto",
+    "text": "２",
+    "page": 1,
+    "embed": {
+     "footer": {
+      "text": "Page 2/4"
+     },
+     "type": "rich",
+     "description": "x",
+     "title": "Page 1"
+    },
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "action": "goto",
+    "text": "+3",
+    "page": 2,
+    "embed": {
+     "footer": {
+      "text": "Page 3/4"
+     },
+     "type": "rich",
+     "description": "x",
+     "title": "Page 2"
+    },
+    "components": [
+     {
+      "type": 1,
+      "id": 0,
+      "components": [
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "⬅️",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 2,
+        "disabled": false,
+        "emoji": {
+         "name": "🔢",
+         "id": null
+        }
+       },
+       {
+        "type": 2,
+        "id": 0,
+        "style": 1,
+        "disabled": false,
+        "emoji": {
+         "name": "➡️",
+         "id": null
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "action": "goto",
+    "text": "2",
+    "page": 2,
+    "error": {
+     "footer": {
+      "text": "<credit>",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "This list has expired. Run the command again.",
+     "title": "Expired"
+    },
+    "ephemeral": true
+   }
+  ],
+  "modal": {
+   "title": "Go to page",
+   "components": [
+    {
+     "type": 1,
+     "id": 0,
+     "components": [
+      {
+       "type": 4,
+       "id": 0,
+       "style": 1,
+       "label": "Page Number",
+       "custom_id": "goto_page",
+       "required": true,
+       "placeholder": "Enter page number",
+       "min_length": 1,
+       "max_length": 6
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
