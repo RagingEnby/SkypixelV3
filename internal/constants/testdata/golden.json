@@ -1,0 +1,197 @@
+{
+ "exotic_auctions_threads": {
+  "crystal": 1425548847895019592,
+  "og_fairy": 1425548888030318793,
+  "fairy": 1425548921119314063,
+  "spook": 1425548968695435425,
+  "bleached": 1425549003461755072,
+  "glitched": 1425549032729739305,
+  "exotic": 1425549071636107346
+ },
+ "templates": {
+  "ItemImage": "https://sky.shiiyu.moe/api/item/{}",
+  "LeatherImage": "https://api.ragingenby.dev/render/leather/{}/{}.png",
+  "MCHeadImage": "https://cravatar.eu/helmavatar/{}/600.png",
+  "MCTextImage": "https://api.ragingenby.dev/render/text.png?scale=4&text={}",
+  "AuctionURL": "https://sky.coflnet.com/auction/{}",
+  "StatsURL": "https://sky.shiiyu.moe/stats/{}"
+ },
+ "patreon_url": "https://patreon.com/ragingenby",
+ "color_codes": {
+  "0": 0,
+  "1": 170,
+  "2": 43520,
+  "3": 43690,
+  "4": 11141120,
+  "5": 11141290,
+  "6": 16755200,
+  "7": 11184810,
+  "8": 5592405,
+  "9": 5592575,
+  "a": 5635925,
+  "b": 5636095,
+  "c": 16733525,
+  "d": 16733695,
+  "e": 16777045,
+  "f": 16777215
+ },
+ "default_embed_color": 43520,
+ "rarity_colors": {
+  "COMMON": 16777215,
+  "UNCOMMON": 5635925,
+  "RARE": 5592575,
+  "EPIC": 11141290,
+  "LEGENDARY": 16755200,
+  "MYTHIC": 16733695,
+  "DIVINE": 5636095,
+  "SPECIAL": 16733525,
+  "VERY_SPECIAL": 16733525,
+  "ULTIMATE": 11141120,
+  "ADMIN": 11141120
+ },
+ "rank_colors": {
+  "youtube": 16733525,
+  "staff": 16733525,
+  "owner": 16733525,
+  "pig_plus_plus_plus": 16733695,
+  "innit": 16733695,
+  "innit_plus": 16733695,
+  "events": 16755200,
+  "mojang": 16755200,
+  "mcp": 16733525
+ },
+ "minecraft_dyes": {
+  "0": {
+   "item": "Ink Sac",
+   "colorName": "black",
+   "hex": 1908001,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/black.png?raw=true"
+  },
+  "1": {
+   "item": "Rose Red",
+   "colorName": "red",
+   "hex": 11546150,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/red.png?raw=true"
+  },
+  "2": {
+   "item": "Cactus Green",
+   "colorName": "dark green",
+   "hex": 6192150,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/green.png?raw=true"
+  },
+  "3": {
+   "item": "Cocoa Beans",
+   "colorName": "brown",
+   "hex": 8606770,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/brown.png?raw=true"
+  },
+  "4": {
+   "item": "Lapis Lazuli",
+   "colorName": "dark blue",
+   "hex": 3949738,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/blue.png?raw=true"
+  },
+  "5": {
+   "item": "Purple Dye",
+   "colorName": "purple",
+   "hex": 8991416,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/purple.png?raw=true"
+  },
+  "6": {
+   "item": "Cyan Dye",
+   "colorName": "cyan",
+   "hex": 1481884,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/cyan.png?raw=true"
+  },
+  "7": {
+   "item": "Light Gray Dye",
+   "colorName": "light gray",
+   "hex": 10329495,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/light_gray.png?raw=true"
+  },
+  "8": {
+   "item": "Gray Dye",
+   "colorName": "gray",
+   "hex": 4673362,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/gray.png?raw=true"
+  },
+  "9": {
+   "item": "Pink Dye",
+   "colorName": "pink",
+   "hex": 15961002,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/pink.png?raw=true"
+  },
+  "10": {
+   "item": "Lime Dye",
+   "colorName": "lime green",
+   "hex": 8439583,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/lime.png?raw=true"
+  },
+  "11": {
+   "item": "Dandelion Yellow",
+   "colorName": "yellow",
+   "hex": 16701501,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/yellow.png?raw=true"
+  },
+  "12": {
+   "item": "Light Blue Dye",
+   "colorName": "light blue",
+   "hex": 3847130,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/light_blue.png?raw=true"
+  },
+  "13": {
+   "item": "Magenta Dye",
+   "colorName": "magenta",
+   "hex": 13061821,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/magenta.png?raw=true"
+  },
+  "14": {
+   "item": "Orange Dye",
+   "colorName": "orange",
+   "hex": 16351261,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/orange.png?raw=true"
+  },
+  "15": {
+   "item": "Bone Meal",
+   "colorName": "white",
+   "hex": 16383998,
+   "image": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/white.png?raw=true"
+  }
+ },
+ "seymour_ids": {
+  "VELVET_TOP_HAT": "helmet",
+  "CASHMERE_JACKET": "chestplate",
+  "SATIN_TROUSERS": "leggings",
+  "OXFORD_SHOES": "boots"
+ },
+ "fairy_ids": {
+  "FAIRY_HELMET": "helmet",
+  "FAIRY_CHESTPLATE": "chestplate",
+  "FAIRY_LEGGINGS": "leggings",
+  "FAIRY_BOOTS": "boots"
+ },
+ "crystal_ids": [
+  "CRYSTAL_BOOTS",
+  "CRYSTAL_CHESTPLATE",
+  "CRYSTAL_HELMET",
+  "CRYSTAL_LEGGINGS"
+ ],
+ "spook_ids": [
+  "GREAT_SPOOK_BOOTS",
+  "GREAT_SPOOK_CHESTPLATE",
+  "GREAT_SPOOK_HELMET",
+  "GREAT_SPOOK_LEGGINGS"
+ ],
+ "admin_origin_tags": [
+  "ITEM_COMMAND",
+  "ITEM_MENU"
+ ],
+ "og_reforges": [
+  "demonic",
+  "forceful",
+  "hurtful",
+  "odd",
+  "rich",
+  "strong"
+ ]
+}

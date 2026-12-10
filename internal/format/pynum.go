@@ -172,6 +172,10 @@ func (e *PyIntError) Error() string {
 
 func intError(text string) error { return &PyIntError{Text: text} }
 
+// DecimalDigit returns the value of a decimal digit from any script, as
+// Python's int() reads it.
+func DecimalDigit(r rune) (int, bool) { return decimalDigit(r) }
+
 // decimalDigit returns the value of a decimal digit from any script. Unicode
 // keeps the ten digits of a script together and in order, so the value is
 // the offset inside the run of ten.
