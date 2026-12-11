@@ -65,6 +65,14 @@ func WriteJSON(_ context.Context, path string, data any, indent int) error {
 
 var errInvalidJSON = errors.New("the file is not valid UTF-8 JSON")
 
+// compactObject is a value that writes its own compact JSON text, the same
+// bytes encoding/json would write for it. *Map is one.
+type compactObject interface {
+	// writeCompact writes the text to buf. It writes nothing and returns
+	// false when encoding/json must handle the value, as for a nil *Map.
+	writeCompact(buf *bytes.Buffer) (bool, error)
+}
+
 // EncodePythonJSON encodes data close to Python's json.dumps(data,
 // indent=indent): strings escaped the way Python's ensure_ascii encoder
 // escapes them (see pythonText), so &, < and > stay as they are even inside
@@ -73,6 +81,17 @@ var errInvalidJSON = errors.New("the file is not valid UTF-8 JSON")
 // Python puts after separators. Readers parse both forms the same way.
 func EncodePythonJSON(data any, indent int) ([]byte, error) {
 	var buf bytes.Buffer
+	if object, ok := data.(compactObject); ok && indent == 0 {
+		// A *Map writes compact text itself. Through encoding/json its
+		// output would be copied and scanned again to compact it.
+		written, err := object.writeCompact(&buf)
+		if err != nil {
+			return nil, fmt.Errorf("encode JSON: %w", err)
+		}
+		if written {
+			return pythonText(buf.Bytes()), nil
+		}
+	}
 	encoder := json.NewEncoder(&buf)
 	encoder.SetEscapeHTML(false)
 	if indent > 0 {

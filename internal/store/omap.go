@@ -110,18 +110,37 @@ func (m *Map[V]) Clone() *Map[V] {
 // MarshalJSON writes the object with its keys in order.
 func (m *Map[V]) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
+	if err := m.writeObject(&buf); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+// writeCompact writes the object for EncodePythonJSON. A nil map writes
+// nothing and reports false, because encoding/json writes it as null.
+func (m *Map[V]) writeCompact(buf *bytes.Buffer) (bool, error) {
+	if m == nil {
+		return false, nil
+	}
+	return true, m.writeObject(buf)
+}
+
+// writeObject writes the object as compact JSON with its keys in order.
+// Every value goes through encoding/json, which compacts the output of
+// MarshalJSON methods, so the text is already what encoding/json would
+// write for the whole map.
+func (m *Map[V]) writeObject(buf *bytes.Buffer) error {
 	buf.WriteByte('{')
 	if m != nil {
-		encoder := json.NewEncoder(&buf)
+		encoder := json.NewEncoder(buf)
 		encoder.SetEscapeHTML(false)
 		for i, key := range m.keys {
 			if i > 0 {
 				buf.WriteByte(',')
 			}
-			if err := encoder.Encode(key); err != nil {
-				return nil, err
+			if err := writeKey(buf, encoder, key); err != nil {
+				return err
 			}
-			trimNewline(&buf)
 			buf.WriteByte(':')
 			var value any = m.values[key]
 			if raw, ok := value.(json.RawMessage); ok {
@@ -132,13 +151,33 @@ func (m *Map[V]) MarshalJSON() ([]byte, error) {
 				}
 			}
 			if err := encoder.Encode(value); err != nil {
-				return nil, fmt.Errorf("encode %q: %w", key, err)
+				return fmt.Errorf("encode %q: %w", key, err)
 			}
-			trimNewline(&buf)
+			trimNewline(buf)
 		}
 	}
 	buf.WriteByte('}')
-	return buf.Bytes(), nil
+	return nil
+}
+
+// writeKey writes an object key as a JSON string. A key of printable ASCII
+// without a quote or backslash, such as a UUID, is written as it is, which
+// is what encoding/json writes for it. Any other key goes through
+// encoding/json.
+func writeKey(buf *bytes.Buffer, encoder *json.Encoder, key string) error {
+	for i := 0; i < len(key); i++ {
+		if b := key[i]; b < 0x20 || b > 0x7e || b == '"' || b == '\\' {
+			if err := encoder.Encode(key); err != nil {
+				return err
+			}
+			trimNewline(buf)
+			return nil
+		}
+	}
+	buf.WriteByte('"')
+	buf.WriteString(key)
+	buf.WriteByte('"')
+	return nil
 }
 
 // UnmarshalJSON reads a JSON object and keeps its key order. A repeated key

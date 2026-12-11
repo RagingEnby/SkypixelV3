@@ -384,6 +384,9 @@ func (r *Ranks) fetchLists(ctx context.Context) (*Lists, error) {
 	if err != nil {
 		return nil, err
 	}
+	if lists, ok := parsePlainLists(body); ok {
+		return lists, nil
+	}
 	wire, err := decodeObject[[]*wirePlayer](body)
 	if err != nil {
 		if json.Valid(body) {
