@@ -1,7 +1,10 @@
 import asyncio
+import fcntl
 import logging
+import os
 import signal
-from contextlib import suppress
+from collections.abc import Generator
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Protocol, runtime_checkable
@@ -41,6 +44,40 @@ except ImportError:
 
 logger: logging.Logger = logging.getLogger(__name__)
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[1]
+# The Go bot locks the same file name (internal/storagelock).
+STORAGE_LOCK_FILE: str = "skypixel.lock"
+
+
+class StorageInUseError(Exception):
+    """Another bot process holds the lock on the storage folder."""
+
+    def __init__(self, storage_dir: Path) -> None:
+        super().__init__(
+            "Another Skypixel bot is already using the storage folder "
+            f"{storage_dir}. Stop it before you start this one."
+        )
+        self.storage_dir: Path = storage_dir
+
+
+@contextmanager
+def lock_storage(storage_dir: Path) -> Generator[None]:
+    """Hold an exclusive lock on the storage folder for the with block.
+
+    The Go bot takes the same flock, so only one bot, Go or Python, can use a
+    storage folder at a time. The folder is made if it does not exist. Raises
+    StorageInUseError at once if another process holds the lock.
+    """
+    storage_dir.mkdir(parents=True, exist_ok=True)
+    descriptor = os.open(storage_dir / STORAGE_LOCK_FILE, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise StorageInUseError(storage_dir) from error
+        yield
+    finally:
+        # Closing the file releases the lock. The file stays for the next start.
+        os.close(descriptor)
 
 
 @runtime_checkable
@@ -161,6 +198,14 @@ async def run() -> None:
     settings = Settings.load()
     settings.validate()
     subscriptions.install(subscriptions.load())
+    # The lock comes before the logs, the database, and the item cache touch
+    # the folder, and it lasts until the bot has shut down.
+    with lock_storage(settings.storage_dir):
+        await _start(settings)
+
+
+async def _start(settings: Settings) -> None:
+    """Run the bot on a storage folder that run has locked."""
     secrets: tuple[str, ...] = (settings.bot_token, settings.mongodb_uri)
     configure_logging(settings.storage_dir, secrets=secrets)
     if error_inbox_client is not None:
@@ -208,7 +253,7 @@ async def run() -> None:
 def main() -> None:
     try:
         asyncio.run(run())
-    except ConfigurationError as error:
+    except (ConfigurationError, StorageInUseError) as error:
         raise SystemExit(str(error)) from error
     except KeyboardInterrupt:
         pass

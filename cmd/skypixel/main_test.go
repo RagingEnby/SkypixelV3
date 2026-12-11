@@ -16,6 +16,7 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/config"
 	"github.com/RagingEnby/SkypixelV3/internal/httpx"
 	"github.com/RagingEnby/SkypixelV3/internal/logging"
+	"github.com/RagingEnby/SkypixelV3/internal/storagelock"
 )
 
 // settingsVariables are every variable config.Load and subscriptions.Load
@@ -208,6 +209,53 @@ func TestSettingsErrorsStopStartupWithTheirMessage(t *testing.T) {
 				t.Fatal("logging started")
 			}
 		})
+	}
+}
+
+// A second bot on the same storage folder stops before it logs, loads the
+// catalog, or opens the database, and the first bot's lock ends with run.
+func TestStartupStopsWhenAnotherBotHoldsTheStorageFolder(t *testing.T) {
+	storage := filepath.Join(startupEnv(t), "storage")
+	t.Setenv("SKYPIXEL_STORAGE_DIR", storage)
+	held, err := storagelock.Acquire(storage)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := newTestStartup()
+	err = run(context.Background(), s.startup)
+	want := "Another Skypixel bot is already using the storage folder " + storage + ". Stop it before you start this one."
+	if !errors.Is(err, storagelock.ErrInUse) || err.Error() != want {
+		t.Fatalf("error %v", err)
+	}
+	if s.services != nil || len(s.events) != 0 {
+		t.Fatal("startup went on")
+	}
+	entries, err := os.ReadDir(storage)
+	if err != nil || len(entries) != 1 || entries[0].Name() != storagelock.FileName {
+		t.Fatalf("storage folder %v, %v", entries, err)
+	}
+	if err := held.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	// A bot holds the lock while it runs and lets it go when run returns.
+	s = newTestStartup()
+	s.runner.run = func(context.Context, bot.Options) error {
+		if _, err := storagelock.Acquire(storage); !errors.Is(err, storagelock.ErrInUse) {
+			t.Errorf("lock while running: %v", err)
+		}
+		return nil
+	}
+	if err := run(context.Background(), s.startup); err != nil {
+		t.Fatal(err)
+	}
+	s.services.Close(context.Background())
+	after, err := storagelock.Acquire(storage)
+	if err != nil {
+		t.Fatalf("lock after run: %v", err)
+	}
+	if err := after.Close(); err != nil {
+		t.Fatal(err)
 	}
 }
 

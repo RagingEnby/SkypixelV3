@@ -42,7 +42,7 @@ Do not use `-o skypixel`. The `skypixel/` Python folder already has that name, s
 
 Run `bin/skypixel` from the repo root. It reads the same `.env` file and the same variables as the Python bot: `SKYPIXEL_BOT_TOKEN`, `SKYPIXEL_MONGODB_URI`, `SKYPIXEL_STORAGE_DIR`, `SKYPIXEL_API_URL`, and `SKYPIXEL_SUBSCRIPTIONS`. The `muted` file works the same way.
 
-The Go port reads and writes the same storage folder as the Python bot, including `skypixel.db`, `items.json`, and the logs. Never run the two at the same time on one storage folder. Stop one before you start the other.
+The Go port reads and writes the same storage folder as the Python bot, including `skypixel.db`, `items.json`, and the logs. Only one bot can use a storage folder at a time. Both bots lock `skypixel.lock` in the storage folder at startup, so a second bot, Go or Python, exits with an error while the first still runs. Stop one before you start the other.
 
 Checks:
 ```sh

@@ -21,6 +21,7 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/minecraft"
 	"github.com/RagingEnby/SkypixelV3/internal/mojang"
 	"github.com/RagingEnby/SkypixelV3/internal/mongostore"
+	"github.com/RagingEnby/SkypixelV3/internal/storagelock"
 	"github.com/RagingEnby/SkypixelV3/internal/subscriptions"
 )
 
@@ -78,9 +79,9 @@ func defaultStartup() startup {
 	}
 }
 
-// run loads the settings, subscriptions, logging, and item catalog, then
-// runs the bot until ctx ends. Any failure after the clients exist closes
-// them.
+// run loads the settings and subscriptions, locks the storage folder, sets
+// up logging, loads the item catalog, then runs the bot until ctx ends. Any
+// failure after the clients exist closes them.
 func run(ctx context.Context, s startup) error {
 	settings := config.Load()
 	if err := settings.Validate(); err != nil {
@@ -90,6 +91,14 @@ func run(ctx context.Context, s startup) error {
 	if err != nil {
 		return err
 	}
+	// Only one bot, Go or Python, may use a storage folder at a time. The
+	// lock comes before the logs, the database, and the item cache touch the
+	// folder, and it lasts until run returns.
+	lock, err := storagelock.Acquire(settings.StorageDir)
+	if err != nil {
+		return err
+	}
+	defer lock.Close()
 	secrets := []string{settings.BotToken, settings.MongoDBURI}
 	options := logging.Options{Secrets: secrets, Console: s.console}
 	if s.errorInbox != nil {

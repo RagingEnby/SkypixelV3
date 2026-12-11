@@ -329,6 +329,42 @@ func TestBinaryStopsCleanlyOnARejectedToken(t *testing.T) {
 	noPanic(t, run.stdout.String(), run.stderr.String(), log, readLog(t, run.storage, "disnake.log"))
 }
 
+// A second binary on a storage folder that a running binary uses prints one
+// line and exits 1 without touching the folder, and the first keeps running.
+func TestBinaryRefusesAStorageFolderInUse(t *testing.T) {
+	binary := buildBinary(t)
+	discord := newFakeDiscord(http.StatusOK, false)
+	first := startBinary(t, binary, discord)
+	discord.waitEvent(t, "identify")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	second := exec.CommandContext(ctx, binary)
+	second.Dir = first.cmd.Dir
+	second.Env = first.cmd.Env
+	var stdout, stderr bytes.Buffer
+	second.Stdout = &stdout
+	second.Stderr = &stderr
+	err := second.Run()
+	var exit *exec.ExitError
+	want := "Another Skypixel bot is already using the storage folder " + first.storage + ". Stop it before you start this one.\n"
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 || stderr.String() != want || stdout.Len() != 0 {
+		t.Fatalf("second binary: %v\nstdout:\n%s\nstderr:\n%s", err, &stdout, &stderr)
+	}
+	if requests := discord.Requests(); !slices.Equal(requests, []string{"GET /users/@me", "GET /gateway"}) {
+		t.Fatalf("Discord calls %v", requests)
+	}
+
+	if err := first.cmd.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	if code := first.wait(t); code != 0 || first.stderr.Len() != 0 {
+		t.Fatalf("first binary exit %d\nstdout:\n%s\nstderr:\n%s", code, &first.stdout, &first.stderr)
+	}
+	// Only the first binary loaded the catalog and logged in.
+	first.checkStartup(t)
+}
+
 // SIGINT and SIGTERM stop the real binary once it is connected: it closes
 // the gateway with a normal close, logs the shutdown, and exits 0, as
 // Python's run returned after its signal handler closed the bot. The fake
