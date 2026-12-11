@@ -15,12 +15,24 @@ const (
 	gzipFlagComment byte = 0x10
 )
 
-var errGzipHeader = errors.New("gzip: invalid header")
+// maxInflated is the most data gunzip will produce from one payload. Real
+// item data inflates to a few kilobytes, and a full inventory to tens of
+// kilobytes (the largest golden payload is about 44 KiB), so 16 MiB leaves
+// wide headroom while stopping a small gzip bomb from using gigabytes.
+const maxInflated int64 = 16 << 20
 
-// inflater holds a reusable flate reader and its source.
+var (
+	errGzipHeader = errors.New("gzip: invalid header")
+	// errTooLarge is returned when a payload inflates past maxInflated.
+	errTooLarge = errors.New("gzip: data inflates past the size limit")
+)
+
+// inflater holds a reusable flate reader, its source, and the limit on what
+// is read from it.
 type inflater struct {
-	source bytes.Reader
-	reader io.ReadCloser
+	source  bytes.Reader
+	reader  io.ReadCloser
+	limited io.LimitedReader
 }
 
 var inflaters = sync.Pool{New: func() any { return new(inflater) }}
@@ -33,6 +45,9 @@ var inflaters = sync.Pool{New: func() any { return new(inflater) }}
 // parsed. A stream cut short keeps the data decoded before the cut, since
 // Python hands that data to the parser before it notices the end. Corrupt
 // deflate data is an error.
+//
+// Unlike Python, data that inflates past maxInflated is an error. Reading
+// stops one byte past the limit, so a gzip bomb never inflates in full.
 func gunzip(data []byte, out *bytes.Buffer) error {
 	body, err := skipGzipHeader(data)
 	if err != nil {
@@ -41,6 +56,7 @@ func gunzip(data []byte, out *bytes.Buffer) error {
 	inf := inflaters.Get().(*inflater)
 	defer func() {
 		inf.source.Reset(nil)
+		inf.limited.R = nil
 		inflaters.Put(inf)
 	}()
 	inf.source.Reset(body)
@@ -49,7 +65,11 @@ func gunzip(data []byte, out *bytes.Buffer) error {
 	} else if err := inf.reader.(flate.Resetter).Reset(&inf.source, nil); err != nil {
 		return err
 	}
-	_, err = out.ReadFrom(inf.reader)
+	inf.limited = io.LimitedReader{R: inf.reader, N: maxInflated + 1}
+	n, err := out.ReadFrom(&inf.limited)
+	if n > maxInflated {
+		return errTooLarge
+	}
 	if err != nil && !errors.Is(err, io.ErrUnexpectedEOF) {
 		return err
 	}
