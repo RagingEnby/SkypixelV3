@@ -250,6 +250,22 @@ func TestNetworkErrorsAreReturned(t *testing.T) {
 	}
 }
 
+func TestThreadFetchNetworkErrorIsReturned(t *testing.T) {
+	forum := &discordgo.Channel{ID: "1", GuildID: "7", Type: discordgo.ChannelTypeGuildForum}
+	discord := deliverytest.NewDiscord(forum)
+	reset := errors.New("connection reset")
+	discord.OnFetch(func(int64) (*discordgo.Channel, error) { return nil, reset })
+	deliverer, _, _ := newDeliverer(t, discord)
+	if _, err := deliverer.SendToChannel(context.Background(), 1, SendOptions{ThreadID: 3, Content: "x"}); !errors.Is(err, reset) {
+		t.Fatalf("thread fetch error %v", err)
+	}
+	// An HTTP error still means the thread is missing, as in Python.
+	discord.OnFetch(nil)
+	if message, err := deliverer.SendToChannel(context.Background(), 1, SendOptions{ThreadID: 3, Content: "x"}); message != nil || err != nil {
+		t.Fatalf("got %v, %v", message, err)
+	}
+}
+
 func TestOtherHTTPErrorsAreLogged(t *testing.T) {
 	discord := deliverytest.NewDiscord(deliverytest.TextChannel(1, "999"))
 	discord.FailSends(deliverytest.Unavailable())

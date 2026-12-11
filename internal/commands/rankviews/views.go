@@ -23,8 +23,9 @@ var ErrNoPages = errors.New("the rank list needs at least one page")
 // and next buttons. Only the user who ran the command can use it. It is the
 // port of rank_views.RankListView.
 //
-// The bot runs the view's button callbacks and its timeout one at a time.
-// The go to page modal is not part of the view, so mu orders it with them.
+// The bot can run two button callbacks at once, but never a callback during
+// the timeout. mu orders the callbacks and the go to page modal, which is not
+// part of the view.
 type RankListView struct {
 	*bot.OwnedView
 

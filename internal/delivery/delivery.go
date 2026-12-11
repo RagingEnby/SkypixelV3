@@ -174,7 +174,11 @@ func (d *Deliverer) SendToChannel(ctx context.Context, channelID int64, opts Sen
 		}
 		target = d.cachedThread(channel, threadID)
 		if target == nil {
-			target = d.FetchThread(ctx, channelID, threadID)
+			fetched, err := d.FetchThread(ctx, channelID, threadID)
+			if err != nil {
+				return nil, err
+			}
+			target = fetched
 		}
 	} else {
 		if channel == nil {
@@ -250,17 +254,25 @@ func (d *Deliverer) cachedThread(parent *discordgo.Channel, threadID int64) *dis
 
 // FetchThread fetches a thread that is missing from the cache. After a
 // restart the cache holds only active threads. An archived thread has to be
-// fetched, and posting in it unarchives it. It returns nil when the fetch
-// fails or the channel is not a thread of channelID.
-func (d *Deliverer) FetchThread(ctx context.Context, channelID int64, threadID int64) *discordgo.Channel {
+// fetched, and posting in it unarchives it. It returns nil when Discord
+// answers with an HTTP error or the channel is not a thread of channelID.
+// Other errors, such as a lost connection, are returned, as Python's
+// fetch_thread suppressed only disnake.HTTPException.
+func (d *Deliverer) FetchThread(ctx context.Context, channelID int64, threadID int64) (*discordgo.Channel, error) {
 	thread, err := d.discord.FetchChannel(ctx, threadID)
-	if err != nil || thread == nil || !thread.IsThread() {
-		return nil
+	if err != nil {
+		if isHTTPError(err) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	if thread == nil || !thread.IsThread() {
+		return nil, nil
 	}
 	if thread.ParentID != strconv.FormatInt(channelID, 10) {
-		return nil
+		return nil, nil
 	}
-	return thread
+	return thread, nil
 }
 
 func isTextOrForum(channel *discordgo.Channel) bool {
