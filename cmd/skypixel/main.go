@@ -32,16 +32,23 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	err := run(ctx, defaultStartup())
-	stop()
-	if err != nil {
+	if err := serve(defaultStartup()); err != nil {
 		// Settings errors are full sentences for the operator, as Python's
 		// SystemExit(str(error)) printed them. Other errors print the same way
 		// instead of a traceback.
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+// serve runs the bot until SIGINT or SIGTERM. The signal closes the bot as
+// app.run's signal handlers did: cogs and trackers, the alert sender, the
+// shared clients, then the Discord session. A second signal during shutdown
+// is ignored, as Python's stop() ignored it.
+func serve(s startup) error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	return run(ctx, s)
 }
 
 // runner is the part of *bot.Bot that run uses.
@@ -150,16 +157,9 @@ func newBot(ctx context.Context, opts bot.Options) (runner, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := register(b); err != nil {
+	if _, err := register(ctx, b); err != nil {
 		b.Close(context.WithoutCancel(ctx))
 		return nil, err
 	}
 	return b, nil
-}
-
-// register adds the trackers and commands. Wave 2 adds them here in the
-// order of app.load_cogs, then the owner commands.
-func register(b *bot.Bot) error {
-	_ = b
-	return nil
 }

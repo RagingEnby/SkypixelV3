@@ -1,12 +1,9 @@
-// Package deps pins modules that later rewrite slices import, so go mod tidy
-// keeps them while those packages are still being written. Delete it once
-// every listed module has a real importer.
+// Package deps pins golang.org/x/sync, the one module in go.mod that no
+// package imports yet, so go mod tidy keeps it. Delete this package and run
+// go mod tidy once something imports golang.org/x/sync or the module is no
+// longer wanted.
 package deps
 
 import (
-	_ "github.com/BurntSushi/toml"
-	_ "github.com/bwmarrin/discordgo"
-	_ "go.mongodb.org/mongo-driver/v2/mongo"
 	_ "golang.org/x/sync/singleflight"
-	_ "modernc.org/sqlite"
 )
