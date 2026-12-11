@@ -23,6 +23,7 @@ import (
 	"github.com/gorilla/websocket"
 
 	"github.com/RagingEnby/SkypixelV3/internal/bot"
+	"github.com/RagingEnby/SkypixelV3/internal/commands/owner"
 	"github.com/RagingEnby/SkypixelV3/internal/config"
 	"github.com/RagingEnby/SkypixelV3/internal/constants"
 	"github.com/RagingEnby/SkypixelV3/internal/delivery"
@@ -153,6 +154,52 @@ func TestTheTrackersShareOneRankCache(t *testing.T) {
 	w.ranks.AddPOI(uuid)
 	if !(poi{w.ranks}).Contains(uuid) {
 		t.Fatal("the auction tracker does not see the rank tracker's players")
+	}
+}
+
+// The Execute command runs the owner actions on the bot's own database,
+// catalog, and servers.
+func TestTheOwnerCommandRunsTheActions(t *testing.T) {
+	b, _ := newRegisterBot(t, newFakeDiscord(http.StatusOK, false))
+	w, err := register(context.Background(), b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	actions, ok := w.owner.Runner().(*owner.Actions)
+	if !ok {
+		t.Fatalf("runner %T", w.owner.Runner())
+	}
+	want := []string{
+		"alpha", "auctions", "dmnotices", "firesales", "jobs", "motd",
+		"ranks", "rankwatchlist", "version", "zones",
+	}
+	if names := actions.StateNames(); !slices.Equal(names, want) {
+		t.Fatalf("state names %v", names)
+	}
+	document := `{"version": "1.0"}`
+	if err := b.DB.Commit(context.Background(), "version", json.RawMessage(document), nil); err != nil {
+		t.Fatal(err)
+	}
+	got, err := actions.Do(context.Background(), owner.Request{Action: owner.TrackerStateAction, Args: []string{"version"}})
+	if err != nil || got != "```json\n"+document+"\n```" {
+		t.Fatalf("tracker-state %q, %v", got, err)
+	}
+	got, err = actions.Do(context.Background(), owner.Request{Action: owner.ServersAction})
+	if err != nil || got != "The bot is in 0 servers." {
+		t.Fatalf("servers %q, %v", got, err)
+	}
+	deps := ownerActionDeps(b, time.Time{})
+	if deps.Catalog != b.Services.Catalog || deps.State != b.DB || deps.StorageDir != b.Settings.StorageDir {
+		t.Fatalf("deps %+v", deps)
+	}
+}
+
+// A bot without a catalog or database leaves those dependencies unset, so
+// the actions report them missing instead of calling a nil pointer.
+func TestOwnerActionDepsSkipMissingServices(t *testing.T) {
+	deps := ownerActionDeps(&bot.Bot{Services: &bot.Services{}}, time.Time{})
+	if deps.Catalog != nil || deps.State != nil {
+		t.Fatalf("deps %+v", deps)
 	}
 }
 

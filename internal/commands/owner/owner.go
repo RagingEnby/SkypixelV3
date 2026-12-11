@@ -2,8 +2,10 @@
 // port of skypixel/commands/owner.py.
 //
 // The Python command ran the message's text as Python code. Go has no eval,
-// so the code goes to a Runner. The default runner runs nothing and reports
-// NoRunnerError the way Python reported a failed run.
+// so the message goes to a Runner. The bot uses Actions, which runs one of
+// a fixed list of read-only actions that the message names. With no runner
+// the command runs nothing and reports NoRunnerError the way Python
+// reported a failed run.
 package owner
 
 import (
@@ -97,7 +99,7 @@ func (s SessionReactor) React(ctx context.Context, channelID, messageID, emoji s
 
 // Deps are what the command needs.
 type Deps struct {
-	// Runner runs the code. Nil reports NoRunnerError.
+	// Runner runs the message. Nil reports NoRunnerError.
 	Runner  Runner
 	Reactor Reactor
 	// IsOwner reports whether a user may run code. Nil uses bot.IsOwner.
@@ -148,6 +150,9 @@ func Register(b *bot.Bot, runner Runner) (*Command, error) {
 	}
 	return command, nil
 }
+
+// Runner returns the runner the command uses.
+func (c *Command) Runner() Runner { return c.runner }
 
 // Definition is the command for the bot. The command runs any code the
 // owner sends, so it is registered in the dev server only, and no other

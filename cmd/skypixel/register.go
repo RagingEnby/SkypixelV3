@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/RagingEnby/SkypixelV3/internal/bot"
 	"github.com/RagingEnby/SkypixelV3/internal/commands/guild"
@@ -56,6 +57,8 @@ type wiring struct {
 	// cogs and pollers record what was added, in order, for tests.
 	cogs    []string
 	pollers []bot.Poller
+	// owner is the Execute command.
+	owner *owner.Command
 }
 
 func (w *wiring) addPoller(poller bot.Poller) {
@@ -74,12 +77,49 @@ func register(ctx context.Context, b *bot.Bot) (*wiring, error) {
 		}
 		w.cogs = append(w.cogs, c.name)
 	}
-	// The owner command runner waits on a decision about Python's exec(),
-	// so every run reports owner.NoRunnerError for now.
-	if _, err := owner.Register(b, nil); err != nil {
+	// Python's Execute ran the owner's code with exec(). The Go command runs
+	// a fixed list of read-only actions instead.
+	command, err := owner.Register(b, owner.NewActions(ownerActionDeps(b, time.Now())))
+	if err != nil {
 		return w, err
 	}
+	w.owner = command
 	return w, nil
+}
+
+// ownerActionDeps are what the owner actions read from the bot.
+func ownerActionDeps(b *bot.Bot, started time.Time) owner.ActionDeps {
+	deps := owner.ActionDeps{
+		StateNames: stateNames(),
+		StorageDir: b.Settings.StorageDir,
+		Servers:    b.GuildIDs,
+		Started:    started,
+	}
+	// A nil pointer in an interface would not read as missing, so only set
+	// the ones that exist.
+	if b.DB != nil {
+		deps.State = b.DB
+	}
+	if b.Services.Catalog != nil {
+		deps.Catalog = b.Services.Catalog
+	}
+	return deps
+}
+
+// stateNames are the state table rows the trackers and commands save.
+func stateNames() []string {
+	return []string{
+		alpha.StateName,
+		auctionhouse.StateName,
+		firesale.StateName,
+		job.StateName,
+		logger.NoticeTracker,
+		motd.StateName,
+		ranktracker.StateName,
+		ranktracker.WatchListName,
+		version.StateName,
+		zone.StateName,
+	}
 }
 
 func addAlpha(ctx context.Context, w *wiring) error {
