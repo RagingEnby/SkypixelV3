@@ -24,7 +24,9 @@ golden = {
     "default_embed_color": constants.DEFAULT_EMBED_COLOR,
     "rarity_colors": constants.RARITY_COLORS,
     "rank_colors": constants.RANK_COLORS,
-    "minecraft_dyes": {str(key): value for key, value in constants.MINECRAFT_DYES.items()},
+    "minecraft_dyes": {
+        str(key): value for key, value in constants.MINECRAFT_DYES.items()
+    },
     "seymour_ids": constants.SEYMOUR_IDS,
     "fairy_ids": constants.FAIRY_IDS,
     "crystal_ids": sorted(constants.CRYSTAL_IDS),

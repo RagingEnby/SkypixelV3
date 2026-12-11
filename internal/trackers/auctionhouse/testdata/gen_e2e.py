@@ -27,6 +27,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import tests.support as support
+from skypixel.storage.database import Alert
 from skypixel.trackers import auctionhouse, ranktracker
 
 # These match benchPOI, benchUpdated and benchCursor in benchpage_test.go.
@@ -52,7 +53,7 @@ def digest(doc: object) -> str:
     return hashlib.sha256(text.encode("ascii")).hexdigest()
 
 
-def describe_alert(alert) -> dict:
+def describe_alert(alert: Alert) -> dict:
     return {
         "channel_id": alert.channel_id,
         "thread_id": alert.thread_id,
@@ -68,7 +69,7 @@ def make_cog() -> tuple[auctionhouse.AuctionTrackerCog, list]:
     saved: list = []
     save_cursors = cog.save_cursors
 
-    async def save(alerts=None) -> None:
+    async def save(alerts: list[Alert] | None = None) -> None:
         saved.extend(alerts or [])
         await save_cursors(alerts)
 
@@ -76,9 +77,8 @@ def make_cog() -> tuple[auctionhouse.AuctionTrackerCog, list]:
     return cog, saved
 
 
-async def main(page_path: str, out_path: str) -> None:
-    with open(page_path, "rb") as file:
-        text = file.read()
+async def record(text: bytes) -> tuple[dict[str, object], list[float]]:
+    """Scan the page once for the result, then time more scans of it."""
 
     async def get_active_auctions(page: int = 0) -> auctionhouse.AuctionPage:
         if page != 0:
@@ -90,9 +90,13 @@ async def main(page_path: str, out_path: str) -> None:
     with (
         patch.object(auctionhouse, "get_active_auctions", get_active_auctions),
         patch.object(
-            auctionhouse.mojang, "get", AsyncMock(return_value=SimpleNamespace(name="Seller"))
+            auctionhouse.mojang,
+            "get",
+            AsyncMock(return_value=SimpleNamespace(name="Seller")),
         ),
-        patch.object(ranktracker, "get_rankname", AsyncMock(return_value="§c[ADMIN] Special")),
+        patch.object(
+            ranktracker, "get_rankname", AsyncMock(return_value="§c[ADMIN] Special")
+        ),
         patch.object(ranktracker, "POI_UUIDS", {POI}),
     ):
         cog, saved = make_cog()
@@ -112,7 +116,13 @@ async def main(page_path: str, out_path: str) -> None:
             started = time.perf_counter()
             await cog.active_scanner()
             times.append(time.perf_counter() - started)
+    return result, times
 
+
+def main(page_path: str, out_path: str) -> None:
+    with open(page_path, "rb") as file:
+        text = file.read()
+    result, times = asyncio.run(record(text))
     with open(out_path, "w", encoding="utf-8") as file:
         json.dump(result, file, indent=1, ensure_ascii=False)
         file.write("\n")
@@ -124,4 +134,4 @@ async def main(page_path: str, out_path: str) -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1], sys.argv[2]))
+    main(sys.argv[1], sys.argv[2])

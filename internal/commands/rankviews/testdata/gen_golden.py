@@ -11,6 +11,7 @@ dropped; the Go test does the same after checking them.
 import asyncio
 import json
 import sys
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
@@ -30,7 +31,10 @@ from skypixel.trackers import ranktracker  # noqa: E402
 def clean_embed(embed: disnake.Embed) -> dict:
     data = embed.to_dict()
     footer = data.get("footer")
-    if footer is not None and footer.get("text") in ranktracker.constants.CREDIT_FOOTERS:
+    if (
+        footer is not None
+        and footer.get("text") in ranktracker.constants.CREDIT_FOOTERS
+    ):
         footer["text"] = "<credit>"
     return data
 
@@ -93,14 +97,18 @@ WATCHED = {"b": {"rankname": None, "name": "Player", "added_by": 1}}
 async def command_cases() -> list:
     cases = []
 
-    async def run(name: str, args: dict, coro_factory) -> None:
+    async def run(
+        name: str, args: dict, coro_factory: Callable[[Mock], Awaitable[object]]
+    ) -> None:
         inter = make_inter(args.get("user", 1))
         await coro_factory(inter)
         cases.append({"name": name, "args": args, "reply": reply_of(inter)})
 
     for rankname in ("§c[ADMIN] Player", "[MVP§c+§r] Some_Name", "§7Plain"):
         cog = cog_with({})
-        with patch.object(ranktracker, "get_rankname", AsyncMock(return_value=rankname)):
+        with patch.object(
+            ranktracker, "get_rankname", AsyncMock(return_value=rankname)
+        ):
             await run(
                 "update ok",
                 {"player": "Player", "rankname": rankname},
@@ -113,7 +121,9 @@ async def command_cases() -> list:
         lambda inter: cog.update.callback(cog, inter, "../bad name"),
     )
     with patch.object(
-        ranktracker, "get_rankname", AsyncMock(side_effect=mojang.PlayerNotFound("Nobody_Here"))
+        ranktracker,
+        "get_rankname",
+        AsyncMock(side_effect=mojang.PlayerNotFound("Nobody_Here")),
     ):
         await run(
             "update not found",
@@ -136,7 +146,9 @@ async def command_cases() -> list:
                 lambda inter, name=name: cog.unwatch.callback(cog, inter, name),
             )
 
-    with patch.object(ranktracker.mojang, "get", AsyncMock(return_value=player("Player", "b"))):
+    with patch.object(
+        ranktracker.mojang, "get", AsyncMock(return_value=player("Player", "b"))
+    ):
         cog = cog_with(WATCHED)
         await run(
             "watch already",
@@ -206,7 +218,14 @@ async def command_cases() -> list:
         )
 
     for counts in (
-        {"youtube": 31, "normal": 123456789, "staff": 1204, "mcp": 31, "pig_plus_plus_plus": 1, "events": 0},
+        {
+            "youtube": 31,
+            "normal": 123456789,
+            "staff": 1204,
+            "mcp": 31,
+            "pig_plus_plus_plus": 1,
+            "events": 0,
+        },
         {"normal": 5},
     ):
         cog = cog_with({})
@@ -221,7 +240,8 @@ async def command_cases() -> list:
 
 def names(count: int, prefix: str) -> list:
     return [
-        {"id": f"{i:032x}", "name": f"{prefix}{(i * 7919) % 1000:03d}_x"} for i in range(count)
+        {"id": f"{i:032x}", "name": f"{prefix}{(i * 7919) % 1000:03d}_x"}
+        for i in range(count)
     ]
 
 
@@ -251,7 +271,11 @@ async def list_cases() -> list:
     for rank, players in LISTS:
         cog = cog_with({})
         inter = make_inter()
-        with patch.object(ranktracker.http, "get_json", AsyncMock(return_value=[dict(p) for p in players])):
+        with patch.object(
+            ranktracker.http,
+            "get_json",
+            AsyncMock(return_value=[dict(p) for p in players]),
+        ):
             await cog.list.callback(cog, inter, rank)
         cases.append({"rank": rank, "players": players, "reply": reply_of(inter)})
     return cases
@@ -268,7 +292,9 @@ async def view_case() -> dict:
         inter = SimpleNamespace(
             user=1,
             text_values={"goto_page": text} if text is not None else {},
-            response=SimpleNamespace(edit_message=AsyncMock(), send_message=AsyncMock()),
+            response=SimpleNamespace(
+                edit_message=AsyncMock(), send_message=AsyncMock()
+            ),
         )
         if action == "previous":
             await view.previous.callback(inter)
@@ -304,7 +330,7 @@ async def view_case() -> dict:
         ("goto", "5"),
         ("goto", "-1"),
         ("goto", "1_0"),
-        ("goto", "２"),
+        ("goto", "\uff12"),
         ("goto", "+3"),
     ):
         await press(action, text)

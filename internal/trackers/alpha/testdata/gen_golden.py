@@ -46,7 +46,7 @@ CASES = [
             "MC Version": None,
             "Version Protocol": True,
             "Max Players": 10**20,
-            "MOTD": "It's \"quoted\"\n§r",
+            "MOTD": 'It\'s "quoted"\n§r',
         },
     ),
     ("unchanged", BASE, dict(BASE)),

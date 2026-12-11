@@ -25,7 +25,7 @@ CONTENTS = [
     "```\nawait x()\n```",
     "run\nline one\n  line two\n\n\tline three",
     "no newline at all",
-    "```py\n“smart” and ‘single’ quotes\n```",
+    "```py\n\u201csmart\u201d and \u2018single\u2019 quotes\n```",
     "⁨```py\n⁩a = 1⁩\n```⁨",
     "```py\n```",
     "first\n``inner``\n```",
@@ -34,17 +34,26 @@ CONTENTS = [
 ]
 
 
-async def main() -> None:
+async def main() -> dict[str, Any]:
     loop = asyncio.get_running_loop()
-    bot = commands.InteractionBot(loop=loop, intents=disnake.Intents.none(), command_sync_flags=commands.CommandSyncFlags.none())
+    bot = commands.InteractionBot(
+        loop=loop,
+        intents=disnake.Intents.none(),
+        command_sync_flags=commands.CommandSyncFlags.none(),
+    )
     owner.register(bot)
     command = bot.get_message_command("Execute")
     assert command is not None
-    out: dict[str, Any] = {"payload": command.body.to_dict(), "guild_ids": list(command.guild_ids or ())}
+    out: dict[str, Any] = {
+        "payload": command.body.to_dict(),
+        "guild_ids": list(command.guild_ids or ()),
+    }
 
     bot.is_owner = AsyncMock(return_value=False)
     inter = Mock(send=AsyncMock())
-    await command.callback(inter, Mock(content="```py\npass\n```", add_reaction=AsyncMock()))
+    await command.callback(
+        inter, Mock(content="```py\npass\n```", add_reaction=AsyncMock())
+    )
     out["not_owner"] = inter.send.call_args.kwargs["embed"].to_dict()
 
     bot.is_owner = AsyncMock(return_value=True)
@@ -52,20 +61,32 @@ async def main() -> None:
     for content in CONTENTS:
         compiled: list[str] = []
 
-        def fake_compile(code: str, *_: object) -> None:
+        def fake_compile(code: str, *_: object, compiled: list[str] = compiled) -> None:
             compiled.append(code)
             raise RuntimeError("stop")
 
-        inter = SimpleNamespace(author="owner", response=SimpleNamespace(defer=AsyncMock()), send=AsyncMock())
-        with patch.object(owner, "compile", fake_compile, create=True), patch.object(owner.logger, "exception"):
-            await command.callback(inter, Mock(content=content, add_reaction=AsyncMock()))
+        inter = SimpleNamespace(
+            author="owner",
+            response=SimpleNamespace(defer=AsyncMock()),
+            send=AsyncMock(),
+        )
+        with (
+            patch.object(owner, "compile", fake_compile, create=True),
+            patch.object(owner.logger, "exception"),
+        ):
+            await command.callback(
+                inter, Mock(content=content, add_reaction=AsyncMock())
+            )
         cases.append({"content": content, "code": compiled[0]})
     out["sources"] = cases
     await bot.close()
+    return out
 
-    with open(sys.argv[1], "w") as f:
+
+def write_golden(path: str, out: dict[str, Any]) -> None:
+    with open(path, "w") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
         f.write("\n")
 
 
-asyncio.run(main())
+write_golden(sys.argv[1], asyncio.run(main()))

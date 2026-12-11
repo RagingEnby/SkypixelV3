@@ -49,7 +49,15 @@ RANKS = [
     "ünïcode_plus",
 ]
 
-NAMES = ["Player", "_under_score_", "*star*", "a~b|c", "`tick`", "> quote", "name\\slash"]
+NAMES = [
+    "Player",
+    "_under_score_",
+    "*star*",
+    "a~b|c",
+    "`tick`",
+    "> quote",
+    "name\\slash",
+]
 
 
 def footer_free(embed: dict) -> dict:
@@ -89,7 +97,9 @@ def event_cases(cog: ranktracker.RankTrackerCog) -> list:
                 {
                     "kind": "remove",
                     "args": ["uuid-" + rank, name, rank],
-                    "alerts": alert_dicts(cog.on_rank_remove("uuid-" + rank, name, rank)),
+                    "alerts": alert_dicts(
+                        cog.on_rank_remove("uuid-" + rank, name, rank)
+                    ),
                 }
             )
             cases.append(
@@ -112,7 +122,9 @@ def event_cases(cog: ranktracker.RankTrackerCog) -> list:
             {
                 "kind": "change",
                 "args": ["uuid", "*Name*", before, after],
-                "alerts": alert_dicts(cog.on_rank_change("uuid", "*Name*", before, after)),
+                "alerts": alert_dicts(
+                    cog.on_rank_change("uuid", "*Name*", before, after)
+                ),
             }
         )
     return cases
@@ -138,7 +150,10 @@ async def poll_case() -> dict:
             {"id": player(2), "name": "P2_renamed"},
             {"id": player(20), "name": "New*Staff"},
         ],
-        "youtube": [{"id": player(1), "name": "P1"}, {"id": player(21), "name": "Tuber"}],
+        "youtube": [
+            {"id": player(1), "name": "P1"},
+            {"id": player(21), "name": "Tuber"},
+        ],
         "mojang": [{"id": player(4), "name": "P4"}],
         "innit": [{"id": player(5), "name": "P5"}],
         "events": [{"id": player(7), "name": "P7x"}],
@@ -147,7 +162,10 @@ async def poll_case() -> dict:
     with (
         patch.object(cog, "do_watchlist", new_callable=AsyncMock),
         patch.object(
-            ranktracker.http, "get_json", new_callable=AsyncMock, return_value=after_lists
+            ranktracker.http,
+            "get_json",
+            new_callable=AsyncMock,
+            return_value=after_lists,
         ),
         patch.object(ranktracker, "edit_stat_channels", new_callable=AsyncMock),
         patch.object(ranktracker, "RANK_LIST_CACHE", None),
@@ -184,7 +202,11 @@ def shrunken_cases() -> list:
         ({}, ranks(("youtube", 6))),
     ]
     return [
-        {"before": before, "after": after, "shrunken": ranktracker.shrunken_ranks(before, after)}
+        {
+            "before": before,
+            "after": after,
+            "shrunken": ranktracker.shrunken_ranks(before, after),
+        }
         for before, after in pairs
     ]
 

@@ -37,7 +37,9 @@ def mutf8(text: str) -> bytes:
         elif code < 0x800:
             out += bytes([0xC0 | code >> 6, 0x80 | code & 0x3F])
         elif code < 0x10000:
-            out += bytes([0xE0 | code >> 12, 0x80 | code >> 6 & 0x3F, 0x80 | code & 0x3F])
+            out += bytes(
+                [0xE0 | code >> 12, 0x80 | code >> 6 & 0x3F, 0x80 | code & 0x3F]
+            )
         else:
             # CESU-8 surrogate pair, as Java writes it.
             value = code - 0x10000
@@ -99,16 +101,22 @@ def long_array(values: list[int]) -> tuple[int, bytes]:
 
 
 def compound(*fields: tuple[str | bytes, tuple[int, bytes]]) -> tuple[int, bytes]:
-    body = b"".join(bytes([kind]) + string(name) + payload for name, (kind, payload) in fields)
+    body = b"".join(
+        bytes([kind]) + string(name) + payload for name, (kind, payload) in fields
+    )
     return COMPOUND, body + b"\x00"
 
 
-def list_(kind: int, *items: tuple[int, bytes], length: int | None = None) -> tuple[int, bytes]:
+def list_(
+    kind: int, *items: tuple[int, bytes], length: int | None = None
+) -> tuple[int, bytes]:
     count = len(items) if length is None else length
     return LIST, struct.pack(">bi", kind, count) + b"".join(p for _, p in items)
 
 
-def root(*fields: tuple[str | bytes, tuple[int, bytes]], name: str | bytes = "") -> bytes:
+def root(
+    *fields: tuple[str | bytes, tuple[int, bytes]], name: str | bytes = ""
+) -> bytes:
     return bytes([COMPOUND]) + string(name) + compound(*fields)[1]
 
 
@@ -182,7 +190,14 @@ def realistic_items() -> dict[str, str]:
                                     "textures",
                                     list_(
                                         COMPOUND,
-                                        compound(("Value", text("ZXlKMFpYaDBkWEpsY3lJNmV5SlRTMGxPSWpwN2ZYMTk="))),
+                                        compound(
+                                            (
+                                                "Value",
+                                                text(
+                                                    "ZXlKMFpYaDBkWEpsY3lJNmV5SlRTMGxPSWpwN2ZYMTk="
+                                                ),
+                                            )
+                                        ),
                                     ),
                                 )
                             ),
@@ -273,7 +288,10 @@ def realistic_items() -> dict[str, str]:
                     "ExtraAttributes",
                     compound(
                         ("id", text("JUMBO_BACKPACK")),
-                        ("jumbo_backpack_data", byte_array(gzip.compress(items(helmet), mtime=0))),
+                        (
+                            "jumbo_backpack_data",
+                            byte_array(gzip.compress(items(helmet), mtime=0)),
+                        ),
                     ),
                 )
             ),
@@ -284,7 +302,9 @@ def realistic_items() -> dict[str, str]:
         "realistic_helmet": gz(items(helmet)),
         "realistic_pet": gz(items(pet_item)),
         "realistic_backpack": gz(items(backpack)),
-        "realistic_inventory": gz(items(helmet, compound(), pet_item, compound(), backpack)),
+        "realistic_inventory": gz(
+            items(helmet, compound(), pet_item, compound(), backpack)
+        ),
     }
 
 
@@ -369,8 +389,12 @@ def value_cases() -> dict[str, str]:
                 ("i", list_(COMPOUND, compound(("second", byte(2))))),
             )
         ),
-        "named_root": gz(root(("i", list_(COMPOUND, compound(("a", byte(1))))), name="Root")),
-        "empty_items_filtered": gz(items(compound(), compound(("a", byte(1))), compound())),
+        "named_root": gz(
+            root(("i", list_(COMPOUND, compound(("a", byte(1))))), name="Root")
+        ),
+        "empty_items_filtered": gz(
+            items(compound(), compound(("a", byte(1))), compound())
+        ),
         "only_empty_items": gz(items(compound(), compound())),
         "empty_item_list": gz(items()),
         "empty_end_item_list": gz(root(("i", list_(END)))),
@@ -392,7 +416,9 @@ def value_cases() -> dict[str, str]:
             )
         ),
         "pet_info_duplicate_key": gz(
-            item_with(("petInfo", text("[" * 2000 + "]" * 2000)), ("petInfo", text('{"a":1}')))
+            item_with(
+                ("petInfo", text("[" * 2000 + "]" * 2000)), ("petInfo", text('{"a":1}'))
+            )
         ),
     }
 
@@ -476,7 +502,9 @@ def nested_lists(depth: int) -> str:
 
 
 def deep_pet_in_compounds(depth: int, json_depth: int) -> str:
-    inner: tuple[int, bytes] = compound(("petInfo", text("[" * json_depth + "]" * json_depth)))
+    inner: tuple[int, bytes] = compound(
+        ("petInfo", text("[" * json_depth + "]" * json_depth))
+    )
     for _ in range(depth - 1):
         inner = compound(("c", inner))
     return gz(item_with(("c", inner)))
@@ -495,7 +523,9 @@ def error_cases() -> dict[str, str]:
         + b"\x12\x34"
     )
     corrupt = gzip.compress(b"\x0a\x00\x00\x00" * 64, mtime=0)
-    big_root = items(*(compound(("n", int_(n)), ("pad", text("x" * 50))) for n in range(400)))
+    big_root = items(
+        *(compound(("n", int_(n)), ("pad", text("x" * 50))) for n in range(400))
+    )
     big_gzip = gzip.compress(big_root, mtime=0)
     # Bytes that do not compress, after the root, keep the total under the
     # 128 KiB that GzipFile reads at once.
@@ -531,15 +561,27 @@ def error_cases() -> dict[str, str]:
         "i_list_of_ints": gz(root(("i", list_(INT, int_(1))))),
         "i_int_array": gz(root(("i", int_array([1])))),
         "i_byte_array_empty": gz(root(("i", byte_array(b"")))),
-        "list_of_end_tags": gz(b"\x0a\x00\x00" + b"\x09\x00\x01i" + b"\x00" + b"\x00\x00\x00\x01" + b"\x00"),
-        "unknown_tag_type": gz(root(("i", list_(COMPOUND))) [:-1] + b"\x0d\x00\x01x\x00"),
+        "list_of_end_tags": gz(
+            b"\x0a\x00\x00" + b"\x09\x00\x01i" + b"\x00" + b"\x00\x00\x00\x01" + b"\x00"
+        ),
+        "unknown_tag_type": gz(
+            root(("i", list_(COMPOUND)))[:-1] + b"\x0d\x00\x01x\x00"
+        ),
         "unknown_list_type": gz(item_with(("l", list_(13, int_(1))))),
         "negative_list_type": gz(item_with(("l", list_(-1, int_(1))))),
-        "negative_byte_array": gz(item_with(("ba", (BYTE_ARRAY, struct.pack(">i", -1)))) ),
-        "short_byte_array": gz(b"\x0a\x00\x00\x07\x00\x02ba" + struct.pack(">i", 10) + b"ab"),
+        "negative_byte_array": gz(
+            item_with(("ba", (BYTE_ARRAY, struct.pack(">i", -1))))
+        ),
+        "short_byte_array": gz(
+            b"\x0a\x00\x00\x07\x00\x02ba" + struct.pack(">i", 10) + b"ab"
+        ),
         "negative_int_array": gz(item_with(("ia", (INT_ARRAY, struct.pack(">i", -1))))),
-        "negative_long_array": gz(item_with(("la", (LONG_ARRAY, struct.pack(">i", -1))))),
-        "short_int_array": gz(b"\x0a\x00\x00\x0b\x00\x01x\x00\x00\x00\x05\x00\x00\x00\x01"),
+        "negative_long_array": gz(
+            item_with(("la", (LONG_ARRAY, struct.pack(">i", -1))))
+        ),
+        "short_int_array": gz(
+            b"\x0a\x00\x00\x0b\x00\x01x\x00\x00\x00\x05\x00\x00\x00\x01"
+        ),
         "truncated_string": gz(b"\x0a\x00\x00\x08\x00\x01x\x00\x09abc"),
         "nul_in_string": gz(item_with(("s", text(b"a\x00b")))),
         "truncated_mutf8": gz(item_with(("s", text(b"ab\xc3")))),
@@ -547,7 +589,9 @@ def error_cases() -> dict[str, str]:
         "bad_root_name": gz(root(("i", list_(COMPOUND)), name=b"\xe2\x82")),
         "bad_key": gz(item_with((b"\x00", byte(1)))),
         "huge_list_length": gz(item_with(("l", list_(INT, length=2**31 - 1)))),
-        "huge_byte_array_length": gz(item_with(("ba", (BYTE_ARRAY, struct.pack(">i", 2**31 - 1))))),
+        "huge_byte_array_length": gz(
+            item_with(("ba", (BYTE_ARRAY, struct.pack(">i", 2**31 - 1))))
+        ),
         "nested_compounds_980": nested_compounds(980),
         "nested_compounds_981": nested_compounds(981),
         "nested_lists_490": nested_lists(490),
@@ -555,7 +599,10 @@ def error_cases() -> dict[str, str]:
         "deep_pet_in_compounds_ok": deep_pet_in_compounds(500, 489),
         "deep_pet_in_compounds_fail": deep_pet_in_compounds(500, 491),
         "deep_pet_with_bad_list": gz(
-            item_with(("petInfo", text("[" * 2000 + "]" * 2000)), ("x", (BYTE_ARRAY, struct.pack(">i", -1))))
+            item_with(
+                ("petInfo", text("[" * 2000 + "]" * 2000)),
+                ("x", (BYTE_ARRAY, struct.pack(">i", -1))),
+            )
         ),
     }
 

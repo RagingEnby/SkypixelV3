@@ -21,6 +21,7 @@ from unittest.mock import AsyncMock, patch
 
 import tests.support as support
 from skypixel import formatting
+from skypixel.storage.database import Alert
 from skypixel.trackers import auctionhouse, ranktracker
 from tests.test_auction_alerts import CASES, POI, SELLER, auction, item
 
@@ -56,41 +57,71 @@ def case(
 
 EXTRA: dict[str, dict] = {
     "leather_low_24_bits": case(
-        {"uuid": "a", "item_name": "Boots", "bin": True, "starting_bid": 1, "auctioneer": "b" * 32},
-        {"tag": {"display": {"color": 0x1123456}, "ExtraAttributes": {"uuid": "i", "id": "TEST_HELMET"}}},
+        {
+            "uuid": "a",
+            "item_name": "Boots",
+            "bin": True,
+            "starting_bid": 1,
+            "auctioneer": "b" * 32,
+        },
+        {
+            "tag": {
+                "display": {"color": 0x1123456},
+                "ExtraAttributes": {"uuid": "i", "id": "TEST_HELMET"},
+            }
+        },
     ),
     "name_lookup_fails": case(auction(), item({"modifier": "strong"}), player=None),
     "rank_fails_username_ok": case(auction(auctioneer=POI), item(), rankname=None),
-    "rank_and_username_fail": case(auction(auctioneer=POI), item(), rankname=None, player=None),
+    "rank_and_username_fail": case(
+        auction(auctioneer=POI), item(), rankname=None, player=None
+    ),
     "float_prices_and_end": case(
         auction(bin=False, starting_bid=1234.5, end=1_700_000_000_123.0),
         item({"originTag": "ITEM_MENU"}),
     ),
-    "small_float_price": case(auction(starting_bid=5.0), item({"originTag": "ITEM_MENU"})),
-    "big_int_price": case(auction(starting_bid=999_999_999), item({"originTag": "ITEM_MENU"})),
+    "small_float_price": case(
+        auction(starting_bid=5.0), item({"originTag": "ITEM_MENU"})
+    ),
+    "big_int_price": case(
+        auction(starting_bid=999_999_999), item({"originTag": "ITEM_MENU"})
+    ),
     "negative_end": case(auction(bin=False, end=-1), item({"originTag": "ITEM_MENU"})),
-    "infinite_end": case(auction(bin=False, end=math.inf), item({"originTag": "ITEM_MENU"})),
+    "infinite_end": case(
+        auction(bin=False, end=math.inf), item({"originTag": "ITEM_MENU"})
+    ),
     "nan_price": case(auction(starting_bid=math.nan), item({"originTag": "ITEM_MENU"})),
     "int_item_name": case(auction(item_name=12345), item({"originTag": "ITEM_MENU"})),
     "null_item_name": case(auction(item_name=None), item({"originTag": "ITEM_MENU"})),
     "empty_item_name": case(auction(item_name=""), item({"originTag": "ITEM_MENU"})),
     "missing_tier": case(
-        {k: v for k, v in auction().items() if k != "tier"}, item({"originTag": "ITEM_MENU"})
+        {k: v for k, v in auction().items() if k != "tier"},
+        item({"originTag": "ITEM_MENU"}),
     ),
     "unknown_tier": case(auction(tier="WEIRD"), item({"originTag": "ITEM_MENU"})),
     "number_tier": case(auction(tier=5), item({"originTag": "ITEM_MENU"})),
-    "number_auctioneer": case(auction(auctioneer=123), item({"originTag": "ITEM_MENU"})),
+    "number_auctioneer": case(
+        auction(auctioneer=123), item({"originTag": "ITEM_MENU"})
+    ),
     "missing_uuid": case(
-        {k: v for k, v in auction().items() if k != "uuid"}, item({"originTag": "ITEM_MENU"})
+        {k: v for k, v in auction().items() if k != "uuid"},
+        item({"originTag": "ITEM_MENU"}),
     ),
     "number_uuid": case(auction(uuid=77), item({"originTag": "ITEM_MENU"})),
-    "item_without_uuid": case(auction(), {"tag": {"ExtraAttributes": {"id": "X", "originTag": "ITEM_MENU"}}}),
+    "item_without_uuid": case(
+        auction(), {"tag": {"ExtraAttributes": {"id": "X", "originTag": "ITEM_MENU"}}}
+    ),
     "not_new": case(auction(), item({"originTag": "ITEM_MENU"}), new=False),
     "missing_bin": case(
-        {k: v for k, v in auction().items() if k != "bin"}, item({"originTag": "ITEM_MENU"})
+        {k: v for k, v in auction().items() if k != "bin"},
+        item({"originTag": "ITEM_MENU"}),
     ),
-    "semi_og_number_modifier": case(auction(category="accessories"), item({"modifier": 5})),
-    "semi_og_none_modifier": case(auction(category="accessories"), item({"modifier": "none"})),
+    "semi_og_number_modifier": case(
+        auction(category="accessories"), item({"modifier": 5})
+    ),
+    "semi_og_none_modifier": case(
+        auction(category="accessories"), item({"modifier": "none"})
+    ),
     "og_reforge_compound_modifier": case(auction(), item({"modifier": {"a": 1}})),
     "origin_tag_number": case(auction(), item({"originTag": 5})),
     "dyed_exotic": case(auction(), item({"dye_item": "DYE_JADE"}, color=0)),
@@ -106,16 +137,25 @@ EXTRA: dict[str, dict] = {
         auction(starting_bid=6_000_000), item({"id": "CAKE_SOUL"}, Damage=4)
     ),
     "cake_soul_red_only_red_ping": case(
-        auction(starting_bid=7_000_000), item({"id": "CAKE_SOUL", "cake_owner": "§cRed§r"}, Damage=1)
+        auction(starting_bid=7_000_000),
+        item({"id": "CAKE_SOUL", "cake_owner": "§cRed§r"}, Damage=1),
     ),
-    "cake_soul_owner_number": case(auction(), item({"id": "CAKE_SOUL", "cake_owner": 5})),
+    "cake_soul_owner_number": case(
+        auction(), item({"id": "CAKE_SOUL", "cake_owner": 5})
+    ),
     "cake_soul_bad_damage": case(auction(), item({"id": "CAKE_SOUL"}, Damage=99)),
     "cake_soul_auction_with_dye": case(
         auction(bin=False, starting_bid=10), item({"id": "CAKE_SOUL"}, Damage=15)
     ),
     "edition_text_timestamp": case(
         auction(),
-        item({"edition": 5_000_000, "recipient_name": "§a_Under*score", "timestamp": "12/25/20 3:04 PM"}),
+        item(
+            {
+                "edition": 5_000_000,
+                "recipient_name": "§a_Under*score",
+                "timestamp": "12/25/20 3:04 PM",
+            }
+        ),
     ),
     "edition_zero": case(auction(), item({"edition": 0, "basket_edition": 9})),
     "edition_negative": case(auction(), item({"edition": -3})),
@@ -130,35 +170,50 @@ EXTRA: dict[str, dict] = {
     ),
     "old_item_negative_timestamp": case(auction(), item({"timestamp": -5})),
     "old_item_missing_price": case(
-        {k: v for k, v in auction().items() if k != "starting_bid"}, item({"timestamp": 1_500_000_000})
+        {k: v for k, v in auction().items() if k != "starting_bid"},
+        item({"timestamp": 1_500_000_000}),
     ),
-    "old_item_text_price": case(auction(starting_bid="cheap"), item({"timestamp": 1_500_000_000})),
+    "old_item_text_price": case(
+        auction(starting_bid="cheap"), item({"timestamp": 1_500_000_000})
+    ),
     "bad_timestamp_text": case(auction(), item({"timestamp": "yesterday"})),
     "float_timestamp": case(auction(), item({"timestamp": 1.5e9})),
     "categories_mixed": case(
         auction(categories=[1, {"a": 1}, "accessories"]), item({"modifier": "rich"})
     ),
-    "categories_not_list": case(auction(categories="accessories"), item({"modifier": "rich"})),
+    "categories_not_list": case(
+        auction(categories="accessories"), item({"modifier": "rich"})
+    ),
     "tag_not_compound": case(auction(), {"tag": "x"}),
     "display_not_compound": case(
-        auction(), {"tag": {"display": 5, "ExtraAttributes": {"uuid": "i", "originTag": "ITEM_MENU"}}}
+        auction(),
+        {
+            "tag": {
+                "display": 5,
+                "ExtraAttributes": {"uuid": "i", "originTag": "ITEM_MENU"},
+            }
+        },
     ),
     "color_not_number": case(auction(), item({"originTag": "ITEM_MENU"}, color="red")),
     "missing_auctioneer": case(
         {k: v for k, v in auction().items() if k != "auctioneer"}, item()
     ),
     "list_auctioneer": case(auction(auctioneer=["x"]), item()),
-    "no_item_id": case(auction(), {"tag": {"ExtraAttributes": {"uuid": "i", "originTag": "ITEM_MENU"}}}),
+    "no_item_id": case(
+        auction(), {"tag": {"ExtraAttributes": {"uuid": "i", "originTag": "ITEM_MENU"}}}
+    ),
     "number_item_id": case(auction(), item({"id": 42, "originTag": "ITEM_MENU"})),
     "auction_has_item_data_and_id": case(
         {"_id": "old", "item_data": "old", **auction(), "item_bytes": "raw"},
         item({"originTag": "ITEM_COMMAND"}),
     ),
-    "unicode_name": case(auction(item_name="§6✪ Hyperion ✪"), item({"modifier": "hurtful"})),
+    "unicode_name": case(
+        auction(item_name="§6✪ Hyperion ✪"), item({"modifier": "hurtful"})
+    ),
 }
 
 
-def describe_alert(alert) -> dict:
+def describe_alert(alert: Alert) -> dict:
     return {
         "channel_id": alert.channel_id,
         "thread_id": alert.thread_id,
@@ -348,7 +403,7 @@ TITLES = [
 ]
 
 
-async def main(path: str) -> None:
+async def build() -> dict[str, object]:
     cases = {}
     for name, (case_auction, case_item) in CASES.items():
         cases[name] = await run_case(case(case_auction, case_item))
@@ -365,10 +420,15 @@ async def main(path: str) -> None:
         "numerize": [[value, numerize_result(value)] for value in NUMBERS],
         "titles": [[text, text.title()] for text in TITLES],
     }
+    return golden
+
+
+def main(path: str) -> None:
+    golden = asyncio.run(build())
     with open(path, "w", encoding="utf-8") as file:
         json.dump(golden, file, indent=1, ensure_ascii=False)
         file.write("\n")
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1]))
+    main(sys.argv[1])

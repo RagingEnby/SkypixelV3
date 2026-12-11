@@ -15,7 +15,7 @@ import disnake
 from skypixel import alerts, embed_utils
 
 rng = random.Random(1234)
-ALPHABET = "abcdefgh  \n\t`é漢😀 \x1c"
+ALPHABET = "abcdefgh  \n\t`é漢😀\u2028\x1c"
 
 
 def text(n: int) -> str:
@@ -37,20 +37,24 @@ def random_embed() -> dict:
         data["title"] = text(rng.choice([5, 100, 300]))
     if rng.random() < 0.8:
         data["description"] = text(rng.choice([10, 1000, 4090, 4200]))
-    fields = []
     count = rng.choice([0, 1, 3, 5, 26])
-    for _ in range(count):
-        fields.append(
-            {
-                "name": text(rng.choice([3, 50, 260] if count < 26 else [3, 20])),
-                "value": text(rng.choice([1, 100, 900, 1030, 1200] if count < 26 else [1, 30, 200])),
-                "inline": rng.random() < 0.5,
-            }
-        )
+    fields = [
+        {
+            "name": text(rng.choice([3, 50, 260] if count < 26 else [3, 20])),
+            "value": text(
+                rng.choice([1, 100, 900, 1030, 1200] if count < 26 else [1, 30, 200])
+            ),
+            "inline": rng.random() < 0.5,
+        }
+        for _ in range(count)
+    ]
     if fields:
         data["fields"] = fields
     if rng.random() < 0.6:
-        data["footer"] = {"text": text(rng.choice([5, 500, 2100])), "icon_url": "https://x/y.png"}
+        data["footer"] = {
+            "text": text(rng.choice([5, 500, 2100])),
+            "icon_url": "https://x/y.png",
+        }
     if rng.random() < 0.6:
         data["author"] = {"name": text(rng.choice([5, 200, 300])), "url": "https://a/"}
     return data
@@ -69,7 +73,12 @@ for _ in range(50):
     embed = disnake.Embed.from_dict(deepcopy(data))
     embed_utils.fit_embed(embed, max_length=max_length)
     cases["fit"].append(
-        {"embed": data, "max_length": max_length, "want": embed.to_dict(), "want_len": len(embed)}
+        {
+            "embed": data,
+            "max_length": max_length,
+            "want": embed.to_dict(),
+            "want_len": len(embed),
+        }
     )
 for _ in range(10):
     group = [random_embed() for _ in range(rng.randint(1, 12))]
@@ -87,7 +96,11 @@ for _ in range(6):
             "embeds": group,
             "ping": built[0].content != "" if built else True,
             "want": [
-                {"channel_id": a.channel_id, "content": a.content, "embeds": list(a.embeds)}
+                {
+                    "channel_id": a.channel_id,
+                    "content": a.content,
+                    "embeds": list(a.embeds),
+                }
                 for a in built
             ],
         }

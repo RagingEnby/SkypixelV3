@@ -16,12 +16,12 @@ import logging
 import math
 import random
 import sys
+from collections.abc import Coroutine
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 import bson
-import disnake
 from bson import Binary, Decimal128, ObjectId
 from bson.int64 import Int64
 
@@ -31,21 +31,68 @@ from skypixel.commands import item_views, itemdb
 rng = random.Random(4321)
 
 CATALOG: list[dict[str, Any]] = [
-    {"id": "TEST_MEMENTO", "name": "Test Memento", "category": "MEMENTO", "material": "PAPER"},
-    {"id": "SPOOKY_MEMENTO", "name": "§6Spooky *Memento*", "category": "MEMENTO", "material": "PAPER"},
-    {"id": "LONG_MEMENTO", "name": "L" * 120, "category": "MEMENTO", "material": "PAPER"},
-    {"id": "LONG_MEMENTO_2", "name": "L" * 120 + "x", "category": "MEMENTO", "material": "PAPER"},
+    {
+        "id": "TEST_MEMENTO",
+        "name": "Test Memento",
+        "category": "MEMENTO",
+        "material": "PAPER",
+    },
+    {
+        "id": "SPOOKY_MEMENTO",
+        "name": "§6Spooky *Memento*",
+        "category": "MEMENTO",
+        "material": "PAPER",
+    },
+    {
+        "id": "LONG_MEMENTO",
+        "name": "L" * 120,
+        "category": "MEMENTO",
+        "material": "PAPER",
+    },
+    {
+        "id": "LONG_MEMENTO_2",
+        "name": "L" * 120 + "x",
+        "category": "MEMENTO",
+        "material": "PAPER",
+    },
     {"id": "NAMELESS_MEMENTO", "category": "MEMENTO", "material": "PAPER"},
-    {"id": "EMPTY_NAME_MEMENTO", "name": "", "category": "MEMENTO", "material": "PAPER"},
-    {"id": "ACCENT_MEMENTO", "name": "Mémento Élan 😀", "category": "MEMENTO", "material": "PAPER"},
+    {
+        "id": "EMPTY_NAME_MEMENTO",
+        "name": "",
+        "category": "MEMENTO",
+        "material": "PAPER",
+    },
+    {
+        "id": "ACCENT_MEMENTO",
+        "name": "Mémento Élan 😀",
+        "category": "MEMENTO",
+        "material": "PAPER",
+    },
 ]
 CATALOG += [
-    {"id": f"MEMENTO_{i:02d}", "name": f"Memento Number {i}", "category": "MEMENTO", "material": "PAPER"}
+    {
+        "id": f"MEMENTO_{i:02d}",
+        "name": f"Memento Number {i}",
+        "category": "MEMENTO",
+        "material": "PAPER",
+    }
     for i in range(30)
 ]
 CATALOG += [
-    {"id": "TEST_HELMET", "name": "Test Helmet", "material": "LEATHER_HELMET", "category": "HELMET", "color": "1,2,3"},
-    {"id": "TEST_CHESTPLATE", "name": "Test Chestplate", "material": "LEATHER_CHESTPLATE", "category": "CHESTPLATE", "color": "10,20,30"},
+    {
+        "id": "TEST_HELMET",
+        "name": "Test Helmet",
+        "material": "LEATHER_HELMET",
+        "category": "HELMET",
+        "color": "1,2,3",
+    },
+    {
+        "id": "TEST_CHESTPLATE",
+        "name": "Test Chestplate",
+        "material": "LEATHER_CHESTPLATE",
+        "category": "CHESTPLATE",
+        "color": "10,20,30",
+    },
     {"id": "IRON_THING", "name": "Iron Thing", "material": "IRON_SWORD"},
     {"id": "CAKE_SOUL", "name": "Cake Soul", "material": "SKULL_ITEM"},
     {"id": "DUECES_BUILDER_CLAY", "name": "Builder's Clay", "material": "CLAY_BALL"},
@@ -81,14 +128,29 @@ def text(n: int) -> str:
     return "".join(rng.choice(alphabet) for _ in range(n))
 
 
-def scalar() -> Any:
+def scalar() -> object:
     roll = rng.randrange(20)
     if roll == 0:
         return rng.randint(-5, 5)
     if roll == 1:
         return Int64(rng.randint(-(2**62), 2**62))
     if roll == 2:
-        return rng.choice([0.1, 1.0, -0.0, 1e20, 1e16, 1e15, 123.456, 1e-5, 0.0001, 2.5e-7, math.inf, -math.inf])
+        return rng.choice(
+            [
+                0.1,
+                1.0,
+                -0.0,
+                1e20,
+                1e16,
+                1e15,
+                123.456,
+                1e-5,
+                0.0001,
+                2.5e-7,
+                math.inf,
+                -math.inf,
+            ]
+        )
     if roll == 3:
         return text(rng.choice([0, 3, 12]))
     if roll == 4:
@@ -96,7 +158,9 @@ def scalar() -> Any:
     if roll == 5:
         return None
     if roll == 6:
-        return datetime.datetime(2020, 1, 2, 3, 4, rng.choice([0, 5]), rng.choice([0, 123000]))
+        return datetime.datetime(
+            2020, 1, 2, 3, 4, rng.choice([0, 5]), rng.choice([0, 123000])
+        )
     if roll == 7:
         return ObjectId(bytes(rng.randrange(256) for _ in range(12)))
     if roll == 8:
@@ -112,43 +176,48 @@ def scalar() -> Any:
     if roll == 13:
         return "'quoted'"
     if roll == 14:
-        return 'both \' and "'
+        return "both ' and \""
     return rng.choice(["word", "UPPER", "with space", "§aColored", ""])
 
 
-def value(depth: int = 0) -> Any:
+def value(depth: int = 0) -> object:
     roll = rng.random()
     if depth < 3 and roll < 0.15:
         return [value(depth + 1) for _ in range(rng.choice([0, 1, 3]))]
     if depth < 3 and roll < 0.3:
-        return {text(rng.choice([1, 5])).replace("\x00", ""): value(depth + 1) for _ in range(rng.choice([0, 1, 3]))}
+        return {
+            text(rng.choice([1, 5])).replace("\x00", ""): value(depth + 1)
+            for _ in range(rng.choice([0, 1, 3]))
+        }
     return scalar()
 
 
-def timestamp() -> Any:
-    return rng.choice([
-        1700000000000,
-        Int64(1700000123456),
-        999,
-        0,
-        -5,
-        1.7e12,
-        True,
-        False,
-        {},
-        {"$numberLong": "1"},
-        None,
-        "1700000000000",
-        "missing",
-    ])
+def timestamp() -> object:
+    return rng.choice(
+        [
+            1700000000000,
+            Int64(1700000123456),
+            999,
+            0,
+            -5,
+            1.7e12,
+            True,
+            False,
+            {},
+            {"$numberLong": "1"},
+            None,
+            "1700000000000",
+            "missing",
+        ]
+    )
 
 
-def set_maybe(doc: dict[str, Any], key: str, value: Any) -> None:
+def set_maybe(doc: dict[str, Any], key: str, value: object) -> None:
     if value != "missing":
         doc[key] = value
 
 
-def owner_uuid() -> Any:
+def owner_uuid() -> object:
     return rng.choice(list(PLAYERS) + UNKNOWN)
 
 
@@ -156,11 +225,23 @@ def random_doc(index: int) -> dict[str, Any]:
     doc: dict[str, Any] = {"_id": f"item-{index:04d}"}
     if rng.random() < 0.03:
         doc["_id"] = ObjectId(bytes(rng.randrange(256) for _ in range(12)))
-    item_id = rng.choice(["TEST_MEMENTO", "TEST_HELMET", "TEST_CHESTPLATE", "IRON_THING", "CAKE_SOUL", "UNKNOWN_ITEM", "TEST_HELMET"])
+    item_id = rng.choice(
+        [
+            "TEST_MEMENTO",
+            "TEST_HELMET",
+            "TEST_CHESTPLATE",
+            "IRON_THING",
+            "CAKE_SOUL",
+            "UNKNOWN_ITEM",
+            "TEST_HELMET",
+        ]
+    )
     if rng.random() > 0.02:
         doc["itemId"] = item_id
     if rng.random() < 0.6:
-        doc["friendlyName"] = rng.choice(["§cFancy §lName", "Plain Name", "§6" + "N" * 300, "", "**Marked**"])
+        doc["friendlyName"] = rng.choice(
+            ["§cFancy §lName", "Plain Name", "§6" + "N" * 300, "", "**Marked**"]
+        )
     elif rng.random() < 0.03:
         doc["friendlyName"] = 42
     if rng.random() < 0.6:
@@ -186,7 +267,10 @@ def random_doc(index: int) -> dict[str, Any]:
     if extra_roll < 0.1:
         doc["extraAttributes"] = {}
     elif extra_roll < 0.8:
-        extra = {text(rng.choice([3, 8])).replace("\x00", ""): value() for _ in range(rng.choice([1, 3, 6]))}
+        extra = {
+            text(rng.choice([3, 8])).replace("\x00", ""): value()
+            for _ in range(rng.choice([1, 3, 6]))
+        }
         if rng.random() < 0.3:
             extra["captured_date"] = rng.choice([1600000000000, 0, 5.5, True, "x"])
         if item_id == "CAKE_SOUL" and rng.random() < 0.7:
@@ -197,16 +281,31 @@ def random_doc(index: int) -> dict[str, Any]:
     elif extra_roll < 0.82:
         doc["extraAttributes"] = None
     if rng.random() < 0.4:
-        doc["enchantments"] = {name: rng.randint(1, 10) for name in rng.sample(["sharpness", "growth", "protection", "ultimate_wise"], rng.randint(0, 3))}
+        doc["enchantments"] = {
+            name: rng.randint(1, 10)
+            for name in rng.sample(
+                ["sharpness", "growth", "protection", "ultimate_wise"],
+                rng.randint(0, 3),
+            )
+        }
     if rng.random() < 0.3:
-        doc["attributes"] = {name: rng.randint(1, 10) for name in rng.sample(["mana_pool", "life_regeneration", "speed"], rng.randint(0, 2))}
+        doc["attributes"] = {
+            name: rng.randint(1, 10)
+            for name in rng.sample(
+                ["mana_pool", "life_regeneration", "speed"], rng.randint(0, 2)
+            )
+        }
     created = rng.random()
     if created < 0.2:
         doc["createdAt"] = rng.choice([1600000000, 1600000000000, {}, True])
     elif created < 0.4:
-        doc["created_at"] = rng.choice([1600000000, 1600000000000, Int64(99_999_999_999), {}, 0, 5.0])
+        doc["created_at"] = rng.choice(
+            [1600000000, 1600000000000, Int64(99_999_999_999), {}, 0, 5.0]
+        )
     if rng.random() < 0.6:
-        doc["rarity"] = rng.choice(["COMMON", "LEGENDARY", "SPECIAL", "", "VERY_SPECIAL", "MYTHIC"])
+        doc["rarity"] = rng.choice(
+            ["COMMON", "LEGENDARY", "SPECIAL", "", "VERY_SPECIAL", "MYTHIC"]
+        )
     if rng.random() < 0.3:
         doc["soulbound"] = rng.choice([True, False, "COOP"])
     if rng.random() < 0.3:
@@ -221,7 +320,10 @@ def random_doc(index: int) -> dict[str, Any]:
     if rng.random() < 0.3:
         doc["location"] = rng.choice(["inventory", "ender_chest", ""])
     if rng.random() < 0.5:
-        doc["lore"] = [rng.choice(["§7Line one", "§aGreen §lBold", "", "x" * 2000]) for _ in range(rng.choice([0, 1, 3]))]
+        doc["lore"] = [
+            rng.choice(["§7Line one", "§aGreen §lBold", "", "x" * 2000])
+            for _ in range(rng.choice([0, 1, 3]))
+        ]
     return doc
 
 
@@ -250,14 +352,22 @@ FIXED_DOCS: list[dict[str, Any]] = [
         "itemId": "TEST_HELMET",
         "friendlyName": "§dFairy's Helmet",
         "previousOwners": [
-            {"owner": {"playerUuid": uuid}, "start": 1600000000000 + i, "end": 1650000000000 + i}
+            {
+                "owner": {"playerUuid": uuid},
+                "start": 1600000000000 + i,
+                "end": 1650000000000 + i,
+            }
             for i, uuid in enumerate(list(PLAYERS) * 2)
         ],
         "currentOwner": {"playerUuid": "11111111111111111111111111111111"},
         "start": 1700000000000,
         "lastChecked": 1710000000000,
         "coflUid": "abc",
-        "extraAttributes": {"id": "TEST_HELMET", "timestamp": 1600000000000, "nested": {"a": [1, 2.5, "x"]}},
+        "extraAttributes": {
+            "id": "TEST_HELMET",
+            "timestamp": 1600000000000,
+            "nested": {"a": [1, 2.5, "x"]},
+        },
         "enchantments": {"growth": 5},
         "attributes": {"mana_pool": 3},
         "createdAt": 1600000000,
@@ -275,7 +385,11 @@ FIXED_DOCS: list[dict[str, Any]] = [
         "friendlyName": "§dCake Soul",
         "previousOwners": [],
         "currentOwner": {"playerUuid": "22222222222222222222222222222222"},
-        "extraAttributes": {"captured_player": "§b[MVP§c+§b] Someone", "captured_date": 1600000000000, "soul_durability": 3},
+        "extraAttributes": {
+            "captured_player": "§b[MVP§c+§b] Someone",
+            "captured_date": 1600000000000,
+            "soul_durability": 3,
+        },
     },
     {
         "_id": "missing-owner",
@@ -314,7 +428,7 @@ def b64(doc: dict[str, Any]) -> str:
     return base64.b64encode(bson.encode(doc)).decode()
 
 
-def run(coro: Any) -> Any:
+def run[T](coro: Coroutine[object, object, T]) -> T:
     return asyncio.get_event_loop().run_until_complete(coro)
 
 
@@ -335,6 +449,7 @@ def embed_case(raw: dict[str, Any], fail: bool) -> dict[str, Any]:
             out["embed_error"] = error_name(exc)
         finally:
             logger.disabled = False
+
     async def build_view() -> list[Any]:
         # A disnake view needs a running event loop.
         return item_views.make_item_view(doc).to_components()
@@ -347,7 +462,7 @@ def embed_case(raw: dict[str, Any], fail: bool) -> dict[str, Any]:
     return out
 
 
-def make_cog(item_db: Any, owner: bool = True) -> itemdb.ItemDBCog:
+def make_cog(item_db: object, owner: bool = True) -> itemdb.ItemDBCog:
     bot = SimpleNamespace(
         services=SimpleNamespace(item_db=item_db),
         is_owner=AsyncMock(return_value=owner),
@@ -381,7 +496,10 @@ def lore_case(doc: dict[str, Any]) -> dict[str, Any]:
     except Exception as exc:  # noqa: BLE001
         return {"error": error_name(exc)}
     kwargs = inter.send.call_args.kwargs
-    return {"embed": kwargs["embed"].to_dict(), "ephemeral": kwargs.get("ephemeral", False)}
+    return {
+        "embed": kwargs["embed"].to_dict(),
+        "ephemeral": kwargs.get("ephemeral", False),
+    }
 
 
 class Capture(logging.Handler):
@@ -406,7 +524,10 @@ def reply(inter: Mock) -> dict[str, Any]:
     """Return what the command sent: an error reply or a message."""
     if inter.response.send_message.call_args is not None:
         kwargs = inter.response.send_message.call_args.kwargs
-        return {"error_title": kwargs["embed"].title, "ephemeral": kwargs.get("ephemeral", False)}
+        return {
+            "error_title": kwargs["embed"].title,
+            "ephemeral": kwargs.get("ephemeral", False),
+        }
     if inter.send.call_args is None:
         return {}
     kwargs = inter.send.call_args.kwargs
@@ -424,8 +545,17 @@ NAMES = [None, "Player", "a.b", "Some_Name", "x+y(z)", "Ünï"]
 def search_cases() -> list[dict[str, Any]]:
     result_doc = FIXED_DOCS[2]
     cases: list[dict[str, Any]] = []
-    for i in range(160):
-        command = rng.choice(["clay-search", "basket-search", "elevator-search", "memento-search", "racinghelm-search", "spacehelm-search"])
+    for _ in range(160):
+        command = rng.choice(
+            [
+                "clay-search",
+                "basket-search",
+                "elevator-search",
+                "memento-search",
+                "racinghelm-search",
+                "spacehelm-search",
+            ]
+        )
         number = lambda: rng.choice([None, None, 0, 1, 42, -3, 2**40])  # noqa: E731
         if command in ("clay-search", "elevator-search", "spacehelm-search"):
             options = {
@@ -443,7 +573,20 @@ def search_cases() -> list[dict[str, Any]]:
             }
         elif command == "memento-search":
             options = {
-                "memento": rng.choice([None, None, "TEST_MEMENTO", "test memento", "§6Spooky *Memento*", "nope", "MEMENTO_05", "memento number 7", "NAMELESS_MEMENTO", "l" * 120]),
+                "memento": rng.choice(
+                    [
+                        None,
+                        None,
+                        "TEST_MEMENTO",
+                        "test memento",
+                        "§6Spooky *Memento*",
+                        "nope",
+                        "MEMENTO_05",
+                        "memento number 7",
+                        "NAMELESS_MEMENTO",
+                        "l" * 120,
+                    ]
+                ),
                 "edition": number(),
                 "recipient_rank": rng.choice(RANKS),
                 "recipient_name": rng.choice(NAMES),
@@ -480,14 +623,16 @@ def search_cases() -> list[dict[str, Any]]:
         with patch.object(item_views.mojang, "bulk", side_effect=fake_bulk):
             run(method.callback(cog, inter, **call_kwargs))
         logging.getLogger("skypixel.commands.itemdb").removeHandler(handler)
-        cases.append({
-            "command": command,
-            "options": kwargs,
-            "found": found,
-            "logs": handler.messages,
-            "reply": reply(inter),
-            "search_calls": len(item_db.search.await_args_list),
-        })
+        cases.append(
+            {
+                "command": command,
+                "options": kwargs,
+                "found": found,
+                "logs": handler.messages,
+                "reply": reply(inter),
+                "search_calls": len(item_db.search.await_args_list),
+            }
+        )
     return cases
 
 
@@ -504,7 +649,7 @@ OWNER_QUERIES = [
     "null",
     '"text"',
     "abc-123",
-    "  {\"_id\": \"x\"}  ",
+    '  {"_id": "x"}  ',
     '{"_id": "x"} extra',
     '{"a": 1, "a": 2, "b": 3}',
     '{"a": NaN, "b": Infinity, "c": -Infinity}',
@@ -543,25 +688,44 @@ def owner_cases() -> list[dict[str, Any]]:
         except Exception as exc:  # noqa: BLE001
             error = error_name(exc)
         logging.getLogger("skypixel.commands.itemdb").removeHandler(handler)
-        cases.append({
-            "query": query,
-            "logs": handler.messages,
-            "reply": reply(inter),
-            "error": error,
-            "search_calls": len(item_db.search.await_args_list),
-        })
+        cases.append(
+            {
+                "query": query,
+                "logs": handler.messages,
+                "reply": reply(inter),
+                "error": error,
+                "search_calls": len(item_db.search.await_args_list),
+            }
+        )
     return cases
 
 
 def autocomplete_cases() -> list[dict[str, Any]]:
     cases = []
-    for typed in ["", "memento", "MEMENTO_1", "spooky", "§6", "*", "l", "LONG", "élan", "😀", "nameless", "zzz", "number 2", "test"]:
+    for typed in [
+        "",
+        "memento",
+        "MEMENTO_1",
+        "spooky",
+        "§6",
+        "*",
+        "l",
+        "LONG",
+        "élan",
+        "😀",
+        "nameless",
+        "zzz",
+        "number 2",
+        "test",
+    ]:
         result = run(itemdb.autocomplete_memento(None, typed))  # type: ignore[arg-type]
-        cases.append({
-            "text": typed,
-            "choices": [[name, value] for name, value in result.items()],
-            "find": itemdb.find_memento(typed),
-        })
+        cases.append(
+            {
+                "text": typed,
+                "choices": [[name, value] for name, value in result.items()],
+                "find": itemdb.find_memento(typed),
+            }
+        )
     return cases
 
 
@@ -571,15 +735,15 @@ class FakeCursor:
         self.skip_value = 0
         self.sorts: list[Any] = []
 
-    def sort(self, keys: Any) -> "FakeCursor":
+    def sort(self, keys: object) -> FakeCursor:
         self.sorts.append(keys)
         return self
 
-    def skip(self, value: int) -> "FakeCursor":
+    def skip(self, value: int) -> FakeCursor:
         self.skip_value = value
         return self
 
-    def limit(self, value: int) -> "FakeCursor":
+    def limit(self, value: int) -> FakeCursor:
         return self
 
     async def next(self) -> dict[str, Any]:
@@ -606,7 +770,10 @@ def soul_doc(index: int) -> dict[str, Any]:
 def soul_cases() -> list[dict[str, Any]]:
     cases = []
     for i in range(40):
-        ranks = rng.sample(["NON", "[VIP]", "[MVP+]", "[ADMIN]", "[MVP++]", "[OWNER]"], rng.randint(0, 5))
+        ranks = rng.sample(
+            ["NON", "[VIP]", "[MVP+]", "[ADMIN]", "[MVP++]", "[OWNER]"],
+            rng.randint(0, 5),
+        )
         results = {rank: rng.choice([1, 1, 2, 3, 7, 100]) for rank in ranks}
         if i == 0:
             results = {"NON": 1}
@@ -616,7 +783,10 @@ def soul_cases() -> list[dict[str, Any]]:
             results = {"[VIP]": 2, "NON": 5, "[MVP+]": 2, "[ADMIN]": 5}
         total = sum(results.values())
         available = rng.choice([total, total, max(total - 2, 0), 0, 1])
-        docs = [bson.decode(bson.encode(soul_doc(index))) for index in range(min(available, 12))]
+        docs = [
+            bson.decode(bson.encode(soul_doc(index)))
+            for index in range(min(available, 12))
+        ]
         options = {
             "captured_rank": rng.choice(RANKS),
             "captured_player": rng.choice(NAMES),
@@ -645,32 +815,39 @@ def soul_cases() -> list[dict[str, Any]]:
             view = sent.get("view")
             if view is not None:
                 for move in moves:
-                    press = Mock(response=Mock(defer=AsyncMock()), edit_original_message=AsyncMock())
+                    press = Mock(
+                        response=Mock(defer=AsyncMock()),
+                        edit_original_message=AsyncMock(),
+                    )
                     button = view.next if move > 0 else view.previous
                     for _ in range(abs(move)):
                         run(button.callback(press))
                     edit = press.edit_original_message.call_args.kwargs
-                    pages.append({
-                        "move": move,
-                        "embeds": [embed.to_dict() for embed in edit["embeds"]],
-                        "components": edit["view"].to_components(),
-                        "index": view.index,
-                        "count": view.count,
-                    })
+                    pages.append(
+                        {
+                            "move": move,
+                            "embeds": [embed.to_dict() for embed in edit["embeds"]],
+                            "components": edit["view"].to_components(),
+                            "index": view.index,
+                            "count": view.count,
+                        }
+                    )
                 view.stop()
         logging.getLogger("skypixel.commands.itemdb").removeHandler(handler)
         query = item_db.search_souls.await_args.args[0]
-        cases.append({
-            "options": kwargs,
-            "results": [[rank, count] for rank, count in results.items()],
-            "docs": [base64.b64encode(bson.encode(doc)).decode() for doc in docs],
-            "query": json.loads(json.dumps(query)),
-            "logs": handler.messages,
-            "reply": first_reply,
-            "find_one_calls": len(item_db.find_one.await_args_list),
-            "sorts": [json.loads(json.dumps(sort)) for sort in cursor.sorts[:1]],
-            "pages": pages,
-        })
+        cases.append(
+            {
+                "options": kwargs,
+                "results": [[rank, count] for rank, count in results.items()],
+                "docs": [base64.b64encode(bson.encode(doc)).decode() for doc in docs],
+                "query": json.loads(json.dumps(query)),
+                "logs": handler.messages,
+                "reply": first_reply,
+                "find_one_calls": len(item_db.find_one.await_args_list),
+                "sorts": [json.loads(json.dumps(sort)) for sort in cursor.sorts[:1]],
+                "pages": pages,
+            }
+        )
     return cases
 
 

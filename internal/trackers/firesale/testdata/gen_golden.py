@@ -57,7 +57,9 @@ def main() -> None:
         cases.append(
             {
                 "name": name,
-                "sales": [{"item_id": item_id, "sale": sale} for item_id, sale in sales],
+                "sales": [
+                    {"item_id": item_id, "sale": sale} for item_id, sale in sales
+                ],
                 "alerts": [
                     {
                         "channel_id": alert.channel_id,

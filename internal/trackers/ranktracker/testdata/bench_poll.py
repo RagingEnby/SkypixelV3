@@ -67,7 +67,10 @@ async def one_poll(before: dict, body: bytes) -> tuple[float, int, int]:
     with (
         patch.object(cog, "do_watchlist", new_callable=AsyncMock),
         patch.object(
-            ranktracker.http, "get_json", new_callable=AsyncMock, side_effect=lambda *a, **k: json.loads(body)
+            ranktracker.http,
+            "get_json",
+            new_callable=AsyncMock,
+            side_effect=lambda *a, **k: json.loads(body),
         ),
         patch.object(ranktracker, "edit_stat_channels", new_callable=AsyncMock),
         patch.object(ranktracker, "RANK_LIST_CACHE", None),
