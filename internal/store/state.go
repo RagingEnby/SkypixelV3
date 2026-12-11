@@ -93,6 +93,11 @@ func (s *State[V]) Len() int { return s.Data().Len() }
 
 // SetLocal changes one key in memory without saving, like assigning to a
 // Python TrackerState key.
+//
+// Call SetLocal only during setup, before any other goroutine can use the
+// State. It does not take saveMu, so a save running at the same time (such
+// as SetAndSave) can copy the data before the change and then replace it,
+// and the change is lost.
 func (s *State[V]) SetLocal(key string, value V) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

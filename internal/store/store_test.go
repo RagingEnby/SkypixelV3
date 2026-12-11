@@ -451,6 +451,50 @@ func TestDueAlertsReadPythonWrittenRows(t *testing.T) {
 	}
 }
 
+func TestDueAlertsSkipsAndKillsARowWithABadPayload(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "skypixel.db")
+	db, logs := openDB(t, path, "")
+	conn, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	if _, err := conn.Exec(`INSERT INTO outbox (id, tracker, channel_id, thread_id, payload, attempts, next_try, created_at)
+		VALUES (1, 'version', 5, NULL, '{"content": "a", "embeds": []}', 0, 1.0, 1.0),
+		       (2, 'version', 5, NULL, 'not json', 3, 1.0, 1.0),
+		       (3, 'version', 6, NULL, '{"content": "b", "embeds": []}', 0, 1.0, 1.0)`); err != nil {
+		t.Fatal(err)
+	}
+	due, err := db.DueAlerts(ctx, math.Inf(1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(due) != 2 || due[0].ID != 1 || due[1].ID != 3 {
+		t.Fatalf("due = %+v", due)
+	}
+	logged := logs.messages(slog.LevelError)
+	if len(logged) != 1 || !strings.Contains(logged[0], "alert 2") {
+		t.Fatalf("errors = %q", logged)
+	}
+	var dead, attempts int
+	var sentAt sql.NullFloat64
+	if err := conn.QueryRow("SELECT dead, attempts, sent_at FROM outbox WHERE id = 2").Scan(&dead, &attempts, &sentAt); err != nil {
+		t.Fatal(err)
+	}
+	if dead != 1 || attempts != 3 || sentAt.Valid {
+		t.Fatalf("row 2 dead=%d attempts=%d sent_at=%v", dead, attempts, sentAt)
+	}
+	// The dead row is not read again, so it logs no second error.
+	again, err := db.DueAlerts(ctx, math.Inf(1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(again) != 2 || len(logs.messages(slog.LevelError)) != 1 {
+		t.Fatalf("again = %+v, errors = %q", again, logs.messages(slog.LevelError))
+	}
+}
+
 func TestOutboxUpdates(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "skypixel.db")

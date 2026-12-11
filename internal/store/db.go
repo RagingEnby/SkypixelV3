@@ -621,35 +621,59 @@ func encodeState(state any) (string, error) {
 
 // DueAlerts returns unsent alerts whose next try is at or before now, oldest
 // first. Pass math.Inf(1) to ignore retry delays.
+//
+// A row whose payload cannot be decoded is left out. DueAlerts logs an error
+// that names the row's id and marks the row dead, so one bad row cannot stop
+// every other alert from being sent.
 func (db *DB) DueAlerts(ctx context.Context, now float64) ([]PendingAlert, error) {
+	alerts, bad, err := db.readDueAlerts(ctx, now)
+	if err != nil {
+		return nil, err
+	}
+	// The read has closed its rows, so these writes do not wait on it.
+	for _, alert := range bad {
+		if err := db.MarkDead(ctx, alert.ID, alert.Attempts); err != nil {
+			// The row stays unsent, and the next read skips it again.
+			db.logger.Error(fmt.Sprintf("Cannot mark alert %d dead.", alert.ID), "error", err)
+		}
+	}
+	return alerts, nil
+}
+
+// readDueAlerts returns the due alerts whose payload decodes, and the due
+// alerts whose payload does not.
+func (db *DB) readDueAlerts(ctx context.Context, now float64) ([]PendingAlert, []PendingAlert, error) {
 	rows, err := db.sql.QueryContext(ctx,
 		"SELECT id, channel_id, thread_id, payload, attempts, created_at FROM outbox "+
 			"WHERE sent_at IS NULL AND dead = 0 AND next_try <= ? ORDER BY id", now)
 	if err != nil {
-		return nil, fmt.Errorf("read due alerts: %w", err)
+		return nil, nil, fmt.Errorf("read due alerts: %w", err)
 	}
 	defer rows.Close()
 	var alerts []PendingAlert
+	var bad []PendingAlert
 	for rows.Next() {
 		var alert PendingAlert
 		var threadID sql.NullInt64
 		var body string
 		if err := rows.Scan(&alert.ID, &alert.ChannelID, &threadID, &body, &alert.Attempts, &alert.CreatedAt); err != nil {
-			return nil, fmt.Errorf("read due alerts: %w", err)
+			return nil, nil, fmt.Errorf("read due alerts: %w", err)
 		}
 		alert.ThreadID = threadID.Int64
 		var message payload
 		if err := json.Unmarshal([]byte(body), &message); err != nil {
-			return nil, fmt.Errorf("read the payload of alert %d: %w", alert.ID, err)
+			db.logger.Error(fmt.Sprintf("Cannot read the payload of alert %d, so it will not be sent.", alert.ID), "error", err)
+			bad = append(bad, alert)
+			continue
 		}
 		alert.Content = message.Content
 		alert.Embeds = message.Embeds
 		alerts = append(alerts, alert)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("read due alerts: %w", err)
+		return nil, nil, fmt.Errorf("read due alerts: %w", err)
 	}
-	return alerts, nil
+	return alerts, bad, nil
 }
 
 func (db *DB) update(ctx context.Context, query string, args ...any) error {

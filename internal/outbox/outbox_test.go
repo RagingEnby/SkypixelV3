@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -481,6 +482,40 @@ func TestBadSavedEmbedBacksOffLikeAFailedSend(t *testing.T) {
 	}
 	if len(h.discord.Attempts()) != 0 || len(h.logs.Messages(slog.LevelError)) != 1 {
 		t.Fatalf("attempts %d errors %q", len(h.discord.Attempts()), h.logs.Messages(slog.LevelError))
+	}
+}
+
+func TestUnreadablePayloadIsDeadAndOtherAlertsStillSend(t *testing.T) {
+	h := newHarness(t)
+	h.save(embeds.MakeAlert(1, text("first"), 0), embeds.MakeAlert(1, text("second"), 0), embeds.MakeAlert(1, text("third"), 0))
+	conn, err := sql.Open("sqlite", h.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	var badID int64
+	if err := conn.QueryRow(`SELECT id FROM outbox ORDER BY id LIMIT 1 OFFSET 1`).Scan(&badID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec(`UPDATE outbox SET payload = '{"content": ' WHERE id = ?`, badID); err != nil {
+		t.Fatal(err)
+	}
+	h.mustFlush(true)
+	if got := h.rows(); !reflect.DeepEqual(got, []row{{1, 0, 0, true, false}, {1, 0, 0, false, true}, {1, 0, 0, true, false}}) {
+		t.Fatalf("rows %+v", got)
+	}
+	sent := h.discord.Sent()
+	if len(sent) != 2 || sent[0].Message.Content != "first" || sent[1].Message.Content != "third" {
+		t.Fatalf("sent %+v", sent)
+	}
+	logged := h.logs.Messages(slog.LevelError)
+	if len(logged) != 1 || !strings.Contains(logged[0], fmt.Sprintf("alert %d", badID)) {
+		t.Fatalf("errors %q", logged)
+	}
+	// The next pass neither reads the dead row nor logs it again.
+	h.mustFlush(true)
+	if len(h.discord.Sent()) != 2 || len(h.logs.Messages(slog.LevelError)) != 1 {
+		t.Fatalf("sent %d errors %q", len(h.discord.Sent()), h.logs.Messages(slog.LevelError))
 	}
 }
 
