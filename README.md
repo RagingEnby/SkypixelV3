@@ -31,6 +31,28 @@ uv run pyright
 uv run python -W error::ResourceWarning -m unittest discover -s tests -t .
 ```
 
+# The Go port
+`cmd/skypixel` and `internal/` hold a Go port of the bot. It behaves the same as the Python bot and needs Go 1.26.8 or newer.
+
+Build it from the repo root:
+```sh
+go build -o bin/skypixel ./cmd/skypixel
+```
+Do not use `-o skypixel`. The `skypixel/` Python folder already has that name, so Go would put the binary inside it.
+
+Run `bin/skypixel` from the repo root. It reads the same `.env` file and the same variables as the Python bot: `SKYPIXEL_BOT_TOKEN`, `SKYPIXEL_MONGODB_URI`, `SKYPIXEL_STORAGE_DIR`, `SKYPIXEL_API_URL`, and `SKYPIXEL_SUBSCRIPTIONS`. The `muted` file works the same way.
+
+The Go port reads and writes the same storage folder as the Python bot, including `skypixel.db`, `items.json`, and the logs. Never run the two at the same time on one storage folder. Stop one before you start the other.
+
+Checks:
+```sh
+gofmt -l .
+go vet ./...
+go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+go test -race -count=1 ./...
+```
+`gofmt -l .` should print nothing.
+
 # History
 - SkypixelV1 was HORRIBLY coded with abysmal performance, near constant crashes, and a level beyond spaghetti code.
 - SkypixelV2 was never finished as I lost interest before finishing it. Then, upon coming back to it, I realized just how bad the code was again!
