@@ -2,7 +2,6 @@ package bot
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"sync"
@@ -139,8 +138,10 @@ func (r *pollerRunner) pollOnce(ctx context.Context) (delay time.Duration, err e
 	return r.poller.Poll(ctx)
 }
 
-// close stops the loop, waits for it, then releases the poller's resources.
-// Later calls do nothing.
+// close stops the loop, waits for it, then releases the poller's resources,
+// as PollingCog.close awaited the cancelled task before close_resources.
+// When ctx ends first, Poll may still be using the resources, so close
+// returns the error and leaves them open. Later calls do nothing.
 func (r *pollerRunner) close(ctx context.Context) error {
 	r.mu.Lock()
 	if r.closed {
@@ -151,18 +152,16 @@ func (r *pollerRunner) close(ctx context.Context) error {
 	cancel, done := r.cancel, r.done
 	r.cancel, r.done = nil, nil
 	r.mu.Unlock()
-	var waitErr error
 	if cancel != nil {
 		cancel()
 		select {
 		case <-done:
 		case <-ctx.Done():
-			waitErr = fmt.Errorf("the %s poll did not stop: %w", r.poller.Name(), ctx.Err())
+			return fmt.Errorf("the %s poll did not stop: %w", r.poller.Name(), ctx.Err())
 		}
 	}
-	closeErr := func() (err error) {
+	return func() (err error) {
 		defer recoverError(&err)
 		return r.poller.Close(ctx)
 	}()
-	return errors.Join(waitErr, closeErr)
 }

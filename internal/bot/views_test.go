@@ -157,6 +157,90 @@ func TestOwnedViewTimeoutDisablesButtonsWithTheNewestToken(t *testing.T) {
 	}
 }
 
+// A slow page load in one press does not delay the acknowledgment of a
+// second press or the rejection of another user's press. disnake ran each
+// press as its own task, and the soul view defers before its page lock.
+// Discord fails an interaction that gets no response within 3 seconds.
+func TestASlowCallbackDoesNotDelayOtherPresses(t *testing.T) {
+	tb := newTestBot(t)
+	release := make(chan struct{})
+	started := make(chan string, 4)
+	button := &Button{Callback: func(ctx context.Context, inter *Interaction) error {
+		if err := inter.Defer(ctx, DeferOptions{}); err != nil {
+			return err
+		}
+		started <- inter.ID
+		// The database and Mojang lookups of a soul page.
+		<-release
+		return nil
+	}}
+	owner := tb.commandInteraction(t)
+	view, err := NewOwnedView(owner, button)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := owner.Reply(context.Background(), Message{Embeds: []*discordgo.MessageEmbed{{Title: "p"}}, View: view.View}); err != nil {
+		t.Fatal(err)
+	}
+	defer close(release)
+	tb.press(t, "200", "1", button.CustomID)
+	<-started
+	tb.press(t, "201", "1", button.CustomID)
+	tb.press(t, "202", "2", button.CustomID)
+	deadline := time.After(time.Second)
+	for {
+		acknowledged := len(tb.api.find("POST", "/interactions/201/tok201/callback")) > 0
+		rejected := len(tb.api.find("POST", "/interactions/202/tok202/callback")) > 0
+		if acknowledged && rejected {
+			return
+		}
+		select {
+		case <-tb.api.notify:
+		case <-deadline:
+			t.Fatalf("after 1s: second press acknowledged=%v, other user's press rejected=%v", acknowledged, rejected)
+		}
+	}
+}
+
+// The timeout handler still waits for a running callback, so OnTimeout and
+// a callback never change the view's buttons at the same time.
+func TestTheTimeoutWaitsForARunningCallback(t *testing.T) {
+	tb := newTestBot(t)
+	release := make(chan struct{})
+	started := make(chan struct{})
+	var running, overlap atomic.Bool
+	var timeouts atomic.Int32
+	button := &Button{Callback: func(context.Context, *Interaction) error {
+		running.Store(true)
+		close(started)
+		<-release
+		running.Store(false)
+		return nil
+	}}
+	view, err := NewView(button)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view.Timeout = 30 * time.Millisecond
+	view.OnTimeout = func(context.Context) {
+		overlap.Store(running.Load())
+		timeouts.Add(1)
+	}
+	tb.views.add(view, "")
+	tb.press(t, "600", "1", button.CustomID)
+	<-started
+	waitFor(t, "the view to time out", view.IsFinished)
+	time.Sleep(30 * time.Millisecond)
+	if timeouts.Load() != 0 {
+		t.Fatal("OnTimeout ran while the callback was running")
+	}
+	close(release)
+	waitFor(t, "OnTimeout", func() bool { return timeouts.Load() == 1 })
+	if overlap.Load() {
+		t.Fatal("OnTimeout overlapped the callback")
+	}
+}
+
 func TestEachPressRefreshesTheTimeout(t *testing.T) {
 	tb := newTestBot(t)
 	var timeouts atomic.Int32

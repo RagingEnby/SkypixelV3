@@ -139,11 +139,31 @@ func (f *fakeAPI) wait(t *testing.T, method, path string) apiRequest {
 	}
 }
 
+// lockedBuffer is a bytes.Buffer that goroutines can share.
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
 // testBot is a bot on a fake API with a temp storage directory.
 type testBot struct {
 	*Bot
 	api  *fakeAPI
 	logs *logtest.Recorder
+	// warnings is what the bot printed to stderr.
+	warnings *lockedBuffer
 }
 
 func newTestBot(t *testing.T) *testBot {
@@ -157,10 +177,12 @@ func newTestBot(t *testing.T) *testBot {
 	session.ShouldRetryOnRateLimit = false
 	session.MaxRestRetries = 0
 	logs, logger := logtest.New()
+	warnings := &lockedBuffer{}
 	b, err := New(context.Background(), Options{
 		Settings: config.Settings{BotToken: "test-token", StorageDir: t.TempDir()},
 		Logger:   logger,
 		Session:  session,
+		Warnings: warnings,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -168,7 +190,7 @@ func newTestBot(t *testing.T) *testBot {
 	b.readyDelay = 20 * time.Millisecond
 	b.closeServices = func(context.Context) []error { return nil }
 	t.Cleanup(func() { b.Close(context.Background()) })
-	return &testBot{Bot: b, api: api, logs: logs}
+	return &testBot{Bot: b, api: api, logs: logs, warnings: warnings}
 }
 
 // event feeds one gateway event to the bot as discordgo would.

@@ -10,8 +10,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
+	"os"
 	"path/filepath"
 	"runtime/debug"
 	"slices"
@@ -132,6 +134,9 @@ type Options struct {
 	// Session replaces the discordgo session, for tests. Nil makes one from
 	// the bot token.
 	Session *discordgo.Session
+	// Warnings receives disnake's command sync warnings, which Python's
+	// warnings module printed to stderr instead of a log. Nil is os.Stderr.
+	Warnings io.Writer
 }
 
 // ReadyHook runs each time the bot is ready.
@@ -175,6 +180,15 @@ type Bot struct {
 
 	root          *slog.Logger
 	discordLogger *slog.Logger
+	warnings      io.Writer
+
+	// gateway tracks the first connection's dials so a stalled handshake
+	// can be stopped.
+	gateway        gatewayConns
+	connectTimeout time.Duration
+	// newConnectBackoff returns the wait before each retry of the first
+	// connection. Tests replace it.
+	newConnectBackoff func() func() time.Duration
 
 	mu           sync.Mutex
 	commands     map[commandKey]*Command
@@ -267,6 +281,10 @@ func New(ctx context.Context, opts Options) (*Bot, error) {
 		return nil, err
 	}
 	deliverer := delivery.New(delivery.SessionDiscord{Session: session}, opts.Settings.StorageDir, root)
+	warnings := opts.Warnings
+	if warnings == nil {
+		warnings = os.Stderr
+	}
 	botCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	b := &Bot{
 		Session:        session,
@@ -279,6 +297,11 @@ func New(ctx context.Context, opts Options) (*Bot, error) {
 		Logger:         logging.Named(root, AppLoggerName),
 		root:           root,
 		discordLogger:  discordLogger,
+		warnings:       warnings,
+		connectTimeout: ConnectTimeout,
+		newConnectBackoff: func() func() time.Duration {
+			return newBackoff().delay
+		},
 		commands:       map[commandKey]*Command{},
 		commandHooks:   map[discordgo.ApplicationCommandType][]CommandHook{},
 		errorHooks:     map[discordgo.ApplicationCommandType][]CommandErrorHook{},
@@ -681,15 +704,28 @@ func (b *Bot) Login(ctx context.Context) error {
 }
 
 // Run logs in, connects, and serves until ctx ends, then closes the bot.
-// The session reconnects on its own after network errors.
+// The first connection retries like disnake's connect; after it, the
+// session reconnects on its own after network errors. When ctx ends during
+// the first connection, Run closes the bot and returns nil, as closing the
+// client ended disnake's connect loop.
 func (b *Bot) Run(ctx context.Context) error {
+	// disnake queued the command sync at login and held its lock from then
+	// until the sync ended, so no guild command looks unknown before the
+	// sync has cached what Discord has.
+	b.syncing.Store(true)
 	if err := b.Login(ctx); err != nil {
 		b.Close(context.WithoutCancel(ctx))
 		return err
 	}
-	if err := b.Session.Open(); err != nil {
+	if b.Session.Dialer != nil {
+		b.Session.Dialer = b.gateway.wrap(b.Session.Dialer)
+	}
+	if err := b.connect(ctx); err != nil {
 		b.Close(context.WithoutCancel(ctx))
-		return fmt.Errorf("connect to Discord: %w", err)
+		if ctx.Err() != nil {
+			return nil
+		}
+		return err
 	}
 	<-ctx.Done()
 	b.Close(context.WithoutCancel(ctx))

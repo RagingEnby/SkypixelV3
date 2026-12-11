@@ -434,3 +434,72 @@ func TestPollerCloseErrorIsLoggedAsACogFailure(t *testing.T) {
 		t.Fatal("a closed poller started")
 	}
 }
+
+// stuckPoller ignores ctx in Poll, like a driver call that does not honor
+// it, and records whether Close ran while a poll was still running.
+type stuckPoller struct {
+	polling   atomic.Bool
+	started   chan struct{}
+	release   chan struct{}
+	overlap   atomic.Bool
+	closeRuns atomic.Int32
+}
+
+func (p *stuckPoller) Name() string { return "StuckTrackerCog" }
+
+func (p *stuckPoller) Poll(context.Context) (time.Duration, error) {
+	p.polling.Store(true)
+	defer p.polling.Store(false)
+	close(p.started)
+	<-p.release
+	return 0, nil
+}
+
+func (p *stuckPoller) Close(context.Context) error {
+	p.closeRuns.Add(1)
+	p.overlap.Store(p.polling.Load())
+	return nil
+}
+
+// Python's PollingCog.close awaited the cancelled task before
+// close_resources. A poll that outlives the shutdown deadline keeps its
+// resources: close reports it and skips Close instead of closing them under
+// the running poll.
+func TestPollerCloseWaitsForAPollThatIgnoresCancel(t *testing.T) {
+	poller := &stuckPoller{started: make(chan struct{}), release: make(chan struct{})}
+	runner := newPollerRunner(poller, slog.Default())
+	runner.start(context.Background())
+	<-poller.started
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	err := runner.close(ctx)
+	close(poller.release)
+	if poller.overlap.Load() || poller.closeRuns.Load() != 0 {
+		t.Fatalf("Close ran %d times, during a poll: %v", poller.closeRuns.Load(), poller.overlap.Load())
+	}
+	if err == nil || err.Error() != "the StuckTrackerCog poll did not stop: context deadline exceeded" || !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("error %v", err)
+	}
+	if runner.close(context.Background()) != nil || poller.closeRuns.Load() != 0 {
+		t.Fatal("a second close did something")
+	}
+}
+
+// The bot logs a poll that did not stop as a cog that failed to close.
+func TestAStuckPollIsLoggedAsACogFailure(t *testing.T) {
+	tb := newTestBot(t)
+	poller := &stuckPoller{started: make(chan struct{}), release: make(chan struct{})}
+	defer close(poller.release)
+	tb.AddPoller(poller)
+	tb.dispatchReady()
+	<-poller.started
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	tb.Close(ctx)
+	if poller.closeRuns.Load() != 0 {
+		t.Fatal("Close ran during the poll")
+	}
+	if !hasMessage(tb.logs, slog.LevelError, "A cog failed to close.") {
+		t.Fatal("the stuck poll was not logged")
+	}
+}

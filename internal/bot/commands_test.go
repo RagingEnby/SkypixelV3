@@ -10,6 +10,7 @@ import (
 	"os"
 	"reflect"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -444,10 +445,23 @@ func TestSyncFailureIsAWarning(t *testing.T) {
 	tb.api.on("PUT /applications/5/commands", func(apiRequest) apiResponse {
 		return apiResponse{Status: 400, Body: map[string]any{"code": 50035, "message": "Invalid Form Body"}}
 	})
+	tb.api.on("GET /applications/5/guilds/9/commands", func(apiRequest) apiResponse { return apiResponse{Body: []any{}} })
+	tb.api.on("PUT /applications/5/guilds/9/commands", func(apiRequest) apiResponse {
+		return apiResponse{Status: 403, Body: map[string]any{"code": 50001, "message": "Missing Access"}}
+	})
+	if err := tb.AddCommand(&Command{Definition: &discordgo.ApplicationCommand{Name: "Execute", Type: discordgo.MessageApplicationCommand}, GuildIDs: []int64{9}}); err != nil {
+		t.Fatal(err)
+	}
 	tb.SyncCommands(context.Background())
-	lines := tb.logs.Lines(slog.LevelWarn)
-	if len(lines) != 1 || len(lines[0].Message) < len("Failed to overwrite global commands due to ") || lines[0].Message[:43] != "Failed to overwrite global commands due to " {
-		t.Fatalf("lines %+v", lines)
+	// Python's warnings module printed these to stderr, not to disnake.log.
+	if lines := tb.logs.Lines(slog.LevelWarn); len(lines) != 0 {
+		t.Fatalf("logged %+v", lines)
+	}
+	lines := strings.Split(strings.TrimSuffix(tb.warnings.String(), "\n"), "\n")
+	if len(lines) != 2 ||
+		!strings.HasPrefix(lines[0], "SyncWarning: Failed to overwrite global commands due to ") || !strings.Contains(lines[0], "Invalid Form Body") ||
+		!strings.HasPrefix(lines[1], "SyncWarning: Failed to overwrite commands in <Guild id=9> due to ") || !strings.Contains(lines[1], "Missing Access") {
+		t.Fatalf("stderr %q", tb.warnings.String())
 	}
 }
 

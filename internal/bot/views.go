@@ -203,10 +203,13 @@ type View struct {
 
 	id string
 
-	// callMu runs one item callback or timeout handler at a time, so a
-	// callback can change the view's items without racing another one.
-	// disnake ran them all on one event loop thread.
-	callMu sync.Mutex
+	// callMu keeps the timeout handler apart from item callbacks, so
+	// OnTimeout can change the items while no callback reads or changes
+	// them. Callbacks share it: disnake ran each press as its own task, so
+	// a second press is acknowledged while a slow one still runs. A
+	// callback that changes shared view state takes its own lock after it
+	// responds, as the Python page lock did.
+	callMu sync.RWMutex
 
 	mu      sync.Mutex
 	items   []Item
@@ -377,7 +380,10 @@ func (v *View) checkTimeout() {
 }
 
 // dispatchItem runs the item callback in its own goroutine, after the
-// timeout refresh and the check, like disnake's View._scheduled_task.
+// timeout refresh and the check, like disnake's View._scheduled_task. The
+// check runs without callMu, so another user's press is rejected while a
+// callback runs. The callback shares callMu with other callbacks and waits
+// only for a running OnTimeout.
 func (v *View) dispatchItem(b *Bot, item Item, inter *Interaction) {
 	v.mu.Lock()
 	if v.stopped {
@@ -393,8 +399,6 @@ func (v *View) dispatchItem(b *Bot, item Item, inter *Interaction) {
 		check := v.Check
 		v.mu.Unlock()
 		err := func() (err error) {
-			v.callMu.Lock()
-			defer v.callMu.Unlock()
 			defer recoverError(&err)
 			if check != nil {
 				allow, err := check(ctx, inter)
@@ -402,6 +406,8 @@ func (v *View) dispatchItem(b *Bot, item Item, inter *Interaction) {
 					return err
 				}
 			}
+			v.callMu.RLock()
+			defer v.callMu.RUnlock()
 			return item.call(ctx, inter)
 		}()
 		if err != nil {

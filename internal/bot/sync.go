@@ -362,7 +362,7 @@ func (b *Bot) SyncCommands(ctx context.Context) {
 	b.discordLogger.Debug(fmt.Sprintf("Application command synchronization:\nGLOBAL COMMANDS\n===============\n| Update is required: %s\n%s", pythonBool(diff.updateRequired()), diff.format()))
 	if diff.updateRequired() {
 		if err := b.overwriteGlobalCommands(ctx, diff.toSend()); err != nil {
-			b.discordLogger.Warn(fmt.Sprintf("Failed to overwrite global commands due to %s", err))
+			b.syncWarning(fmt.Sprintf("Failed to overwrite global commands due to %s", err))
 		}
 	}
 	for _, guildID := range guildOrder {
@@ -370,11 +370,20 @@ func (b *Bot) SyncCommands(ctx context.Context) {
 		b.discordLogger.Debug(fmt.Sprintf("Application command synchronization:\nCOMMANDS IN %d\n===============================\n| Update is required: %s\n%s", guildID, pythonBool(diff.updateRequired()), diff.format()))
 		if diff.updateRequired() {
 			if err := b.overwriteGuildCommands(ctx, guildID, diff.toSend()); err != nil {
-				b.discordLogger.Warn(fmt.Sprintf("Failed to overwrite commands in <Guild id=%d> due to %s", guildID, err))
+				b.syncWarning(fmt.Sprintf("Failed to overwrite commands in <Guild id=%d> due to %s", guildID, err))
 			}
 		}
 	}
 	b.discordLogger.Debug("Command synchronization task has finished")
+}
+
+// syncWarning prints a disnake SyncWarning to the warnings writer, which is
+// stderr. Python's warnings module printed it there and not to a log, as
+// "<file>:<line>: SyncWarning: <message>" and then the source line. The Go
+// text leaves out the Python file, line, and source line, which name a
+// disnake file this binary does not have.
+func (b *Bot) syncWarning(message string) {
+	_, _ = fmt.Fprintf(b.warnings, "SyncWarning: %s\n", message)
 }
 
 func pythonBool(value bool) string {
