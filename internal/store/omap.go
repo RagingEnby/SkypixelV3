@@ -123,7 +123,15 @@ func (m *Map[V]) MarshalJSON() ([]byte, error) {
 			}
 			trimNewline(&buf)
 			buf.WriteByte(':')
-			if err := encoder.Encode(m.values[key]); err != nil {
+			var value any = m.values[key]
+			if raw, ok := value.(json.RawMessage); ok {
+				// encoding/json rejects a raw NaN or Infinity, so they go
+				// through as markers. EncodePythonJSON turns them back.
+				if marked, found := markNonFinite(raw); found {
+					value = json.RawMessage(marked)
+				}
+			}
+			if err := encoder.Encode(value); err != nil {
 				return nil, fmt.Errorf("encode %q: %w", key, err)
 			}
 			trimNewline(&buf)
@@ -134,8 +142,12 @@ func (m *Map[V]) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON reads a JSON object and keeps its key order. A repeated key
-// keeps its first position and its last value, as json.loads does.
+// keeps its first position and its last value, as json.loads does. Bare
+// NaN, Infinity and -Infinity are accepted, as json.loads accepts them: a
+// json.RawMessage value keeps them as written. Other value types cannot
+// hold them and fail to decode.
 func (m *Map[V]) UnmarshalJSON(data []byte) error {
+	data, marked := markNonFinite(data)
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.UseNumber()
 	token, err := decoder.Token()
@@ -159,6 +171,11 @@ func (m *Map[V]) UnmarshalJSON(data []byte) error {
 		var value V
 		if err := decoder.Decode(&value); err != nil {
 			return fmt.Errorf("decode %q: %w", key, err)
+		}
+		if marked {
+			if raw, ok := any(&value).(*json.RawMessage); ok {
+				*raw = unmarkNonFinite(*raw)
+			}
 		}
 		m.Set(key, value)
 	}

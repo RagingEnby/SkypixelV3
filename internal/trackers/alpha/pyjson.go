@@ -6,7 +6,6 @@ import (
 	"errors"
 	"io"
 	"math/big"
-	"reflect"
 	"strconv"
 	"strings"
 
@@ -21,8 +20,9 @@ import (
 var null = json.RawMessage("null")
 
 // equalJSON reports whether two JSON values decode to equal Python values.
-// Numbers compare by value, so 1 equals 1.0 as in Python, and objects
-// compare without regard to key order.
+// Numbers compare by value as Python compares them: ints exactly, so
+// 9007199254740993 differs from 9007199254740992, 1 equals 1.0, and true
+// equals 1. Objects compare without regard to key order.
 func equalJSON(a, b json.RawMessage) bool {
 	if len(a) == 0 {
 		a = null
@@ -30,11 +30,95 @@ func equalJSON(a, b json.RawMessage) bool {
 	if len(b) == 0 {
 		b = null
 	}
-	var left, right any
-	if json.Unmarshal(a, &left) != nil || json.Unmarshal(b, &right) != nil {
+	left, leftErr := decodeExact(a)
+	right, rightErr := decodeExact(b)
+	if leftErr != nil || rightErr != nil {
 		return bytes.Equal(a, b)
 	}
-	return reflect.DeepEqual(left, right)
+	return pyEqual(left, right)
+}
+
+// decodeExact decodes one JSON value with its numbers kept as text.
+func decodeExact(raw json.RawMessage) (any, error) {
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	var value any
+	if err := decoder.Decode(&value); err != nil {
+		return nil, err
+	}
+	if _, err := decoder.Token(); !errors.Is(err, io.EOF) {
+		return nil, errUnexpectedToken
+	}
+	return value, nil
+}
+
+// pyEqual compares two values from decodeExact as Python's == compares
+// what json.loads returns.
+func pyEqual(a, b any) bool {
+	switch left := a.(type) {
+	case nil:
+		return b == nil
+	case string:
+		right, ok := b.(string)
+		return ok && left == right
+	case []any:
+		right, ok := b.([]any)
+		if !ok || len(left) != len(right) {
+			return false
+		}
+		for i := range left {
+			if !pyEqual(left[i], right[i]) {
+				return false
+			}
+		}
+		return true
+	case map[string]any:
+		right, ok := b.(map[string]any)
+		if !ok || len(left) != len(right) {
+			return false
+		}
+		for key, value := range left {
+			other, ok := right[key]
+			if !ok || !pyEqual(value, other) {
+				return false
+			}
+		}
+		return true
+	}
+	left, ok := exactNumber(a)
+	if !ok {
+		return false
+	}
+	right, ok := exactNumber(b)
+	return ok && left.Cmp(right) == 0
+}
+
+// exactNumber returns the exact value of a JSON number or bool, which Python
+// compares as the int 1 or 0. A float that is out of range reads as
+// infinity, as in Python.
+func exactNumber(value any) (*big.Float, bool) {
+	switch number := value.(type) {
+	case bool:
+		if number {
+			return big.NewFloat(1), true
+		}
+		return big.NewFloat(0), true
+	case json.Number:
+		text := string(number)
+		if !strings.ContainsAny(text, ".eE") {
+			integer, ok := new(big.Int).SetString(text, 10)
+			if !ok {
+				return nil, false
+			}
+			return new(big.Float).SetInt(integer), true
+		}
+		parsed, err := strconv.ParseFloat(text, 64)
+		if err != nil && !errors.Is(err, strconv.ErrRange) {
+			return nil, false
+		}
+		return new(big.Float).SetFloat64(parsed), true
+	}
+	return nil, false
 }
 
 // jsonText returns the value as text when it is a JSON string.

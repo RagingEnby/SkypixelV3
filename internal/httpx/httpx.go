@@ -29,9 +29,12 @@ const (
 	MaxRetryAfter time.Duration = 30 * time.Second
 	// APIConcurrency limits requests in flight to the RagingEnby API. The API
 	// rejects requests past 200 in flight across all clients.
-	APIConcurrency int           = 16
+	APIConcurrency int = 16
+	// Python's curl_cffi session used timeout=(10, 30). curl_cffi turns that
+	// into a 10 s connect timeout and a 40 s limit on the whole request
+	// (connect plus read), so the client here uses the same two limits.
 	connectTimeout time.Duration = 10 * time.Second
-	requestTimeout time.Duration = 30 * time.Second
+	readTimeout    time.Duration = 30 * time.Second
 	maxBodyBytes   int64         = 256 << 20
 )
 
@@ -105,28 +108,35 @@ type Client struct {
 // New returns a client. apiURL is the RagingEnby API base URL without a
 // trailing slash.
 func New(apiURL string, logger *slog.Logger) *Client {
+	return newClient(apiURL, logger, connectTimeout, readTimeout)
+}
+
+// newClient lets tests shorten the timeouts. connect limits opening a
+// connection. connect plus read limits the whole request, body included,
+// like curl's TIMEOUT_MS.
+func newClient(apiURL string, logger *slog.Logger, connect, read time.Duration) *Client {
 	if logger == nil {
 		logger = slog.Default()
 	}
 	return &Client{
 		apiURL:   strings.TrimRight(apiURL, "/"),
-		http2:    &http.Client{Transport: newTransport(true), Timeout: requestTimeout},
-		http1:    &http.Client{Transport: newTransport(false), Timeout: requestTimeout},
+		http2:    &http.Client{Transport: newTransport(true, connect), Timeout: connect + read},
+		http1:    &http.Client{Transport: newTransport(false, connect), Timeout: connect + read},
 		apiSlots: make(chan struct{}, APIConcurrency),
 		logger:   logger.With("component", "http"),
 		sleep:    sleepContext,
 	}
 }
 
-func newTransport(allowHTTP2 bool) *http.Transport {
+func newTransport(allowHTTP2 bool, connect time.Duration) *http.Transport {
 	transport := &http.Transport{
 		Proxy:                 http.ProxyFromEnvironment,
-		DialContext:           (&net.Dialer{Timeout: connectTimeout, KeepAlive: 30 * time.Second}).DialContext,
+		DialContext:           (&net.Dialer{Timeout: connect, KeepAlive: 30 * time.Second}).DialContext,
 		ForceAttemptHTTP2:     allowHTTP2,
 		MaxIdleConns:          256,
 		MaxIdleConnsPerHost:   64,
 		IdleConnTimeout:       90 * time.Second,
-		TLSHandshakeTimeout:   connectTimeout,
+		TLSHandshakeTimeout:   connect,
 		ExpectContinueTimeout: time.Second,
 	}
 	if !allowHTTP2 {
@@ -211,15 +221,15 @@ func (c *Client) Do(ctx context.Context, req Request) (*Response, error) {
 			if ctx.Err() != nil || attempt == attempts-1 {
 				return nil, err
 			}
-			c.logger.Warn("HTTP request failed, retrying.",
-				"method", method, "url", SafeURL(req.URL), "error", err, "next_attempt", attempt+2)
+			c.logger.Warn(fmt.Sprintf("HTTP %s %s failed with %s: %s. Retrying attempt %d.",
+				method, SafeURL(req.URL), errorTypeName(err), errorMessage(err), attempt+2))
 		} else {
 			c.logger.Info(fmt.Sprintf("%s %s %d", method, SafeURL(response.URL), response.Status))
 			if method != http.MethodGet || !slices.Contains(retryStatuses, response.Status) || attempt == attempts-1 {
 				return response, nil
 			}
-			if retryAfter, convErr := strconv.Atoi(response.Header.Get("Retry-After")); convErr == nil && retryAfter >= 0 {
-				delay = max(delay, min(time.Duration(retryAfter)*time.Second, MaxRetryAfter))
+			if retryAfter, ok := parseRetryAfter(response.Header.Get("Retry-After")); ok {
+				delay = max(delay, retryAfter)
 			}
 		}
 		if err := c.sleep(ctx, delay); err != nil {
@@ -257,14 +267,22 @@ func (c *Client) send(
 	if body != nil && httpReq.Header.Get("Content-Type") == "" {
 		httpReq.Header.Set("Content-Type", "application/json")
 	}
+	// curl_cffi without impersonation sends no User-Agent. An empty value
+	// tells net/http to leave the header out.
+	if _, ok := httpReq.Header["User-Agent"]; !ok {
+		httpReq.Header.Set("User-Agent", "")
+	}
 	httpResp, err := client.Do(httpReq)
 	if err != nil {
 		return nil, err
 	}
 	defer httpResp.Body.Close()
-	data, err := io.ReadAll(io.LimitReader(httpResp.Body, maxBodyBytes))
+	data, err := io.ReadAll(io.LimitReader(httpResp.Body, maxBodyBytes+1))
 	if err != nil {
 		return nil, fmt.Errorf("read response body: %w", err)
+	}
+	if int64(len(data)) > maxBodyBytes {
+		return nil, fmt.Errorf("read response body: %w", errBodyTooLarge)
 	}
 	return &Response{
 		Method: method,
@@ -305,6 +323,72 @@ func DecodeJSON[T any](response *Response) (T, error) {
 		return value, fmt.Errorf("decode %s: %w", SafeURL(response.URL), err)
 	}
 	return value, nil
+}
+
+var errBodyTooLarge = fmt.Errorf("the response body is larger than %d MiB", maxBodyBytes>>20)
+
+// parseRetryAfter reads a Retry-After header the way Python's
+// value.isdigit() check did: only ASCII digits, no sign or spaces. A number
+// too large for an int is capped like any other large value.
+func parseRetryAfter(value string) (time.Duration, bool) {
+	if value == "" {
+		return 0, false
+	}
+	for i := range len(value) {
+		if value[i] < '0' || value[i] > '9' {
+			return 0, false
+		}
+	}
+	seconds, err := strconv.ParseInt(value, 10, 64)
+	if err != nil || seconds > int64(MaxRetryAfter/time.Second) {
+		return MaxRetryAfter, true
+	}
+	return time.Duration(seconds) * time.Second, true
+}
+
+// errorTypeName names err after the curl_cffi exception class Python would
+// have raised for the same failure, for the retry warning. curl_cffi maps
+// curl error codes to classes in requests/exceptions.py (CODE2ERROR).
+func errorTypeName(err error) string {
+	var netErr net.Error
+	var dnsErr *net.DNSError
+	var certErr *tls.CertificateVerificationError
+	var recordErr tls.RecordHeaderError
+	var alertErr tls.AlertError
+	var opErr *net.OpError
+	switch {
+	case errors.As(err, &netErr) && netErr.Timeout():
+		// curl reports connect and read timeouts as code 28.
+		return "Timeout"
+	case errors.As(err, &dnsErr):
+		return "DNSError"
+	case errors.As(err, &certErr):
+		return "CertificateVerifyError"
+	case errors.As(err, &recordErr), errors.As(err, &alertErr):
+		return "SSLError"
+	case errors.As(err, &opErr) && opErr.Op == "proxyconnect":
+		return "ProxyError"
+	case errors.As(err, &opErr), errors.Is(err, io.EOF):
+		// Refused, reset, and closed connections. curl's codes 7, 52, 55
+		// and 56 all map to ConnectionError.
+		return "ConnectionError"
+	case errors.Is(err, io.ErrUnexpectedEOF):
+		return "IncompleteRead"
+	case strings.Contains(err.Error(), "stream error"):
+		// net/http keeps its HTTP/2 stream error type private.
+		return "HTTPError"
+	}
+	return "RequestException"
+}
+
+// errorMessage drops net/http's `Get "url":` prefix, which holds the full
+// URL with its query string. Python's curl messages do not name the URL.
+func errorMessage(err error) string {
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		return urlErr.Err.Error()
+	}
+	return err.Error()
 }
 
 func sleepContext(ctx context.Context, d time.Duration) error {

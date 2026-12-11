@@ -288,6 +288,18 @@ func TestEqualJSON(t *testing.T) {
 		{`"1"`, `1`, false},
 		{`[1,2]`, `[2,1]`, false},
 		{``, `null`, true},
+		// Python compares ints exactly. Found in the phase 3 review.
+		{`9007199254740993`, `9007199254740992`, false},
+		{`9007199254740993`, `9007199254740992.0`, false},
+		{`123456789012345678901234567890`, `123456789012345678901234567890`, true},
+		{`true`, `1`, true},
+		{`false`, `0.0`, true},
+		{`true`, `"true"`, false},
+		{`1e400`, `2e400`, true},
+		{`[1,true]`, `[1.0,1]`, true},
+		{`{"a":{"b":[1]}}`, `{"a":{"b":[1.0]}}`, true},
+		{`{"a":1}`, `{"a":1,"b":2}`, false},
+		{`null`, `0`, false},
 	}
 	for _, test := range tests {
 		if got := equalJSON(json.RawMessage(test.a), json.RawMessage(test.b)); got != test.want {

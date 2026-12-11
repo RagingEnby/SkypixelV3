@@ -193,11 +193,21 @@ func number(fields map[string]json.RawMessage, key string) (int64, error) {
 }
 
 func lines(raw json.RawMessage, key string) ([]string, error) {
-	var values []string
+	invalid := &ResponseError{Message: fmt.Sprintf("The job %s is not a list of text.", key)}
+	// Pointers tell JSON null apart from text. Python accepted only str
+	// entries.
+	var values []*string
 	if len(raw) == 0 || raw[0] != '[' || json.Unmarshal(raw, &values) != nil {
-		return nil, &ResponseError{Message: fmt.Sprintf("The job %s is not a list of text.", key)}
+		return nil, invalid
 	}
-	return values, nil
+	result := make([]string, len(values))
+	for i, value := range values {
+		if value == nil {
+			return nil, invalid
+		}
+		result[i] = *value
+	}
+	return result, nil
 }
 
 // Deps is what the tracker needs.

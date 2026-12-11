@@ -70,6 +70,8 @@ func TestGetZones(t *testing.T) {
 		{`{"zones": ["b", "a", "b"]}`, []string{"b", "a"}},
 		{`{"zones": []}`, []string{}},
 		{`{"zones": ["a", 1]}`, nil},
+		// A null entry is not text. Found in the phase 3 review.
+		{`{"zones": ["a", null]}`, nil},
 		{`{"zones": null}`, nil},
 		{`{}`, nil},
 		{`["a"]`, nil},

@@ -144,3 +144,90 @@ func TestRotatingFileKeepsThreeBackups(t *testing.T) {
 		t.Error("a fourth backup exists")
 	}
 }
+
+// After a failed rotation, Python's RotatingFileHandler drops that record
+// and opens the file again on the next one. Found in the phase 3 review.
+func TestRotateFailureRecovers(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root ignores the read-only folder")
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "bot.log")
+	r, err := OpenRotating(path, 50, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	var reported bytes.Buffer
+	r.errOut = &reported
+	first := strings.Repeat("a", 40) + "\n"
+	if _, err := r.Write([]byte(first)); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(dir, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	_, err = r.Write([]byte(strings.Repeat("b", 40) + "\n"))
+	if chmodErr := os.Chmod(dir, 0o755); chmodErr != nil {
+		t.Fatal(chmodErr)
+	}
+	if err == nil {
+		t.Fatal("the rotation in a read-only folder did not fail")
+	}
+	if !strings.HasPrefix(reported.String(), "--- Logging error ---\n") {
+		t.Errorf("the failure was not reported: %q", reported.String())
+	}
+	for range 3 {
+		if _, err := r.Write([]byte("c\n")); err != nil {
+			t.Fatalf("a write after the failed rotation failed: %v", err)
+		}
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := first + "c\nc\nc\n"; string(data) != want {
+		t.Errorf("bot.log = %q, want %q", data, want)
+	}
+}
+
+// Python 3.14 never rotates an empty file, so one line longer than
+// maxBytes goes into the current file.
+func TestRotatingFileKeepsALongLineInAnEmptyFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "test.log")
+	file, err := OpenRotating(path, 10, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	long := strings.Repeat("x", 20) + "\n"
+	if _, err := file.Write([]byte(long)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(path + ".1"); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("an empty file was rotated")
+	}
+	if _, err := file.Write([]byte("y\n")); err != nil {
+		t.Fatal(err)
+	}
+	backup, err := os.ReadFile(path + ".1")
+	if err != nil {
+		t.Fatalf("the full file was not rotated: %v", err)
+	}
+	if string(backup) != long {
+		t.Errorf("test.log.1 = %q, want %q", backup, long)
+	}
+}
+
+func TestRotatingFileRejectsWritesAfterClose(t *testing.T) {
+	file, err := OpenRotating(filepath.Join(t.TempDir(), "test.log"), 100, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := file.Write([]byte("x\n")); !errors.Is(err, os.ErrClosed) {
+		t.Fatalf("Write after Close = %v, want os.ErrClosed", err)
+	}
+}

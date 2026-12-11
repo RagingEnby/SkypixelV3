@@ -35,7 +35,9 @@ func ReadJSON(path string) (*Map[json.RawMessage], error) {
 	if err != nil {
 		return nil, err
 	}
-	if !utf8.Valid(data) || !json.Valid(data) {
+	// Python's json.loads accepts NaN and Infinity, so they are valid here.
+	marked, _ := markNonFinite(data)
+	if !utf8.Valid(data) || !json.Valid(marked) {
 		return nil, &Error{
 			Message: fmt.Sprintf("Cannot read JSON from %s. Repair the file before starting the bot.", path),
 			Err:     errInvalidJSON,
@@ -64,7 +66,9 @@ func WriteJSON(_ context.Context, path string, data any, indent int) error {
 var errInvalidJSON = errors.New("the file is not valid UTF-8 JSON")
 
 // EncodePythonJSON encodes data close to Python's json.dumps(data,
-// indent=indent): non-ASCII text as \u escapes, no HTML escaping, and no
+// indent=indent): strings escaped the way Python's ensure_ascii encoder
+// escapes them (see pythonText), so &, < and > stay as they are even inside
+// saved raw values, NaN and Infinity in raw values as bare tokens, and no
 // trailing newline. With indent 0 the output is compact, without the spaces
 // Python puts after separators. Readers parse both forms the same way.
 func EncodePythonJSON(data any, indent int) ([]byte, error) {
@@ -78,39 +82,7 @@ func EncodePythonJSON(data any, indent int) ([]byte, error) {
 		return nil, fmt.Errorf("encode JSON: %w", err)
 	}
 	trimNewline(&buf)
-	return asciiJSON(buf.Bytes()), nil
-}
-
-// asciiJSON escapes non-ASCII characters as Python's ensure_ascii does. JSON
-// text has non-ASCII bytes only inside strings, so a byte scan is enough.
-func asciiJSON(data []byte) []byte {
-	ascii := true
-	for _, b := range data {
-		if b >= utf8.RuneSelf {
-			ascii = false
-			break
-		}
-	}
-	if ascii {
-		return data
-	}
-	out := make([]byte, 0, len(data)+len(data)/4)
-	for len(data) > 0 {
-		r, size := utf8.DecodeRune(data)
-		data = data[size:]
-		if r < utf8.RuneSelf {
-			out = append(out, byte(r))
-			continue
-		}
-		if r > 0xFFFF {
-			r -= 0x10000
-			out = appendUnicodeEscape(out, 0xD800+(r>>10))
-			out = appendUnicodeEscape(out, 0xDC00+(r&0x3FF))
-			continue
-		}
-		out = appendUnicodeEscape(out, r)
-	}
-	return out
+	return pythonText(buf.Bytes()), nil
 }
 
 func appendUnicodeEscape(out []byte, r rune) []byte {

@@ -110,16 +110,21 @@ func GetZones(ctx context.Context, client *httpx.Client, url string) ([]string, 
 	if err := json.Unmarshal(data, &object); err != nil || object == nil {
 		return nil, errNoZones
 	}
-	var zones []string
+	// Pointers tell JSON null apart from text. Python accepted only str
+	// entries.
+	var zones []*string
 	if err := json.Unmarshal(object["zones"], &zones); err != nil || zones == nil {
 		return nil, errNoZones
 	}
 	seen := make(map[string]bool, len(zones))
-	unique := zones[:0]
+	unique := make([]string, 0, len(zones))
 	for _, zone := range zones {
-		if !seen[zone] {
-			seen[zone] = true
-			unique = append(unique, zone)
+		if zone == nil {
+			return nil, errNoZones
+		}
+		if !seen[*zone] {
+			seen[*zone] = true
+			unique = append(unique, *zone)
 		}
 	}
 	return unique, nil

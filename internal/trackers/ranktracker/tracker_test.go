@@ -120,6 +120,27 @@ func TestUnknownWatchedPlayerLogsAWarningNotAnError(t *testing.T) {
 	}
 }
 
+// In Python a null rankname is a ValueError: the scan logs it and keeps the
+// entry as it was. One null answer must not drop a watched player. Found in
+// the phase 3 review.
+func TestNullRanknameKeepsTheWatchedPlayer(t *testing.T) {
+	e := newEnv(t, envOptions{})
+	uuid := "0123456789abcdef0123456789abcdef"
+	entry := WatchEntry{Name: str("A"), AddedBy: id(1)}.WithRankName("§b[MVP+] A")
+	setWatchList(e, uuid, entry)
+	e.api.json(ranknamePath+uuid, `{"rankname": null}`)
+	e.logs.Reset()
+	if err := e.tracker.doWatchlist(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := e.tracker.watchList.Get(uuid); !ok || !reflect.DeepEqual(got, entry) {
+		t.Fatalf("entry %+v, %v; want it unchanged", got, ok)
+	}
+	if want := "Cannot update player " + uuid + " in the rank watchlist."; !slices.Contains(e.logs.Messages(slog.LevelError), want) {
+		t.Fatalf("errors %v; want %q", e.logs.Messages(slog.LevelError), want)
+	}
+}
+
 func TestOtherWatchlistErrorsAreLoggedAndTheScanGoesOn(t *testing.T) {
 	e := newEnv(t, envOptions{})
 	setWatchList(e, "first", legacy("old"), "second", legacy("old"))

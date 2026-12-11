@@ -234,6 +234,10 @@ func TestJobFieldChecks(t *testing.T) {
 		{`{"title":"a","listingId":1,"weCanOffer":[]}`, "'qualifications'"},
 		{`{"title":"a","listingId":1,"qualifications":[1],"weCanOffer":[]}`, "The job qualifications is not a list of text."},
 		{`{"title":"a","listingId":1,"qualifications":null,"weCanOffer":[]}`, "The job qualifications is not a list of text."},
+		// A null entry is not text. Found in the phase 3 review.
+		{`{"title":"a","listingId":1,"qualifications":["a",null],"weCanOffer":[]}`, "The job qualifications is not a list of text."},
+		{`{"title":"a","listingId":1,"qualifications":[],"responsibilities":[null],"weCanOffer":[]}`, "The job responsibilities is not a list of text."},
+		{`{"title":"a","listingId":1,"qualifications":[],"weCanOffer":["x",null]}`, "The job weCanOffer is not a list of text."},
 		{`{"title":"a","listingId":1,"qualifications":[],"responsibilities":"x","weCanOffer":[]}`, "The job responsibilities is not a list of text."},
 		{`{"title":"a","listingId":1,"qualifications":[]}`, "'weCanOffer'"},
 	}

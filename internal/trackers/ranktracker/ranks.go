@@ -191,11 +191,12 @@ func (r *Ranks) fetchRankname(ctx context.Context, identifier string) (string, e
 		}
 		return "", fmt.Errorf("decode %s: %w", httpx.SafeURL(response.URL), err)
 	}
-	var rankname string
-	if raw, ok := body["rankname"]; !ok || json.Unmarshal(raw, &rankname) != nil {
+	// A pointer tells JSON null apart from text. Python accepted only a str.
+	var rankname *string
+	if raw, ok := body["rankname"]; !ok || json.Unmarshal(raw, &rankname) != nil || rankname == nil {
 		return "", ErrBadRankname
 	}
-	return rankname, nil
+	return *rankname, nil
 }
 
 // RankCountList returns each rank's player count, largest first. Ranks with

@@ -103,6 +103,7 @@ func TestRanknameAnswers(t *testing.T) {
 	e.api.json(ranknamePath+"List", `["[VIP] List"]`)
 	e.api.json(ranknamePath+"NoKey", `{"name": "x"}`)
 	e.api.json(ranknamePath+"Number", `{"rankname": 5}`)
+	e.api.json(ranknamePath+"Null", `{"rankname": null}`)
 	e.api.json(ranknamePath+"Broken", `{"rankname": `)
 	ctx := context.Background()
 	if _, err := e.ranks.Rankname(ctx, "Missing"); !mojang.IsNotFound(err) {
@@ -111,7 +112,7 @@ func TestRanknameAnswers(t *testing.T) {
 	if _, err := e.ranks.Rankname(ctx, "Gone"); err == nil || mojang.IsNotFound(err) {
 		t.Errorf("410: %v", err)
 	}
-	for _, name := range []string{"List", "NoKey", "Number"} {
+	for _, name := range []string{"List", "NoKey", "Number", "Null"} {
 		if _, err := e.ranks.Rankname(ctx, name); !errors.Is(err, ErrBadRankname) {
 			t.Errorf("%s: %v", name, err)
 		}

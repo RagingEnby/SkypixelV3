@@ -381,6 +381,11 @@ func (f *fanout) WithGroup(name string) slog.Handler {
 // RotatingFile is an append-only file that rotates like Python's
 // RotatingFileHandler: before a write that would reach maxBytes, name.2
 // becomes name.3, name.1 becomes name.2, and name becomes name.1.
+//
+// A failed open or rotation drops that one write and reports it on stderr,
+// as Python's handleError does, and leaves the file closed. The next write
+// opens the file again, so a passing problem such as a full disk does not
+// stop file logging for good.
 type RotatingFile struct {
 	mu          sync.Mutex
 	path        string
@@ -388,11 +393,14 @@ type RotatingFile struct {
 	backupCount int
 	file        *os.File
 	size        int64
+	closed      bool
+	// errOut receives write errors. Tests replace it.
+	errOut io.Writer
 }
 
 // OpenRotating opens path for appending.
 func OpenRotating(path string, maxBytes int64, backupCount int) (*RotatingFile, error) {
-	r := &RotatingFile{path: path, maxBytes: maxBytes, backupCount: backupCount}
+	r := &RotatingFile{path: path, maxBytes: maxBytes, backupCount: backupCount, errOut: os.Stderr}
 	if err := r.open(); err != nil {
 		return nil, err
 	}
@@ -415,15 +423,27 @@ func (r *RotatingFile) open() error {
 }
 
 // Write appends p, rotating first when p would take the file to maxBytes.
+// After Close it returns os.ErrClosed.
 func (r *RotatingFile) Write(p []byte) (int, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.file == nil {
+	if r.closed {
 		return 0, os.ErrClosed
 	}
-	// Python compares the character count of the line. Most lines are
-	// ASCII, so the rune count keeps the same rotation points.
-	if r.maxBytes > 0 && r.size+int64(utf8.RuneCount(p)) >= r.maxBytes {
+	n, err := r.write(p)
+	if err != nil && r.errOut != nil {
+		_, _ = fmt.Fprintf(r.errOut, "--- Logging error ---\n%v\n", err)
+	}
+	return n, err
+}
+
+func (r *RotatingFile) write(p []byte) (int, error) {
+	if r.file == nil {
+		if err := r.open(); err != nil {
+			return 0, err
+		}
+	}
+	if r.shouldRotate(p) {
 		if err := r.rotate(); err != nil {
 			return 0, err
 		}
@@ -433,11 +453,30 @@ func (r *RotatingFile) Write(p []byte) (int, error) {
 	return n, err
 }
 
-func (r *RotatingFile) rotate() error {
-	if err := r.file.Close(); err != nil {
-		return fmt.Errorf("close log file: %w", err)
+// shouldRotate follows Python 3.14's shouldRollover. An empty file never
+// rotates, so one line longer than maxBytes still goes into it, and a path
+// that is not a regular file is never renamed.
+func (r *RotatingFile) shouldRotate(p []byte) bool {
+	if r.maxBytes <= 0 || r.size == 0 {
+		return false
 	}
+	// Python compares the character count of the line. Most lines are
+	// ASCII, so the rune count keeps the same rotation points.
+	if r.size+int64(utf8.RuneCount(p)) < r.maxBytes {
+		return false
+	}
+	info, err := os.Stat(r.path)
+	return err != nil || info.Mode().IsRegular()
+}
+
+// rotate leaves r.file nil when it fails, so the next write opens the file
+// again, as Python's emit does after a failed doRollover.
+func (r *RotatingFile) rotate() error {
+	closeErr := r.file.Close()
 	r.file = nil
+	if closeErr != nil {
+		return fmt.Errorf("close log file: %w", closeErr)
+	}
 	for i := r.backupCount - 1; i > 0; i-- {
 		source := r.path + "." + strconv.Itoa(i)
 		target := r.path + "." + strconv.Itoa(i+1)
@@ -464,6 +503,7 @@ func (r *RotatingFile) rotate() error {
 func (r *RotatingFile) Close() error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.closed = true
 	if r.file == nil {
 		return nil
 	}
