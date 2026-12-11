@@ -7,6 +7,8 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"github.com/RagingEnby/SkypixelV3/internal/safego"
 )
 
 func TestSharedRequestsShareOneCall(t *testing.T) {
@@ -88,6 +90,48 @@ func TestSharedRequestsShareTheError(t *testing.T) {
 		value, err := shared.Run(t.Context(), "key", func(context.Context) (string, error) { return "again", nil })
 		if err != nil || value != "again" {
 			t.Errorf("Run after a failure = %q, %v", value, err)
+		}
+	})
+}
+
+func TestSharedRequestsSharePanicsAsErrors(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		shared := NewSharedRequests[string]("test")
+		release := make(chan struct{})
+		fetch := func(context.Context) (string, error) {
+			<-release
+			panic("fetch failed")
+		}
+		type result struct {
+			value string
+			err   error
+		}
+		results := make(chan result, 2)
+		for range 2 {
+			go func() {
+				value, err := shared.Run(t.Context(), "key", fetch)
+				results <- result{value, err}
+			}()
+		}
+		synctest.Wait()
+		close(release)
+		for range 2 {
+			got := <-results
+			var panicked *safego.PanicError
+			if !errors.As(got.err, &panicked) || panicked.Value != "fetch failed" {
+				t.Errorf("err = %v, want the panic", got.err)
+			}
+			if got.value != "" {
+				t.Errorf("value = %q, want empty", got.value)
+			}
+		}
+		if got := shared.Len(); got != 0 {
+			t.Errorf("Len = %d after the panic, want 0", got)
+		}
+		// The panicked call is not kept, so the next caller runs a new one.
+		value, err := shared.Run(t.Context(), "key", func(context.Context) (string, error) { return "again", nil })
+		if err != nil || value != "again" {
+			t.Errorf("Run after a panic = %q, %v", value, err)
 		}
 	})
 }

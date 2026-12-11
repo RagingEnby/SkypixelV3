@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 
 	"github.com/RagingEnby/SkypixelV3/internal/nbt"
+	"github.com/RagingEnby/SkypixelV3/internal/safego"
 )
 
 // DefaultItemCacheSize is how many decoded items each generation of the item
@@ -154,20 +155,28 @@ func (t *Tracker) decodeItems(ctx context.Context, auctions []*auction, idKey st
 
 // parallel runs work for each index below n on up to GOMAXPROCS
 // goroutines. It stops at the first error or when ctx ends, and returns
-// that error.
+// that error. A panic in work counts as an error, a *safego.PanicError.
 func parallel(ctx context.Context, n int, work func(i int) error) error {
 	var next atomic.Int64
 	var failed atomic.Pointer[error]
 	var wg sync.WaitGroup
 	for range min(runtime.GOMAXPROCS(0), n) {
 		wg.Go(func() {
+			var err error
+			// Deferred calls run in reverse order, so Recover fills err
+			// before this call records it.
+			defer func() {
+				if err != nil {
+					failed.CompareAndSwap(nil, &err)
+				}
+			}()
+			defer safego.Recover(&err)
 			for ctx.Err() == nil && failed.Load() == nil {
 				i := int(next.Add(1)) - 1
 				if i >= n {
 					return
 				}
-				if err := work(i); err != nil {
-					failed.CompareAndSwap(nil, &err)
+				if err = work(i); err != nil {
 					return
 				}
 			}

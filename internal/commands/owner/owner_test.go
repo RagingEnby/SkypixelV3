@@ -20,6 +20,7 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/constants"
 	"github.com/RagingEnby/SkypixelV3/internal/delivery/deliverytest"
 	"github.com/RagingEnby/SkypixelV3/internal/logging/logtest"
+	"github.com/RagingEnby/SkypixelV3/internal/safego"
 )
 
 // fakeInteraction is a message command interaction.
@@ -185,6 +186,40 @@ func TestPanickingRunIsReported(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(inter.sent) != 1 || !strings.Contains(inter.sent[0].Content, "panic: boom") {
+		t.Errorf("sent %+v", inter.sent)
+	}
+}
+
+func TestBothReturnsPanicsAsErrors(t *testing.T) {
+	err := both(func() error { panic("first") }, func() error { return nil })
+	var panicked *safego.PanicError
+	if !errors.As(err, &panicked) || panicked.Value != "first" {
+		t.Fatalf("got %v, want the first call's panic", err)
+	}
+	err = both(func() error { panic("first") }, func() error { panic("second") })
+	if text := err.Error(); !strings.Contains(text, "panic: first") || !strings.Contains(text, "panic: second") {
+		t.Errorf("got %q, want both panics", text)
+	}
+}
+
+// panickingReactor panics on every reaction. The reaction runs on its own
+// goroutine, so before the fix the panic stopped the process.
+type panickingReactor struct{}
+
+func (panickingReactor) React(context.Context, string, string, string) error {
+	panic("react failed")
+}
+
+func TestPanickingReactionIsReturned(t *testing.T) {
+	command, _, _ := newCommand(RunnerFunc(func(context.Context, Call) error { return nil }), true)
+	command.reactor = panickingReactor{}
+	inter := &fakeInteraction{userID: constants.OwnerID, target: target("```py\nx\n```")}
+	err := command.Execute(context.Background(), inter)
+	var panicked *safego.PanicError
+	if !errors.As(err, &panicked) || panicked.Value != "react failed" {
+		t.Fatalf("got %v, want the reaction panic", err)
+	}
+	if len(inter.sent) != 1 || inter.sent[0].Content != "Code ran without errors." {
 		t.Errorf("sent %+v", inter.sent)
 	}
 }

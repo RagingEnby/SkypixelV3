@@ -16,6 +16,7 @@ import (
 
 	"github.com/RagingEnby/SkypixelV3/internal/httpx"
 	"github.com/RagingEnby/SkypixelV3/internal/mojang"
+	"github.com/RagingEnby/SkypixelV3/internal/safego"
 	"github.com/RagingEnby/SkypixelV3/internal/store"
 )
 
@@ -698,6 +699,51 @@ func TestFailedRenamesAreLogged(t *testing.T) {
 	}
 	if got := e.logs.Messages(slog.LevelError); !slices.Equal(got, []string{"Cannot rename a rank channel.", "Cannot rename a rank channel."}) {
 		t.Fatalf("logs %v", got)
+	}
+}
+
+func TestPanickingRenamesAreLoggedAsErrors(t *testing.T) {
+	channels := newFakeChannels(textChannel(1, "youtube-0"), textChannel(2, "youtube-0"))
+	channels.panics = "rename failed"
+	e := newEnv(t, envOptions{subs: rankSubs(section("youtube", channel(1, ""), channel(2, ""))), channels: channels})
+	counts := store.NewMap[int](1)
+	counts.Set("youtube", 3)
+	if err := e.tracker.editStatChannels(context.Background(), counts); err != nil {
+		t.Fatal(err)
+	}
+	lines := e.logs.Lines(slog.LevelError)
+	if len(lines) != 2 {
+		t.Fatalf("logs %v", e.logs.Messages(slog.LevelError))
+	}
+	for _, line := range lines {
+		var panicked *safego.PanicError
+		if line.Message != "Cannot rename a rank channel." || !errors.As(line.Error, &panicked) || panicked.Value != "rename failed" {
+			t.Errorf("line %q with error %v, want the rename panic", line.Message, line.Error)
+		}
+	}
+}
+
+// endedContext reports that it has ended but never closes Done, so a
+// rename starts while ctx.Err() is already set.
+type endedContext struct{ context.Context }
+
+func (endedContext) Err() error { return context.Canceled }
+
+// A panic is logged even after ctx ends, when a plain rename error would be
+// taken for the cancellation and dropped.
+func TestPanickingRenameIsLoggedAfterCancel(t *testing.T) {
+	channels := newFakeChannels(textChannel(1, "youtube-0"))
+	channels.panics = "rename failed"
+	e := newEnv(t, envOptions{subs: rankSubs(section("youtube", channel(1, ""))), channels: channels})
+	counts := store.NewMap[int](1)
+	counts.Set("youtube", 3)
+	if err := e.tracker.editStatChannels(endedContext{context.Background()}, counts); !errors.Is(err, context.Canceled) {
+		t.Fatalf("got %v, want context.Canceled", err)
+	}
+	lines := e.logs.Lines(slog.LevelError)
+	var panicked *safego.PanicError
+	if len(lines) != 1 || !errors.As(lines[0].Error, &panicked) {
+		t.Fatalf("logged %+v, want only the rename panic", lines)
 	}
 }
 

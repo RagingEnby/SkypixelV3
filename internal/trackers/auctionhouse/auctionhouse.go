@@ -29,6 +29,7 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/mojang"
 	"github.com/RagingEnby/SkypixelV3/internal/mongostore"
 	"github.com/RagingEnby/SkypixelV3/internal/nbt"
+	"github.com/RagingEnby/SkypixelV3/internal/safego"
 	"github.com/RagingEnby/SkypixelV3/internal/store"
 )
 
@@ -263,12 +264,12 @@ func (t *Tracker) uploadQueue(ctx context.Context) error {
 }
 
 // both runs two calls at once and waits for both, like Python's
-// finish_tasks.
+// finish_tasks. A panic in either call comes back as a *safego.PanicError.
 func both(first, second func() error) error {
 	var wg sync.WaitGroup
 	var secondErr error
-	wg.Go(func() { secondErr = second() })
-	firstErr := first()
+	wg.Go(func() { secondErr = safego.Call(second) })
+	firstErr := safego.Call(first)
 	wg.Wait()
 	return errors.Join(firstErr, secondErr)
 }
@@ -276,13 +277,20 @@ func both(first, second func() error) error {
 // Poll runs both scanners at once, uploads what they found, and saves the
 // cursors. It returns the wait until the next API update. A scanner error is
 // returned after the uploads and the save, so one failed scanner does not
-// hold back the other's work.
+// hold back the other's work. A panic in a scanner is returned as that
+// scanner's error.
 func (t *Tracker) Poll(ctx context.Context) (time.Duration, error) {
 	var activeDelay, endedDelay time.Duration
 	var activeErr, endedErr error
 	var wg sync.WaitGroup
-	wg.Go(func() { activeDelay, activeErr = t.scanActive(ctx) })
-	wg.Go(func() { endedDelay, endedErr = t.scanEnded(ctx) })
+	wg.Go(func() {
+		defer safego.Recover(&activeErr)
+		activeDelay, activeErr = t.scanActive(ctx)
+	})
+	wg.Go(func() {
+		defer safego.Recover(&endedErr)
+		endedDelay, endedErr = t.scanEnded(ctx)
+	})
 	wg.Wait()
 	if err := t.uploadQueue(ctx); err != nil {
 		if ctx.Err() != nil {
@@ -626,7 +634,8 @@ func (t *Tracker) auctionRules(record bson.D, item nbt.Compound) ([]*rule, *auct
 	return matched, info, nil
 }
 
-// runBuilds builds the alerts, up to alertConcurrency at a time.
+// runBuilds builds the alerts, up to alertConcurrency at a time. A panic in
+// a build becomes that build's error.
 func (t *Tracker) runBuilds(ctx context.Context, builds []*pendingBuild) {
 	slots := make(chan struct{}, alertConcurrency)
 	var wg sync.WaitGroup
@@ -639,6 +648,7 @@ func (t *Tracker) runBuilds(ctx context.Context, builds []*pendingBuild) {
 		}
 		wg.Go(func() {
 			defer func() { <-slots }()
+			defer safego.Recover(&build.err)
 			build.alerts, build.err = t.build(ctx, build.rule, build.info)
 		})
 	}

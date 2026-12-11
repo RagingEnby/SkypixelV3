@@ -11,6 +11,7 @@ import (
 	"go.mongodb.org/mongo-driver/v2/bson"
 
 	"github.com/RagingEnby/SkypixelV3/internal/httpx"
+	"github.com/RagingEnby/SkypixelV3/internal/safego"
 )
 
 const (
@@ -363,6 +364,9 @@ func (t *Tracker) activePages(ctx context.Context, first *Page, cursor int64) ([
 			fetches[n] = fetch
 			wg.Go(func() {
 				defer close(fetch.done)
+				// Recover runs before close, so the scan sees a panic as
+				// this page's error.
+				defer safego.Recover(&fetch.err)
 				fetch.page, fetch.err = t.source.Active(fetchCtx, n)
 			})
 		}

@@ -123,6 +123,8 @@ type fakeChannels struct {
 	renames  []rename
 	lookups  int
 	err      error
+	// panics, when set, is the value each rename panics with.
+	panics any
 	// inFlight and maxInFlight measure rename concurrency. block, when set,
 	// holds each rename until it is closed.
 	inFlight, maxInFlight int
@@ -156,6 +158,10 @@ func (f *fakeChannels) Channel(id int64) *discordgo.Channel {
 
 func (f *fakeChannels) RenameChannel(_ context.Context, id int64, name string) error {
 	f.mu.Lock()
+	if panics := f.panics; panics != nil {
+		f.mu.Unlock()
+		panic(panics)
+	}
 	f.inFlight++
 	f.maxInFlight = max(f.maxInFlight, f.inFlight)
 	block := f.block

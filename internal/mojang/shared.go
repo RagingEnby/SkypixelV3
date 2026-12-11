@@ -2,11 +2,10 @@ package mojang
 
 import (
 	"context"
-	"errors"
 	"sync"
-)
 
-var errInterrupted = errors.New("the shared request did not finish")
+	"github.com/RagingEnby/SkypixelV3/internal/safego"
+)
 
 // SharedRequests runs one request per key and shares its result with every
 // caller that asks for the same key while it runs.
@@ -78,8 +77,9 @@ func (s *SharedRequests[T]) Run(
 func (s *SharedRequests[T]) run(
 	ctx context.Context, key string, call *sharedCall[T], fn func(ctx context.Context) (T, error),
 ) {
-	// The deferred calls also run when fn panics, so no waiter is left
-	// blocked while the panic unwinds.
+	// Deferred calls run in reverse order. If fn panics, Recover first
+	// stores the panic as call.err, and only then is the key freed and
+	// call.done closed, so every waiter gets the error.
 	defer close(call.done)
 	defer func() {
 		s.mu.Lock()
@@ -88,9 +88,7 @@ func (s *SharedRequests[T]) run(
 		}
 		s.mu.Unlock()
 	}()
-	// A waiter that wakes up while a panic in fn unwinds sees this error
-	// instead of a zero value with no error.
-	call.err = errInterrupted
+	defer safego.Recover(&call.err)
 	call.value, call.err = fn(ctx)
 }
 

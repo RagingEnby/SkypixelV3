@@ -33,6 +33,7 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/mojang"
 	"github.com/RagingEnby/SkypixelV3/internal/mongostore"
 	"github.com/RagingEnby/SkypixelV3/internal/outbox"
+	"github.com/RagingEnby/SkypixelV3/internal/safego"
 	"github.com/RagingEnby/SkypixelV3/internal/store"
 	"github.com/RagingEnby/SkypixelV3/internal/subscriptions"
 )
@@ -433,15 +434,10 @@ func (b *Bot) goTask(name string, fn func(ctx context.Context) error) {
 	b.goEvent(name, fn)
 }
 
-// PanicError is a recovered panic from a handler or hook.
-type PanicError struct {
-	Value any // the value passed to panic, of any type
-	Stack []byte
-}
-
-func (e *PanicError) Error() string {
-	return fmt.Sprintf("panic: %v\n%s", e.Value, e.Stack)
-}
+// PanicError is a recovered panic from a handler, hook, or worker
+// goroutine. It is safego.PanicError, so the error formatters that look for
+// it also catch panics recovered outside this package.
+type PanicError = safego.PanicError
 
 // recoverError turns a panic into an error, as Python turned any exception
 // into a logged failure.

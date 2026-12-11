@@ -2,6 +2,7 @@ package ranktracker
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/bwmarrin/discordgo"
 
+	"github.com/RagingEnby/SkypixelV3/internal/safego"
 	"github.com/RagingEnby/SkypixelV3/internal/store"
 	"github.com/RagingEnby/SkypixelV3/internal/subscriptions"
 )
@@ -119,7 +121,11 @@ func (t *Tracker) editStatChannels(ctx context.Context, counts *store.Map[int]) 
 				return
 			}
 			defer func() { <-slots }()
-			if err := t.channels.RenameChannel(ctx, job.channelID, job.name); err != nil && ctx.Err() == nil {
+			// A panic in the rename is logged like a failed rename, even
+			// after ctx ends, so it is never hidden as a cancellation.
+			err := safego.Call(func() error { return t.channels.RenameChannel(ctx, job.channelID, job.name) })
+			var panicked *safego.PanicError
+			if err != nil && (ctx.Err() == nil || errors.As(err, &panicked)) {
 				t.logger.Error("Cannot rename a rank channel.", "error", err)
 			}
 		})

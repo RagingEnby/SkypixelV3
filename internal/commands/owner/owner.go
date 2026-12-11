@@ -24,6 +24,7 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/constants"
 	"github.com/RagingEnby/SkypixelV3/internal/embeds"
 	"github.com/RagingEnby/SkypixelV3/internal/logging"
+	"github.com/RagingEnby/SkypixelV3/internal/safego"
 )
 
 // LoggerName is the Python logger name of commands/owner.py.
@@ -228,12 +229,12 @@ func (c *Command) react(ctx context.Context, message *discordgo.Message, emoji s
 }
 
 // both runs two calls at once, like asyncio.gather, and returns their
-// errors.
+// errors. A panic in either call comes back as a *safego.PanicError.
 func both(first, second func() error) error {
 	var wg sync.WaitGroup
 	var firstErr error
-	wg.Go(func() { firstErr = first() })
-	secondErr := second()
+	wg.Go(func() { firstErr = safego.Call(first) })
+	secondErr := safego.Call(second)
 	wg.Wait()
 	return errors.Join(firstErr, secondErr)
 }
