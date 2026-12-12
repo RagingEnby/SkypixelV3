@@ -170,6 +170,10 @@ func (o *Outbox) retrySentMarks(ctx context.Context) error {
 func (o *Outbox) deliverAll(ctx context.Context, rows []store.PendingAlert) error {
 	for _, row := range rows {
 		if err := o.deliver(ctx, row); err != nil {
+			if errors.Is(err, delivery.ErrMuted) {
+				// Leave this row and the rest of its channel untouched.
+				return nil
+			}
 			return err
 		}
 	}
@@ -181,6 +185,9 @@ func (o *Outbox) deliver(ctx context.Context, row store.PendingAlert) error {
 	// dropped connection or a bad saved embed, as a failed send too, so the
 	// alert backs off and expires instead of blocking its channel.
 	result, sendErr := o.send(ctx, row)
+	if errors.Is(sendErr, delivery.ErrMuted) {
+		return sendErr
+	}
 	var permanent *delivery.PermanentError
 	permanentFailure := errors.As(sendErr, &permanent)
 	if sendErr != nil && !permanentFailure {
@@ -246,6 +253,7 @@ func (o *Outbox) send(ctx context.Context, row store.PendingAlert) (message *dis
 		Content:        content,
 		Embeds:         list,
 		RaisePermanent: true,
+		ReportMuted:    true,
 	})
 }
 

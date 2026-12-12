@@ -27,6 +27,9 @@ const LoggerName string = "skypixel.delivery"
 // MutedFile is the file in the storage directory that mutes Discord output.
 const MutedFile string = "muted"
 
+// ErrMuted tells the outbox no delivery was attempted.
+var ErrMuted = errors.New("Discord output is muted")
+
 // Discord is the part of the Discord client that channel sends use.
 // SessionDiscord adapts a discordgo session.
 type Discord interface {
@@ -158,6 +161,8 @@ type SendOptions struct {
 	// RaisePermanent returns a *PermanentError when an external server
 	// rejects the send, instead of nil.
 	RaisePermanent bool
+	// ReportMuted distinguishes a suppressed send from a failed attempt.
+	ReportMuted bool
 }
 
 // SendToChannel posts a message in a channel or one of its threads. It
@@ -167,6 +172,9 @@ type SendOptions struct {
 func (d *Deliverer) SendToChannel(ctx context.Context, channelID int64, opts SendOptions) (*discordgo.Message, error) {
 	threadID := opts.ThreadID
 	if d.Muted() {
+		if opts.ReportMuted {
+			return nil, ErrMuted
+		}
 		d.logger.Warn(fmt.Sprintf("Discord output is muted; suppressed message to channel %d (thread %s).", channelID, ThreadText(threadID)))
 		return nil, nil
 	}

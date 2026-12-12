@@ -688,3 +688,29 @@ func TestForbiddenInTheDevServerRetriesTheAlert(t *testing.T) {
 		t.Fatalf("attempts %d unsent %d", len(h.discord.Attempts()), h.unsent())
 	}
 }
+
+func TestMuteDuringFlushPreservesExpiredAlerts(t *testing.T) {
+	h := newHarness(t)
+	h.save(store.Alert{ChannelID: 1, Content: text("first")}, store.Alert{ChannelID: 1, Content: text("second")})
+	now := store.Now() + DefaultMaxAge + 1
+	h.outbox.Now = func() float64 { return now }
+	muteFile := filepath.Join(h.dir, delivery.MutedFile)
+	h.discord.OnSend(func(int64, *discordgo.MessageSend) (*discordgo.Message, error) {
+		if err := os.WriteFile(muteFile, nil, 0600); err != nil {
+			return nil, err
+		}
+		return &discordgo.Message{}, nil
+	})
+	h.mustFlush(true)
+	if rows := h.rows(); len(rows) != 2 || !rows[0].sent || rows[1].sent || rows[1].dead || rows[1].attempts != 0 {
+		t.Fatalf("unexpected rows after muting: %+v", rows)
+	}
+	h.discord.OnSend(nil)
+	if err := os.Remove(muteFile); err != nil {
+		t.Fatal(err)
+	}
+	h.mustFlush(true)
+	if rows := h.rows(); !rows[1].sent || len(h.discord.Sent()) != 2 {
+		t.Fatalf("unexpected rows after unmuting: %+v", rows)
+	}
+}
