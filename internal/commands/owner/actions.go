@@ -174,7 +174,7 @@ type action struct {
 }
 
 // Actions is the Runner for the Execute command. It runs a fixed list of
-// read-only actions instead of Python's exec(). None of them writes tracker
+// actions instead of Python's exec(). None of them writes tracker
 // state or sends to subscribed channels.
 type Actions struct {
 	deps    ActionDeps
@@ -230,7 +230,7 @@ func (a *Actions) Run(ctx context.Context, call Call) error {
 	if err != nil {
 		return err
 	}
-	return call.Interaction.Send(ctx, bot.Message{Content: output})
+	return call.Interaction.Send(ctx, bot.Message{Ephemeral: true, Content: output})
 }
 
 // Do runs one request and returns the message to send.

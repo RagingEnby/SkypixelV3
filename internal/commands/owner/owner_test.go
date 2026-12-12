@@ -25,11 +25,12 @@ import (
 
 // fakeInteraction is a message command interaction.
 type fakeInteraction struct {
-	userID   int64
-	target   *discordgo.Message
-	deferred int
-	mu       sync.Mutex
-	sent     []bot.Message
+	userID       int64
+	target       *discordgo.Message
+	deferred     int
+	privateDefer bool
+	mu           sync.Mutex
+	sent         []bot.Message
 	// marker is set by test runners, like the Python test's inter.marker.
 	marker int64
 }
@@ -44,7 +45,8 @@ func (f *fakeInteraction) Send(_ context.Context, msg bot.Message) error {
 	return nil
 }
 
-func (f *fakeInteraction) Defer(context.Context, bot.DeferOptions) error {
+func (f *fakeInteraction) Defer(_ context.Context, opts bot.DeferOptions) error {
+	f.privateDefer = opts.Ephemeral
 	f.deferred++
 	return nil
 }
@@ -96,8 +98,8 @@ func TestOwnerCommandChecksTheOwnerBeforeItRunsCode(t *testing.T) {
 	if len(inter.sent) != 1 || inter.sent[0].Embeds[0].Title != "Not Owner" {
 		t.Fatalf("sent %+v", inter.sent)
 	}
-	if inter.sent[0].Ephemeral {
-		t.Error("the error is private; Python sent it in public")
+	if !inter.sent[0].Ephemeral {
+		t.Error("owner checks must reply privately")
 	}
 	if inter.deferred != 0 || len(reactor.reactions) != 0 {
 		t.Errorf("deferred %d, reactions %q", inter.deferred, reactor.reactions)
@@ -128,7 +130,7 @@ func TestOwnerCommandRetainsItsExecutionContext(t *testing.T) {
 		t.Errorf("deferred %d times", inter.deferred)
 	}
 	// A successful run answers the deferred response.
-	if want := []bot.Message{{Content: "Code ran without errors."}}; !reflect.DeepEqual(inter.sent, want) {
+	if want := []bot.Message{{Ephemeral: true, Content: "Code ran without errors."}}; !reflect.DeepEqual(inter.sent, want) {
 		t.Errorf("sent %+v", inter.sent)
 	}
 	if want := []string{"1/2 " + SuccessEmoji}; !slices.Equal(reactor.reactions, want) {
@@ -147,7 +149,7 @@ func TestOwnerCommandSuccessSurvivesAFailedReaction(t *testing.T) {
 	if got := logs.Messages(slog.LevelWarn); !slices.Equal(got, []string{"Cannot react to the owner command message."}) {
 		t.Errorf("warnings %q", got)
 	}
-	if want := []bot.Message{{Content: "Code ran without errors."}}; !reflect.DeepEqual(inter.sent, want) {
+	if want := []bot.Message{{Ephemeral: true, Content: "Code ran without errors."}}; !reflect.DeepEqual(inter.sent, want) {
 		t.Errorf("sent %+v", inter.sent)
 	}
 }

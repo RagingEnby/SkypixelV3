@@ -3,7 +3,7 @@
 //
 // The Python command ran the message's text as Python code. Go has no eval,
 // so the message goes to a Runner. The bot uses Actions, which runs one of
-// a fixed list of read-only actions that the message names. With no runner
+// a fixed list of actions that the message names. With no runner
 // the command runs nothing and reports NoRunnerError the way Python
 // reported a failed run.
 package owner
@@ -172,11 +172,11 @@ func (c *Command) Definition() *bot.Command {
 // result with a reaction and a reply.
 func (c *Command) Execute(ctx context.Context, inter Interaction) error {
 	if !c.isOwner(inter.UserID()) {
-		return inter.Send(ctx, bot.Message{Embeds: []*discordgo.MessageEmbed{
+		return inter.Send(ctx, bot.Message{Ephemeral: true, Embeds: []*discordgo.MessageEmbed{
 			embeds.MakeError("Not Owner", "You must be the bot owner to use this command!"),
 		}})
 	}
-	if err := inter.Defer(ctx, bot.DeferOptions{}); err != nil {
+	if err := inter.Defer(ctx, bot.DeferOptions{Ephemeral: true}); err != nil {
 		return err
 	}
 	message := inter.TargetMessage()
@@ -190,7 +190,7 @@ func (c *Command) Execute(ctx context.Context, inter Interaction) error {
 		return both(
 			func() error { return c.react(ctx, message, FailureEmoji) },
 			func() error {
-				return inter.Send(ctx, bot.Message{Content: "Error while running code:\n```py\n" + lastRunes(trace(err), errorLimit) + "```"})
+				return inter.Send(ctx, bot.Message{Ephemeral: true, Content: "Error while running code:\n```py\n" + lastRunes(trace(err), errorLimit) + "```"})
 			},
 		)
 	}
@@ -198,7 +198,9 @@ func (c *Command) Execute(ctx context.Context, inter Interaction) error {
 	// failed after the code ran fine.
 	return both(
 		func() error { return c.react(ctx, message, SuccessEmoji) },
-		func() error { return inter.Send(ctx, bot.Message{Content: "Code ran without errors."}) },
+		func() error {
+			return inter.Send(ctx, bot.Message{Ephemeral: true, Content: "Code ran without errors."})
+		},
 	)
 }
 

@@ -78,7 +78,7 @@ func register(ctx context.Context, b *bot.Bot) (*wiring, error) {
 		w.cogs = append(w.cogs, c.name)
 	}
 	// Python's Execute ran the owner's code with exec(). The Go command runs
-	// a fixed list of read-only actions instead.
+	// a fixed list of named actions instead.
 	command, err := owner.Register(b, owner.NewActions(ownerActionDeps(b, time.Now())))
 	if err != nil {
 		return w, err

@@ -32,7 +32,9 @@ uv run python -W error::ResourceWarning -m unittest discover -s tests -t .
 ```
 
 # The Go port
-`cmd/skypixel` and `internal/` hold a Go port of the bot. It behaves the same as the Python bot and needs Go 1.26.8 or newer.
+`cmd/skypixel` and `internal/` hold a Go port of the bot. It needs Go 1.26.8 or newer.
+
+The Go bot’s owner-only `Execute` command accepts five actions in the dev server. Send `help`, `tracker-state <name>`, `reload-catalog`, `runtime`, or `servers` in a message and use `Execute` on it. Go does not run Python code. Replies are private to the caller. The original message and the bot’s reaction remain visible in the channel. `reload-catalog` can rewrite the cached `items.json`.
 
 Build it from the repo root:
 ```sh

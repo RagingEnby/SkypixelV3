@@ -145,7 +145,7 @@ func TestAnActionSendsItsOutputThenTheSuccessReply(t *testing.T) {
 	if err := command.Execute(context.Background(), inter); err != nil {
 		t.Fatal(err)
 	}
-	want := []bot.Message{{Content: "The bot is in 2 servers."}, {Content: "Code ran without errors."}}
+	want := []bot.Message{{Ephemeral: true, Content: "The bot is in 2 servers."}, {Ephemeral: true, Content: "Code ran without errors."}}
 	if !reflect.DeepEqual(inter.sent, want) {
 		t.Errorf("sent %+v", inter.sent)
 	}
@@ -340,5 +340,24 @@ func TestRegisterKeepsTheRunner(t *testing.T) {
 	actions := NewActions(ActionDeps{})
 	if command := New(Deps{Runner: actions}); command.Runner() != actions {
 		t.Error("the command lost its runner")
+	}
+}
+
+func TestExecuteKeepsStateAndErrorsPrivate(t *testing.T) {
+	actions := newActions(&fakeState{rows: map[string]string{"motd": `{"value":"private"}`}}, nil)
+	for _, text := range []string{"tracker-state motd", "tracker-state unknown"} {
+		command, _, _ := newCommand(actions, true)
+		inter := &fakeInteraction{userID: constants.OwnerID, target: target(text)}
+		if err := command.Execute(t.Context(), inter); err != nil {
+			t.Fatal(err)
+		}
+		if !inter.privateDefer || len(inter.sent) == 0 {
+			t.Fatalf("%s missing private defer or reply", text)
+		}
+		for _, msg := range inter.sent {
+			if !msg.Ephemeral {
+				t.Errorf("%s produced a public reply", text)
+			}
+		}
 	}
 }
