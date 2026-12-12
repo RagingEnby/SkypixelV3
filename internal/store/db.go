@@ -622,7 +622,7 @@ func encodeState(state any) (string, error) {
 // DueAlerts returns unsent alerts whose next try is at or before now, oldest
 // first. Pass math.Inf(1) to ignore retry delays.
 //
-// A row whose payload cannot be decoded is left out. DueAlerts logs an error
+// A row whose metadata or payload cannot be decoded is left out. DueAlerts logs an error
 // that names the row's id and marks the row dead, so one bad row cannot stop
 // every other alert from being sent.
 func (db *DB) DueAlerts(ctx context.Context, now float64) ([]PendingAlert, error) {
@@ -631,18 +631,17 @@ func (db *DB) DueAlerts(ctx context.Context, now float64) ([]PendingAlert, error
 		return nil, err
 	}
 	// The read has closed its rows, so these writes do not wait on it.
-	for _, alert := range bad {
-		if err := db.MarkDead(ctx, alert.ID, alert.Attempts); err != nil {
+	for _, id := range bad {
+		if err := db.update(ctx, "UPDATE outbox SET dead = 1 WHERE id = ?", id); err != nil {
 			// The row stays unsent, and the next read skips it again.
-			db.logger.Error(fmt.Sprintf("Cannot mark alert %d dead.", alert.ID), "error", err)
+			db.logger.Error(fmt.Sprintf("Cannot mark alert %d dead.", id), "error", err)
 		}
 	}
 	return alerts, nil
 }
 
-// readDueAlerts returns the due alerts whose payload decodes, and the due
-// alerts whose payload does not.
-func (db *DB) readDueAlerts(ctx context.Context, now float64) ([]PendingAlert, []PendingAlert, error) {
+// readDueAlerts separates valid alerts from the IDs of unreadable rows.
+func (db *DB) readDueAlerts(ctx context.Context, now float64) ([]PendingAlert, []int64, error) {
 	rows, err := db.sql.QueryContext(ctx,
 		"SELECT id, channel_id, thread_id, payload, attempts, created_at FROM outbox "+
 			"WHERE sent_at IS NULL AND dead = 0 AND next_try <= ? ORDER BY id", now)
@@ -651,19 +650,26 @@ func (db *DB) readDueAlerts(ctx context.Context, now float64) ([]PendingAlert, [
 	}
 	defer rows.Close()
 	var alerts []PendingAlert
-	var bad []PendingAlert
+	var bad []int64
 	for rows.Next() {
 		var alert PendingAlert
 		var threadID sql.NullInt64
 		var body string
 		if err := rows.Scan(&alert.ID, &alert.ChannelID, &threadID, &body, &alert.Attempts, &alert.CreatedAt); err != nil {
-			return nil, nil, fmt.Errorf("read due alerts: %w", err)
+			// SQLite permits text in integer columns. The primary key is
+			// scanned first, so a conversion error isolates just this row.
+			if alert.ID == 0 || rows.Err() != nil {
+				return nil, nil, fmt.Errorf("read due alerts: %w", err)
+			}
+			db.logger.Error(fmt.Sprintf("Cannot read the metadata of alert %d, so it will not be sent.", alert.ID), "error", err)
+			bad = append(bad, alert.ID)
+			continue
 		}
 		alert.ThreadID = threadID.Int64
 		var message payload
 		if err := json.Unmarshal([]byte(body), &message); err != nil {
 			db.logger.Error(fmt.Sprintf("Cannot read the payload of alert %d, so it will not be sent.", alert.ID), "error", err)
-			bad = append(bad, alert)
+			bad = append(bad, alert.ID)
 			continue
 		}
 		alert.Content = message.Content

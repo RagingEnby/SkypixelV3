@@ -886,3 +886,30 @@ func TestStateRejectsTrailingDataBeforeAnotherSave(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestBadMetadataDoesNotBlockOtherAlerts(t *testing.T) {
+	db, logs := openDB(t, filepath.Join(t.TempDir(), "skypixel.db"), "")
+	_, err := db.sql.Exec(`INSERT INTO outbox (tracker, channel_id, thread_id, payload, attempts, next_try, created_at)
+		VALUES ('a', 1, NULL, '{}', 0, 1, 1),
+		       ('a', 'bad', NULL, '{}', 3, 1, 1),
+		       ('a', 2, 'bad', '{}', 0, 1, 1),
+		       ('a', 2, NULL, '{}', 'bad', 1, 1),
+		       ('a', 2, NULL, '{}', 0, 1, 'bad'),
+		       ('a', 3, NULL, '{}', 0, 1, 1)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		due, err := db.DueAlerts(t.Context(), 2)
+		if err != nil || len(due) != 2 || due[0].ID != 1 || due[1].ID != 6 {
+			t.Fatalf("due alerts %v, error %v", due, err)
+		}
+	}
+	var dead int
+	if err := db.sql.QueryRow("SELECT count(*) FROM outbox WHERE dead = 1").Scan(&dead); err != nil {
+		t.Fatal(err)
+	}
+	if dead != 4 || len(logs.messages(slog.LevelError)) != 4 {
+		t.Fatalf("dead=%d, errors=%v", dead, logs.messages(slog.LevelError))
+	}
+}
