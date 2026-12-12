@@ -9,11 +9,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/bwmarrin/discordgo"
 	"github.com/gorilla/websocket"
 )
-
-// This file ports the first-connection half of disnake's Client.connect.
-// Reconnects after the first connection are discordgo's.
 
 // ConnectTimeout bounds one attempt to open the gateway connection, like the
 // 60 second wait_for around disnake's DiscordWebSocket.from_client.
@@ -98,7 +96,7 @@ func fatalCloseCode(code int) bool {
 	return false
 }
 
-// fatalConnectError returns the error that stops the first connection, or
+// fatalConnectError returns the error that stops connection attempts, or
 // nil when disnake would have retried. first is the first attempt; dialed
 // reports whether the attempt got as far as dialing the gateway.
 func fatalConnectError(err error, first bool, dialed bool) error {
@@ -158,8 +156,6 @@ func (b *backoff) delay() time.Duration {
 type gatewayConns struct {
 	mu sync.Mutex
 	// attempt is the running attempt's context, or nil between attempts.
-	// Dials outside an attempt are discordgo's own reconnects and pass
-	// through untracked.
 	attempt context.Context
 	conns   []net.Conn
 	dialed  bool
@@ -253,8 +249,7 @@ func (g *gatewayConns) end() bool {
 // before closing its connection. A gateway that answers finishes the
 // handshake in that time, so the bot closes the connection normally with
 // code 1000, as disnake did once it had sent IDENTIFY. Closing it at once
-// could break a session that Open had just finished, and discordgo would
-// then start its own reconnect.
+// could break a session that Open had just finished.
 const signalGrace = time.Second
 
 // openGateway runs one Session.Open. When the attempt takes longer than the
@@ -293,21 +288,34 @@ func (b *Bot) openGateway(ctx context.Context) (bool, error) {
 	return b.gateway.end(), err
 }
 
-// connect opens the first gateway connection the way disnake's
-// Client.connect did: each attempt has the connect timeout, and a failed
-// attempt waits an exponential backoff, logs "Attempting a reconnect in
-// N.NNs", and tries again. A failed request for the gateway URL on the first
-// attempt, a close code that a reconnect cannot fix, and the end of ctx stop
-// it.
-func (b *Bot) connect(ctx context.Context) error {
+// serveGateway keeps every Open under the same timeout and cancellation
+// rules. discordgo retains the session ID and sequence for RESUME, but its
+// automatic reconnect would hold the session lock indefinitely on a silent
+// socket, blocking Close.
+func (b *Bot) serveGateway(ctx context.Context) error {
+	disconnected := make(chan struct{}, 1)
+	remove := b.Session.AddHandler(func(_ *discordgo.Session, _ *discordgo.Disconnect) {
+		select {
+		case disconnected <- struct{}{}:
+		default:
+		}
+	})
+	defer remove()
+
 	delay := b.newConnectBackoff()
-	for first := true; ; first = false {
+	for first := true; ctx.Err() == nil; first = false {
 		dialed, err := b.openGateway(ctx)
-		if err == nil {
+		if ctx.Err() != nil {
 			return nil
 		}
-		if ctx.Err() != nil {
-			return ctx.Err()
+		// The heartbeat and reader can both report a disconnect.
+		if err == nil || errors.Is(err, discordgo.ErrWSAlreadyOpen) {
+			select {
+			case <-ctx.Done():
+				return nil
+			case <-disconnected:
+				continue
+			}
 		}
 		if fatal := fatalConnectError(err, first, dialed); fatal != nil {
 			return fatal
@@ -318,8 +326,9 @@ func (b *Bot) connect(ctx context.Context) error {
 		select {
 		case <-ctx.Done():
 			timer.Stop()
-			return ctx.Err()
+			return nil
 		case <-timer.C:
 		}
 	}
+	return nil
 }

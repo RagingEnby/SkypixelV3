@@ -404,3 +404,82 @@ func TestBackoffFollowsDisnake(t *testing.T) {
 		t.Fatalf("delay %v", delay)
 	}
 }
+
+// Drop an established session, then leave its first reconnect waiting for HELLO.
+func stallReconnect(t *testing.T, tb *testBot, next gatewayScript) (context.CancelFunc, <-chan error) {
+	t.Helper()
+	first := make(chan *websocket.Conn, 1)
+	g := startFakeGateway(t, func(c *websocket.Conn) {
+		first <- c
+		readyScript(c)
+	}, silentScript, next)
+	tb.connectTo(g, nil)
+	cancel, done := tb.runBot(t)
+	waitFor(t, "initial heartbeat", func() bool {
+		tb.Session.RLock()
+		defer tb.Session.RUnlock()
+		return tb.Session.DataReady
+	})
+	<-g.opened
+	_ = (<-first).Close()
+	select {
+	case <-g.opened:
+	case <-time.After(4 * time.Second):
+		t.Fatal("gateway did not reconnect")
+	}
+	return cancel, done
+}
+
+func TestShutdownStopsStalledReconnect(t *testing.T) {
+	for _, how := range []string{"signal", "close"} {
+		t.Run(how, func(t *testing.T) {
+			tb := newTestBot(t)
+			cancel, done := stallReconnect(t, tb, silentScript)
+			if how == "signal" {
+				cancel()
+			} else {
+				go tb.Close(context.Background())
+			}
+			if err := waitRun(t, done, signalGrace+2*time.Second); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestReconnectRetriesStalledHandshakeAndResumes(t *testing.T) {
+	tb := newTestBot(t)
+	tb.connectTimeout = 500 * time.Millisecond
+	tb.newConnectBackoff = func() func() time.Duration { return func() time.Duration { return 0 } }
+	resumed := make(chan struct{}, 1)
+	cancel, done := stallReconnect(t, tb, func(c *websocket.Conn) {
+		if c.WriteJSON(map[string]any{"op": 10, "d": map[string]any{"heartbeat_interval": 45000}}) != nil {
+			return
+		}
+		var frame struct {
+			Op int
+			D  struct {
+				Session string `json:"session_id"`
+				Seq     int
+			}
+		}
+		if c.ReadJSON(&frame) != nil || frame.Op != 6 || frame.D.Session != "session" || frame.D.Seq != 1 {
+			t.Error("expected RESUME for the previous session and sequence")
+			return
+		}
+		if c.WriteJSON(map[string]any{"op": 0, "s": 2, "t": "RESUMED", "d": map[string]any{}}) != nil {
+			return
+		}
+		resumed <- struct{}{}
+		silentScript(c)
+	})
+	select {
+	case <-resumed:
+	case <-time.After(4 * time.Second):
+		t.Fatal("gateway did not resume")
+	}
+	cancel()
+	if err := waitRun(t, done, 4*time.Second); err != nil {
+		t.Fatal(err)
+	}
+}

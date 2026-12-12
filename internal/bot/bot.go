@@ -240,8 +240,9 @@ type Bot struct {
 	tasksClosed bool
 	tasks       sync.WaitGroup
 
-	closeMu sync.Mutex
-	closed  atomic.Bool
+	closeMu     sync.Mutex
+	stopGateway context.CancelFunc
+	closed      atomic.Bool
 	// closeServices closes the shared clients. Tests replace it.
 	closeServices func(ctx context.Context) []error
 }
@@ -276,6 +277,7 @@ func New(ctx context.Context, opts Options) (*Bot, error) {
 	// The bot's own handler must see events in order. It starts a goroutine
 	// for each hook, as disnake starts a task for each listener.
 	session.SyncEvents = true
+	session.ShouldReconnectOnError = false // Run bounds every handshake, including resumes.
 
 	db, err := store.Open(ctx, filepath.Join(opts.Settings.StorageDir, DatabaseFile), opts.Settings.StorageDir, root)
 	if err != nil {
@@ -700,32 +702,29 @@ func (b *Bot) Login(ctx context.Context) error {
 }
 
 // Run logs in, connects, and serves until ctx ends, then closes the bot.
-// The first connection retries like disnake's connect; after it, the
-// session reconnects on its own after network errors. When ctx ends during
-// the first connection, Run closes the bot and returns nil, as closing the
-// client ended disnake's connect loop.
 func (b *Bot) Run(ctx context.Context) error {
+	b.closeMu.Lock()
+	if b.closed.Load() {
+		b.closeMu.Unlock()
+		return nil
+	}
+	ctx, stop := context.WithCancel(ctx)
+	b.stopGateway = stop
+	b.closeMu.Unlock()
+	defer b.Close(context.WithoutCancel(ctx))
+	defer stop()
+
 	// disnake queued the command sync at login and held its lock from then
 	// until the sync ended, so no guild command looks unknown before the
 	// sync has cached what Discord has.
 	b.syncing.Store(true)
 	if err := b.Login(ctx); err != nil {
-		b.Close(context.WithoutCancel(ctx))
 		return err
 	}
 	if b.Session.Dialer != nil {
 		b.Session.Dialer = b.gateway.wrap(b.Session.Dialer)
 	}
-	if err := b.connect(ctx); err != nil {
-		b.Close(context.WithoutCancel(ctx))
-		if ctx.Err() != nil {
-			return nil
-		}
-		return err
-	}
-	<-ctx.Done()
-	b.Close(context.WithoutCancel(ctx))
-	return nil
+	return b.serveGateway(ctx)
 }
 
 // Close shuts the bot down in the Python order: cog closes and pollers at
@@ -736,6 +735,9 @@ func (b *Bot) Close(ctx context.Context) {
 	defer b.closeMu.Unlock()
 	if b.closed.Swap(true) {
 		return
+	}
+	if b.stopGateway != nil {
+		b.stopGateway()
 	}
 	b.mu.Lock()
 	var closers []func(context.Context) error
