@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"fmt"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -40,6 +42,23 @@ func TestValidate(t *testing.T) {
 		}
 		if got != tc.want {
 			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestEnvFileErrorsHideCredentials(t *testing.T) {
+	path := filepath.Join(t.TempDir(), ".env")
+	for _, line := range []string{
+		"SKYPIXEL_BOT_TOKEN=\"marker",
+		"SKYPIXEL_MONGODB_URI='marker",
+		"BAD!KEY=x\nSKYPIXEL_BOT_TOKEN=marker",
+	} {
+		if err := os.WriteFile(path, []byte(line), 0600); err != nil {
+			t.Fatal(err)
+		}
+		err := LoadEnvFile(path)
+		if err == nil || strings.Contains(err.Error(), "marker") || !strings.Contains(err.Error(), path) {
+			t.Fatal("expected an error naming the file without revealing its contents")
 		}
 	}
 }

@@ -51,10 +51,16 @@ func (s Settings) LogValue() slog.Value {
 // are already set keep their value. A missing file is not an error.
 func LoadEnvFile(path string) error {
 	err := godotenv.Load(path)
-	if err != nil && errors.Is(err, os.ErrNotExist) {
+	if err == nil || errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
-	return err
+	// Parser errors can quote the value or even the remaining file. They
+	// reach stderr before the redacting log handlers are installed.
+	var pathErr *os.PathError
+	if errors.As(err, &pathErr) {
+		return pathErr
+	}
+	return &Error{Message: "Cannot load " + path + ". Check the variable names and quotes."}
 }
 
 // Load builds Settings from the environment.
