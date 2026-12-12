@@ -865,3 +865,24 @@ func TestJSONFileWithoutDirectoryComponent(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestStateRejectsTrailingDataBeforeAnotherSave(t *testing.T) {
+	db, _ := openDB(t, filepath.Join(t.TempDir(), "state.db"), "")
+	ctx := t.Context()
+	for _, suffix := range []string{`{"second":2}`, "null", "junk", "{"} {
+		raw := json.RawMessage(`{"first":1}` + suffix)
+		if err := db.Commit(ctx, "review", raw, nil); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := NewState[json.RawMessage](ctx, db, "review"); err == nil {
+			t.Errorf("accepted %s", raw)
+		}
+		if got, _, err := db.LoadState(ctx, "review"); err != nil || string(got) != string(raw) {
+			t.Fatalf("state changed to %s, err %v", got, err)
+		}
+	}
+	var data Map[json.RawMessage]
+	if err := data.UnmarshalJSON([]byte("{\"first\":NaN} \n")); err != nil {
+		t.Fatal(err)
+	}
+}

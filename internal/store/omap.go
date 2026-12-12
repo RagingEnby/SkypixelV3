@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"iter"
 	"slices"
 )
@@ -220,6 +221,14 @@ func (m *Map[V]) UnmarshalJSON(data []byte) error {
 	}
 	if _, err := decoder.Token(); err != nil {
 		return err
+	}
+	// State loads call this method directly, bypassing json.Unmarshal's
+	// check that the document contains exactly one value.
+	if _, err := decoder.Token(); err != io.EOF {
+		if err != nil {
+			return err
+		}
+		return errors.New("unexpected data after JSON object")
 	}
 	return nil
 }
