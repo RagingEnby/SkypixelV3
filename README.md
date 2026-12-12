@@ -46,6 +46,8 @@ Run `bin/skypixel` from the repo root. It reads the same `.env` file and the sam
 
 The Go port reads and writes the same storage folder as the Python bot, including `skypixel.db`, `items.json`, and the logs. Only one bot can use a storage folder at a time. Both bots lock `skypixel.lock` in the storage folder at startup, so a second bot, Go or Python, exits with an error while the first still runs. Stop one before you start the other.
 
+The Go bot saves active and ended auction uploads in SQLite files under `storage/upload-spool/` before advancing the scan cursors. If MongoDB is down, the files grow until uploads resume. Include this folder in storage backups. The Go bot retries pending uploads after a restart. The Python bot on this branch leaves them untouched.
+
 Checks:
 ```sh
 gofmt -l .

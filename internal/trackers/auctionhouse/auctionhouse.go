@@ -123,8 +123,8 @@ type Tracker struct {
 	players Players
 	ranks   Ranks
 	poi     POI
-	active  Uploads
-	ended   Uploads
+	active  *uploadSpool
+	ended   *uploadSpool
 	logger  *slog.Logger
 	now     func() time.Time
 	items   *itemCache
@@ -201,8 +201,8 @@ func New(ctx context.Context, deps Deps) (*Tracker, error) {
 		players:         deps.Players,
 		ranks:           deps.Ranks,
 		poi:             deps.POI,
-		active:          active,
-		ended:           ended,
+		active:          newUploadSpool(deps.DB.Path(), ActiveCollection, active),
+		ended:           newUploadSpool(deps.DB.Path(), EndedCollection, ended),
 		logger:          logging.Named(root, LoggerName),
 		now:             now,
 		items:           newItemCache(cacheSize),
@@ -451,6 +451,9 @@ func (t *Tracker) scanActivePages(ctx context.Context, first *Page, cursor int64
 	if err != nil {
 		return err
 	}
+	if err := t.active.checkpoint(ctx); err != nil {
+		return fmt.Errorf("save active auction uploads: %w", err)
+	}
 	t.mu.Lock()
 	scanned := t.lastActive
 	t.lastActive = first.LastUpdated
@@ -507,6 +510,9 @@ func (t *Tracker) scanEnded(ctx context.Context) (time.Duration, error) {
 		}
 		for i, record := range kept {
 			t.logAuction(record.doc, items[i], true)
+		}
+		if err := t.ended.checkpoint(ctx); err != nil {
+			return 0, fmt.Errorf("save ended auction uploads: %w", err)
 		}
 		t.mu.Lock()
 		t.lastEnded = data.LastUpdated
