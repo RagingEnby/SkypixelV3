@@ -91,6 +91,17 @@ func (b *Bot) command(name string, kind discordgo.ApplicationCommandType) *Comma
 	return b.commands[commandKey{name, kind}]
 }
 
+func (b *Bot) hasGuildCommands(guildID int64) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for _, cmd := range b.commands {
+		if slices.Contains(cmd.GuildIDs, guildID) {
+			return true
+		}
+	}
+	return false
+}
+
 // AddCheck adds a check that runs before every application command, like
 // disnake's application_command_check.
 func (b *Bot) AddCheck(check CheckFunc) {
@@ -129,9 +140,10 @@ const unknownCommandInfo = " More information about this: https://docs.disnake.d
 // processCommand is the port of disnake's process_application_commands.
 func (b *Bot) processCommand(ctx context.Context, inter *Interaction) error {
 	data := inter.ApplicationCommandData()
-	// A guild command that the sync does not know usually comes from a
-	// server that the code no longer lists. Remove that server's commands.
-	if inter.commandGuildID != "" && !b.syncing.Load() && !b.knownGuildCommand(inter.GuildIDInt(), data.ID) {
+	// A failed sync can leave the remote ID cache empty or stale. Only
+	// clear a guild when the local registry also has no commands for it.
+	if inter.commandGuildID != "" && !b.syncing.Load() &&
+		!b.knownGuildCommand(inter.GuildIDInt(), data.ID) && !b.hasGuildCommands(inter.GuildIDInt()) {
 		message := "This command has just been synced."
 		if err := b.overwriteGuildCommands(ctx, inter.GuildIDInt(), nil); err != nil {
 			if !isHTTPError(err) {

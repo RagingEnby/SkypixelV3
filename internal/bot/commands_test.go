@@ -584,3 +584,34 @@ func TestInteractionRateLimitKeysAreBoundedAndTokenFree(t *testing.T) {
 		}
 	}
 }
+
+func TestFailedSyncDoesNotClearConfiguredGuildCommands(t *testing.T) {
+	tb := newTestBot(t)
+	tb.appID.Store("5")
+	const path = "/applications/5/guilds/9/commands"
+	if err := tb.AddCommand(&Command{
+		Definition: &discordgo.ApplicationCommand{Name: "Execute", Type: discordgo.MessageApplicationCommand},
+		GuildIDs:   []int64{9},
+		Handler: func(ctx context.Context, i *Interaction) error {
+			return i.Reply(ctx, Message{Content: "ran", Ephemeral: true})
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	fail := func(apiRequest) apiResponse { return apiResponse{Status: 503, Body: "{}"} }
+	tb.api.on("GET "+path, fail)
+	tb.api.on("PUT "+path, fail)
+	tb.SyncCommands(t.Context())
+	tb.api.on("PUT "+path, func(apiRequest) apiResponse { return apiResponse{Body: "[]"} })
+	tb.interaction(t, `{"id":"100","application_id":"5","type":2,"token":"tok","guild_id":"9","member":{"user":{"id":"1"}},
+		"data":{"id":"50","name":"Execute","type":3,"target_id":"7","guild_id":"9"}}`)
+	reply := tb.api.wait(t, "POST", "/interactions/100/tok/callback")
+	if reply.json(t)["data"].(map[string]any)["content"] != "ran" {
+		t.Fatal("valid command did not run")
+	}
+	for _, put := range tb.api.find("PUT", path) {
+		if strings.TrimSpace(string(put.Body)) == "[]" {
+			t.Fatal("sync wiped configured guild commands")
+		}
+	}
+}
