@@ -693,3 +693,21 @@ func TestRegisterLoadsTheNoticeState(t *testing.T) {
 		t.Errorf("tracker %q, secrets %q", cog.notices.Tracker(), cog.secrets)
 	}
 }
+
+func TestInteractionTokenNeverReachesErrorReport(t *testing.T) {
+	c := newCog(t, nil)
+	i := &discordgo.Interaction{ID: "100", Token: "example-interaction", User: &discordgo.User{ID: "1"}, Type: discordgo.InteractionApplicationCommand, Data: discordgo.ApplicationCommandInteractionData{Name: "ranks"}}
+	err := errors.New("POST https://discord.com/api/webhooks/42/" + i.Token + "?wait=true failed for " + i.Token)
+	if err := c.CommandError(t.Context(), i, &fakeResponder{}, err); err != nil {
+		t.Fatal(err)
+	}
+	body, err := json.Marshal(c.sender.all()[0].Options.Embeds)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, text := range []string{string(body), c.logs.Lines(slog.LevelError)[0].Error.Error()} {
+		if strings.Contains(text, i.Token) || !strings.Contains(text, "[redacted]") {
+			t.Errorf("unsafe error report %q", text)
+		}
+	}
+}

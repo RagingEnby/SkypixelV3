@@ -190,7 +190,7 @@ func (c *Command) Execute(ctx context.Context, inter Interaction) error {
 		return both(
 			func() error { return c.react(ctx, message, FailureEmoji) },
 			func() error {
-				return inter.Send(ctx, bot.Message{Ephemeral: true, Content: "Error while running code:\n```py\n" + lastRunes(trace(err), errorLimit) + "```"})
+				return inter.Send(ctx, bot.Message{Ephemeral: true, Content: "Error while running code:\n```py\n" + lastRunes(logging.Redact(trace(err), nil), errorLimit) + "```"})
 			},
 		)
 	}

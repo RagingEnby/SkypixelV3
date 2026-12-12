@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -165,11 +166,18 @@ func (c *Cog) CommandError(ctx context.Context, inter *discordgo.Interaction, re
 	if errors.As(original, &failure) {
 		return delivery.Respond(ctx, resp, CheckErrorEmbed(failure), true)
 	}
-	trace := c.trace(original)
-	c.logger.Error(fmt.Sprintf("Command %s failed.", inter.ApplicationCommandData().Name), "error", original)
+	secrets := c.secrets
+	// Ignore single-character placeholders in replayed interactions. URL
+	// redaction still applies regardless of token length.
+	if len(inter.Token) > 1 {
+		secrets = append(slices.Clip(secrets), inter.Token)
+	}
+	message := logging.Redact(original.Error(), secrets)
+	trace := logging.Redact(c.trace(original), secrets)
+	c.logger.Error(fmt.Sprintf("Command %s failed.", inter.ApplicationCommandData().Name), "error", errors.New(message))
 	_, sendErr := c.delivery.SendToChannel(ctx, constants.ErrorLogChannel, delivery.SendOptions{
 		Content: fmt.Sprintf("<@%d>", constants.OwnerID),
-		Embeds:  c.errorLogEmbeds(inter, original.Error(), trace),
+		Embeds:  c.errorLogEmbeds(inter, message, trace),
 	})
 	if sendErr != nil {
 		return sendErr
@@ -186,8 +194,8 @@ func (c *Cog) errorLogEmbeds(inter *discordgo.Interaction, message, trace string
 		c.CommandLogEmbed(inter),
 		embeds.MakeError(
 			"Unknown Error",
-			logging.Redact(message, c.secrets),
-			"\n```py\n"+lastRunes(logging.Redact(trace, c.secrets), traceLimit)+"```",
+			message,
+			"\n```py\n"+lastRunes(trace, traceLimit)+"```",
 		),
 	}
 }

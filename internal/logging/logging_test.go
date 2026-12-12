@@ -10,6 +10,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/bwmarrin/discordgo"
 )
 
 func TestRedact(t *testing.T) {
@@ -229,5 +231,23 @@ func TestRotatingFileRejectsWritesAfterClose(t *testing.T) {
 	}
 	if _, err := file.Write([]byte("x\n")); !errors.Is(err, os.ErrClosed) {
 		t.Fatalf("Write after Close = %v, want os.ErrClosed", err)
+	}
+}
+
+func TestDiscordURLTokensAreRemovedBeforeReporting(t *testing.T) {
+	var console, extra bytes.Buffer
+	logs, err := Configure(t.TempDir(), Options{Console: &console, Extra: []slog.Handler{slog.NewTextHandler(&extra, nil)}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer logs.Close()
+	const callback = "https://discord.com/api/v9/interactions/42/example-token.1/callback"
+	const webhook = "https://discord.com/api/webhooks/43/example-token.2?wait=true"
+	logs.Bot.Error("failed", "error", errors.New(callback+" "+webhook))
+	DiscordgoLogger(logs.Discord)(discordgo.LogWarning, 1, "retry %s %s", callback, webhook)
+	for _, line := range []string{console.String(), extra.String()} {
+		if strings.Contains(line, "example-token") || !strings.Contains(line, "[redacted]/callback") || !strings.Contains(line, "[redacted]?wait=true") {
+			t.Errorf("unexpected log %q", line)
+		}
 	}
 }

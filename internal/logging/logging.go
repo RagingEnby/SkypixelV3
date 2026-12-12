@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -49,8 +50,15 @@ func Named(logger *slog.Logger, name string) *slog.Logger {
 	return logger.With(slog.String(NameKey, name))
 }
 
-// Redact replaces every non-empty secret in text.
+// Discord puts short-lived credentials in the URL path. Network errors and
+// retry logs can contain that URL even when the request body is omitted.
+var discordToken = regexp.MustCompile(`(/(?:interactions|webhooks)/[0-9]+/)[^/?#\s"\\]+`)
+
+// Redact removes Discord URL tokens and every non-empty configured secret.
 func Redact(text string, secrets []string) string {
+	if strings.Contains(text, "/interactions/") || strings.Contains(text, "/webhooks/") {
+		text = discordToken.ReplaceAllString(text, "${1}"+Redacted)
+	}
 	for _, secret := range secrets {
 		if secret != "" {
 			text = strings.ReplaceAll(text, secret, Redacted)
@@ -352,11 +360,32 @@ func (f *fanout) Enabled(ctx context.Context, level slog.Level) bool {
 	return false
 }
 
+// Extra handlers receive structured records before Handler.Format runs.
+func safeAttrs(attrs []slog.Attr) []slog.Attr {
+	result := make([]slog.Attr, len(attrs))
+	for i, attr := range attrs {
+		result[i] = safeAttr(attr)
+	}
+	return result
+}
+
+func safeAttr(attr slog.Attr) slog.Attr {
+	v := attr.Value.Resolve()
+	if v.Kind() == slog.KindGroup {
+		attr.Value = slog.GroupValue(safeAttrs(v.Group())...)
+	} else if text := v.String(); discordToken.MatchString(text) {
+		attr.Value = slog.StringValue(Redact(text, nil))
+	}
+	return attr
+}
+
 func (f *fanout) Handle(ctx context.Context, record slog.Record) error {
+	safe := slog.NewRecord(record.Time, record.Level, Redact(record.Message, nil), record.PC)
+	record.Attrs(func(attr slog.Attr) bool { safe.AddAttrs(safeAttr(attr)); return true })
 	var errs []error
 	for _, handler := range f.handlers {
 		if handler.Enabled(ctx, record.Level) {
-			errs = append(errs, handler.Handle(ctx, record.Clone()))
+			errs = append(errs, handler.Handle(ctx, safe.Clone()))
 		}
 	}
 	return errors.Join(errs...)
@@ -365,7 +394,7 @@ func (f *fanout) Handle(ctx context.Context, record slog.Record) error {
 func (f *fanout) WithAttrs(attrs []slog.Attr) slog.Handler {
 	handlers := make([]slog.Handler, len(f.handlers))
 	for i, handler := range f.handlers {
-		handlers[i] = handler.WithAttrs(attrs)
+		handlers[i] = handler.WithAttrs(safeAttrs(attrs))
 	}
 	return &fanout{handlers: handlers}
 }
