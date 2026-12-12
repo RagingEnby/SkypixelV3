@@ -289,3 +289,21 @@ func TestListPagesOfAnEmptyRank(t *testing.T) {
 		t.Fatalf("color %d", pages[0].Color)
 	}
 }
+
+func TestUnwatchPreservesReplacementDuringOwnerCheck(t *testing.T) {
+	e := newEnv(t)
+	e.players.add(&mojang.Player{ID: "b", Name: "Player"})
+	e.watch(t, `{"b":{"name":"Player","added_by":1}}`)
+	e.cog.isOwner = func(int64) bool {
+		e.watch(t, `{"b":{"name":"Player","added_by":3}}`)
+		return true
+	}
+	inter := newInter(t, 2)
+	if err := e.cog.Unwatch(t.Context(), inter, "Player"); err != nil {
+		t.Fatal(err)
+	}
+	entry, ok := e.tracker.WatchList().Get("b")
+	if !ok || !entry.AddedByUser(3) || inter.title() != "Watchlist Changed!" {
+		t.Fatalf("entry %+v, response %q", entry, inter.title())
+	}
+}

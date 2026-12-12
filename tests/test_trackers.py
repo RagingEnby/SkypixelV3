@@ -1268,6 +1268,18 @@ class WatchlistCommandTests(unittest.IsolatedAsyncioTestCase):
             inter.send.call_args.kwargs["embed"].title, "Removed From Watchlist"
         )
 
+    async def test_unwatch_preserves_a_replacement_entry(self) -> None:
+        cog = self.cog("unwatch-replaced")
+
+        async def owner_check(_: object) -> bool:
+            await cog.watch_list.set_and_save("b", {"name": "Player", "added_by": 3})
+            return True
+
+        with patch.object(cog.bot, "is_owner", side_effect=owner_check):
+            inter = await self.unwatch(cog, 2)
+        self.assertEqual(support.error_title(inter), "Watchlist Changed!")
+        self.assertEqual(cog.watch_list["b"], {"name": "Player", "added_by": 3})
+
     async def test_first_scan_keeps_who_added_the_player(self) -> None:
         cog = self.cog("watch-scan")
         with patch.object(ranktracker, "get_rankname", return_value="§7Player"):

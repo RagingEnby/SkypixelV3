@@ -230,8 +230,12 @@ func (c *Cog) Unwatch(ctx context.Context, inter commandInteraction, name string
 		return delivery.SendError(ctx, inter, "Not Your Player!",
 			"Only the user who added this player can remove them.")
 	}
-	if _, err := watchList.RemoveAndSave(ctx, player.ID, store.AnyValue[ranktracker.WatchEntry]()); err != nil {
+	removed, err := watchList.RemoveAndSave(ctx, player.ID, store.Holding(entry))
+	if err != nil {
 		return err
+	}
+	if !removed {
+		return delivery.SendError(ctx, inter, "Watchlist Changed!", "This entry changed while you were removing it. Check /ranks watchlist and try again.")
 	}
 	return send(ctx, inter, infoEmbed("Removed From Watchlist",
 		fmt.Sprintf("No longer tracking `%s`.", player.Name)))
