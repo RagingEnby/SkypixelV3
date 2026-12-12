@@ -538,3 +538,49 @@ func TestPatronCheckDuringMemberUpdates(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestInteractionRateLimitKeysAreBoundedAndTokenFree(t *testing.T) {
+	tb := newTestBot(t)
+	ctx := t.Context()
+	for n := range 3 * interactionBucketCount {
+		id := strconv.Itoa(n)
+		i := newInteraction(tb.Bot, &discordgo.Interaction{
+			ID: id, AppID: "42", Token: "test-token-" + id, Type: discordgo.InteractionApplicationCommand,
+		})
+		if err := i.Defer(ctx, DeferOptions{}); err != nil {
+			t.Fatal(err)
+		}
+		files := func() []*discordgo.File {
+			if n%2 == 0 {
+				return nil
+			}
+			return []*discordgo.File{{Name: "note.txt", Reader: strings.NewReader("test attachment")}}
+		}
+		if msg, err := i.Followup(ctx, &discordgo.WebhookParams{Content: "hello", Files: files()}); err != nil || msg.ID != "1" {
+			t.Fatalf("followup got %v, %v", msg, err)
+		}
+		if _, err := i.OriginalResponse(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := i.EditOriginal(ctx, &discordgo.WebhookEdit{Files: files()}); err != nil {
+			t.Fatal(err)
+		}
+		if err := i.DeleteOriginal(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// discordgo does not expose the size of its bucket map.
+	limiter := tb.Session.Ratelimiter
+	limiter.Lock()
+	defer limiter.Unlock()
+	keys := reflect.ValueOf(limiter).Elem().FieldByName("buckets").MapKeys()
+	if len(keys) > 2*interactionBucketCount {
+		t.Fatalf("retained %d rate-limit buckets", len(keys))
+	}
+	for _, key := range keys {
+		if strings.Contains(key.String(), "test-token-") {
+			t.Fatal("a rate-limit bucket retained an interaction token")
+		}
+	}
+}

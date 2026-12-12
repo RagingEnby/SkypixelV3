@@ -3,6 +3,7 @@ package bot
 import (
 	"context"
 	"errors"
+	"hash/maphash"
 	"strconv"
 	"sync"
 
@@ -71,6 +72,17 @@ func (i *Interaction) ResponseType() discordgo.InteractionResponseType {
 	return i.responseType
 }
 
+// discordgo keeps each rate-limit key for the session's lifetime. Spread
+// interactions over a fixed set of keys without retaining their tokens.
+// Give callbacks separate capacity so a slow upload cannot block an ACK.
+const interactionBucketCount = 128
+
+var interactionSeed = maphash.MakeSeed()
+
+func (i *Interaction) bucket(route string) string {
+	return route + strconv.FormatUint(maphash.String(interactionSeed, i.ID)%interactionBucketCount, 10)
+}
+
 // respond sends the initial response once. body is the full JSON body.
 func (i *Interaction) respond(ctx context.Context, kind discordgo.InteractionResponseType, body any) error {
 	i.mu.Lock()
@@ -79,7 +91,7 @@ func (i *Interaction) respond(ctx context.Context, kind discordgo.InteractionRes
 		return ErrAlreadyResponded
 	}
 	endpoint := discordgo.EndpointInteractionResponse(i.ID, i.Token)
-	if _, err := i.bot.Session.RequestWithBucketID("POST", endpoint, body, endpoint, discordgo.WithContext(ctx)); err != nil {
+	if _, err := i.bot.Session.RequestWithBucketID("POST", endpoint, body, i.bucket("callback-"), discordgo.WithContext(ctx)); err != nil {
 		return err
 	}
 	i.responseType = kind
@@ -97,25 +109,53 @@ func (i *Interaction) SendMessage(ctx context.Context, data *discordgo.Interacti
 	return i.Respond(ctx, &discordgo.InteractionResponse{Type: discordgo.InteractionResponseChannelMessageWithSource, Data: data})
 }
 
+// webhook uses the session's rate limiter for JSON and multipart requests.
+// The discordgo webhook helpers key some requests by the full tokenized URL.
+func (i *Interaction) webhook(ctx context.Context, method, endpoint string, data any, files []*discordgo.File) (*discordgo.Message, error) {
+	session := i.bot.Session
+	key := i.bucket("interaction-webhook-")
+	var response []byte
+	var err error
+	if len(files) == 0 {
+		response, err = session.RequestWithBucketID(method, endpoint, data, key, discordgo.WithContext(ctx))
+	} else {
+		contentType, body, encodeErr := discordgo.MultipartBodyWithJSON(data, files)
+		if encodeErr != nil {
+			return nil, encodeErr
+		}
+		response, err = session.RequestRaw(method, endpoint, contentType, body, key, 0, discordgo.WithContext(ctx))
+	}
+	if err != nil || method == "DELETE" {
+		return nil, err
+	}
+	var message discordgo.Message
+	if err := discordgo.Unmarshal(response, &message); err != nil {
+		return nil, err
+	}
+	return &message, nil
+}
+
 // Followup sends a followup message. The first followup after a deferred
 // response replaces the "thinking" message.
 func (i *Interaction) Followup(ctx context.Context, params *discordgo.WebhookParams) (*discordgo.Message, error) {
-	return i.bot.Session.FollowupMessageCreate(i.Interaction, true, params, discordgo.WithContext(ctx))
+	endpoint := discordgo.EndpointFollowupMessage(i.AppID, i.Token) + "?wait=true"
+	return i.webhook(ctx, "POST", endpoint, params, params.Files)
 }
 
 // OriginalResponse fetches the initial response message.
 func (i *Interaction) OriginalResponse(ctx context.Context) (*discordgo.Message, error) {
-	return i.bot.Session.InteractionResponse(i.Interaction, discordgo.WithContext(ctx))
+	return i.webhook(ctx, "GET", discordgo.EndpointInteractionResponseActions(i.AppID, i.Token), nil, nil)
 }
 
 // EditOriginal edits the initial response message.
 func (i *Interaction) EditOriginal(ctx context.Context, edit *discordgo.WebhookEdit) (*discordgo.Message, error) {
-	return i.bot.Session.InteractionResponseEdit(i.Interaction, edit, discordgo.WithContext(ctx))
+	return i.webhook(ctx, "PATCH", discordgo.EndpointInteractionResponseActions(i.AppID, i.Token), edit, edit.Files)
 }
 
 // DeleteOriginal deletes the initial response message.
 func (i *Interaction) DeleteOriginal(ctx context.Context) error {
-	return i.bot.Session.InteractionResponseDelete(i.Interaction, discordgo.WithContext(ctx))
+	_, err := i.webhook(ctx, "DELETE", discordgo.EndpointInteractionResponseActions(i.AppID, i.Token), nil, nil)
+	return err
 }
 
 // Message is the content of a reply or an edit.
