@@ -510,3 +510,31 @@ func TestCommandsEqualFollowsDisnake(t *testing.T) {
 		t.Fatal("a guild command compared global fields")
 	}
 }
+
+func TestPatronCheckDuringMemberUpdates(t *testing.T) {
+	tb := newTestBot(t)
+	state := tb.Session.State
+	if err := state.GuildAdd(&discordgo.Guild{ID: devServer}); err != nil {
+		t.Fatal(err)
+	}
+	update := func() {
+		if err := state.MemberAdd(&discordgo.Member{GuildID: devServer, User: &discordgo.User{ID: "1"}, Roles: []string{patronRole}}); err != nil {
+			t.Error(err)
+		}
+	}
+	update()
+	inter := patronInteraction(map[discordgo.ApplicationIntegrationType]string{discordgo.ApplicationIntegrationUserInstall: "1"})
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		for range 1000 {
+			update()
+		}
+	})
+	for range 1000 {
+		if err := patronCheck(t.Context(), tb.Session, inter); err != nil {
+			t.Error(err)
+			break
+		}
+	}
+	wg.Wait()
+}

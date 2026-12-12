@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/bwmarrin/discordgo"
@@ -317,5 +318,37 @@ func TestHTTPErrorTextMatchesDisnake(t *testing.T) {
 		if got := HTTPErrorText(test.err); got != test.want {
 			t.Errorf("HTTPErrorText() = %q, want %q", got, test.want)
 		}
+	}
+}
+
+func TestChannelSnapshotDuringGatewayUpdates(t *testing.T) {
+	state := discordgo.NewState()
+	if err := state.GuildAdd(&discordgo.Guild{ID: "1"}); err != nil {
+		t.Fatal(err)
+	}
+	session := SessionDiscord{Session: &discordgo.Session{State: state}}
+	update := func(name string) {
+		if err := state.ChannelAdd(&discordgo.Channel{ID: "2", GuildID: "1", Name: name, Type: discordgo.ChannelTypeGuildText}); err != nil {
+			t.Error(err)
+		}
+	}
+	update("first")
+	first := session.Channel(2)
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		for range 1000 {
+			update("changed")
+		}
+	})
+	for range 1000 {
+		ch := session.Channel(2)
+		if ch == nil || ch.ID != "2" || !isTextOrThread(ch) {
+			t.Error("invalid channel snapshot")
+			break
+		}
+	}
+	wg.Wait()
+	if first.Name != "first" {
+		t.Error("gateway changed an earlier snapshot")
 	}
 }

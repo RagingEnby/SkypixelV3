@@ -74,7 +74,12 @@ func patronCheck(ctx context.Context, session *discordgo.Session, inter *discord
 		userID = inter.User.ID
 	}
 	member, err := session.State.Member(devServer, userID)
-	if err != nil {
+	if err == nil {
+		// Member returns a pointer that gateway updates overwrite in place.
+		// Keep the role check under the read lock, but never hold it over REST.
+		session.State.RLock()
+		defer session.State.RUnlock()
+	} else {
 		member, err = session.GuildMember(devServer, userID, discordgo.WithContext(ctx))
 		var restErr *discordgo.RESTError
 		switch {

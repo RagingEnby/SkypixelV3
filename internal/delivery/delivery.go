@@ -52,7 +52,12 @@ func (s SessionDiscord) Channel(id int64) *discordgo.Channel {
 	if err != nil {
 		return nil
 	}
-	return channel
+	// Gateway updates replace the cached struct in place. Snapshot it
+	// while locked so resolving threads and sending need no state lock.
+	s.Session.State.RLock()
+	defer s.Session.State.RUnlock()
+	snapshot := *channel
+	return &snapshot
 }
 
 // FetchChannel fetches a channel or thread over REST.
