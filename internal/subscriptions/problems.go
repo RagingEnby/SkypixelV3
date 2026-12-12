@@ -117,7 +117,10 @@ func (c StateCache) Channel(id int64) *discordgo.Channel {
 	if err != nil {
 		return nil
 	}
-	return channel
+	c.State.RLock()
+	defer c.State.RUnlock()
+	snapshot := *channel
+	return &snapshot
 }
 
 // GuildName returns the cached guild's name.
@@ -126,19 +129,24 @@ func (c StateCache) GuildName(guildID string) string {
 	if err != nil {
 		return ""
 	}
+	c.State.RLock()
+	defer c.State.RUnlock()
 	return guild.Name
 }
 
 // BotPermissions resolves the bot's permissions in the channel.
 func (c StateCache) BotPermissions(channel *discordgo.Channel) (int64, bool) {
-	if c.State.User == nil {
+	c.State.RLock()
+	user := c.State.User
+	c.State.RUnlock()
+	if user == nil {
 		return 0, false
 	}
 	guild, err := c.State.Guild(channel.GuildID)
 	if err != nil {
 		return 0, false
 	}
-	member, err := c.State.Member(channel.GuildID, c.State.User.ID)
+	member, err := c.State.Member(channel.GuildID, user.ID)
 	if err != nil {
 		return 0, false
 	}
@@ -146,6 +154,8 @@ func (c StateCache) BotPermissions(channel *discordgo.Channel) (int64, bool) {
 	if channel.IsThread() {
 		parent, _ = c.State.Channel(channel.ParentID)
 	}
+	c.State.RLock()
+	defer c.State.RUnlock()
 	return ResolvePermissions(guild, channel, parent, member, time.Now()), true
 }
 

@@ -54,15 +54,10 @@ type Sender interface {
 	SendToChannel(ctx context.Context, channelID int64, opts delivery.SendOptions) (*discordgo.Message, error)
 }
 
-// Guilds looks up cached servers. *discordgo.State implements it.
-type Guilds interface {
-	Guild(guildID string) (*discordgo.Guild, error)
-}
-
 // Deps are what the cog needs.
 type Deps struct {
 	Delivery Sender
-	Guilds   Guilds
+	Guilds   bot.Guilds
 	// Logger is the skypixel.commands.guild logger. Nil uses slog.Default.
 	Logger *slog.Logger
 	// Now returns the current time. Nil uses time.Now.
@@ -72,7 +67,7 @@ type Deps struct {
 // Cog logs joins and leaves. Python names it GuildCog.
 type Cog struct {
 	delivery Sender
-	guilds   Guilds
+	guilds   bot.Guilds
 	logger   *slog.Logger
 	now      func() time.Time
 
@@ -178,7 +173,7 @@ func (c *Cog) MemberJoin(ctx context.Context, member *discordgo.Member) error {
 	if member == nil || member.User == nil {
 		return nil
 	}
-	guild, err := c.guilds.Guild(member.GuildID)
+	guild, err := bot.GuildInfo(c.guilds, member.GuildID)
 	if err != nil || guild == nil {
 		return nil
 	}
@@ -197,7 +192,7 @@ func (c *Cog) RawMemberRemove(ctx context.Context, event *discordgo.GuildMemberR
 	if event == nil || event.Member == nil || event.User == nil {
 		return nil
 	}
-	guild, err := c.guilds.Guild(event.GuildID)
+	guild, err := bot.GuildInfo(c.guilds, event.GuildID)
 	if err != nil || guild == nil {
 		return nil
 	}

@@ -711,3 +711,29 @@ func TestInteractionTokenNeverReachesErrorReport(t *testing.T) {
 		}
 	}
 }
+
+func TestCommandLogDuringGuildUpdates(t *testing.T) {
+	state := discordgo.NewState()
+	c := &Cog{guilds: state}
+	update := func() {
+		if err := state.GuildAdd(&discordgo.Guild{ID: "1", Name: "Example", Icon: "icon"}); err != nil {
+			t.Error(err)
+		}
+	}
+	update()
+	inter := &discordgo.Interaction{GuildID: "1", ID: "1", Type: discordgo.InteractionApplicationCommand,
+		User: &discordgo.User{ID: "2"}, Data: discordgo.ApplicationCommandInteractionData{Name: "ranks"}}
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		for range 1000 {
+			update()
+		}
+	})
+	for range 1000 {
+		if footer := c.CommandLogEmbed(inter).Footer; footer == nil || footer.Text != "Example (1)" {
+			t.Error("wrong guild in command log")
+			break
+		}
+	}
+	wg.Wait()
+}

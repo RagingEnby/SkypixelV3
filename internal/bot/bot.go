@@ -143,6 +143,25 @@ type Options struct {
 // ReadyHook runs each time the bot is ready.
 type ReadyHook func(ctx context.Context) error
 
+// Guilds looks up cached servers. *discordgo.State implements it.
+type Guilds interface {
+	Guild(guildID string) (*discordgo.Guild, error)
+}
+
+// GuildInfo snapshots the fields used by command and member logs.
+// discordgo releases its read lock before returning a mutable guild.
+func GuildInfo(cache Guilds, id string) (*discordgo.Guild, error) {
+	guild, err := cache.Guild(id)
+	if err != nil || guild == nil {
+		return nil, err
+	}
+	if state, ok := cache.(*discordgo.State); ok {
+		state.RLock()
+		defer state.RUnlock()
+	}
+	return &discordgo.Guild{ID: guild.ID, Name: guild.Name, Icon: guild.Icon}, nil
+}
+
 // GuildHook runs when the bot joins or leaves a server.
 type GuildHook func(ctx context.Context, guild *discordgo.Guild) error
 
@@ -612,8 +631,14 @@ func (b *Bot) handleGuildCreate(guild *discordgo.Guild, raw json.RawMessage) {
 		// A server came back from an outage.
 		return
 	}
+	if guild == nil {
+		return
+	}
+	// Snapshot the event before the next synchronous gateway update can
+	// replace this guild. The hook only reads scalars and len(Members).
+	snapshot := *guild
 	for _, hook := range hooksOf(b, &b.joinHooks) {
-		b.goEvent("on_guild_join", func(ctx context.Context) error { return hook(ctx, guild) })
+		b.goEvent("on_guild_join", func(ctx context.Context) error { return hook(ctx, &snapshot) })
 	}
 }
 
@@ -643,8 +668,9 @@ func (b *Bot) handleMemberAdd(member *discordgo.Member) {
 		b.discordLogger.Debug(fmt.Sprintf("GUILD_MEMBER_ADD referencing an unknown guild ID: %s. Discarding.", member.GuildID))
 		return
 	}
+	snapshot := *member
 	for _, hook := range hooksOf(b, &b.memberHooks) {
-		b.goEvent("on_member_join", func(ctx context.Context) error { return hook(ctx, member) })
+		b.goEvent("on_member_join", func(ctx context.Context) error { return hook(ctx, &snapshot) })
 	}
 }
 

@@ -47,11 +47,6 @@ type Sender interface {
 	SendToChannel(ctx context.Context, channelID int64, opts delivery.SendOptions) (*discordgo.Message, error)
 }
 
-// Guilds looks up cached servers. *discordgo.State implements it.
-type Guilds interface {
-	Guild(guildID string) (*discordgo.Guild, error)
-}
-
 // DMs sends text in a DM channel.
 type DMs interface {
 	SendDM(ctx context.Context, channelID string, content string) error
@@ -71,7 +66,7 @@ func (s SessionDMs) SendDM(ctx context.Context, channelID string, content string
 // Deps are what the cog needs.
 type Deps struct {
 	Delivery Sender
-	Guilds   Guilds
+	Guilds   bot.Guilds
 	DMs      DMs
 	// DB holds the dmnotices state.
 	DB *store.DB
@@ -84,7 +79,7 @@ type Deps struct {
 // Cog logs commands, command errors, and DMs. Python names it LoggerCog.
 type Cog struct {
 	delivery Sender
-	guilds   Guilds
+	guilds   bot.Guilds
 	dms      DMs
 	notices  *store.State[bool]
 	secrets  []string
@@ -338,7 +333,7 @@ func (c *Cog) CommandLogEmbed(inter *discordgo.Interaction) *discordgo.MessageEm
 		},
 	}
 	if inter.GuildID != "" {
-		if guild, err := c.guilds.Guild(inter.GuildID); err == nil && guild != nil {
+		if guild, err := bot.GuildInfo(c.guilds, inter.GuildID); err == nil && guild != nil {
 			embed.Footer = &discordgo.MessageEmbedFooter{Text: fmt.Sprintf("%s (%s)", guild.Name, guild.ID)}
 			if guild.Icon != "" {
 				embed.Footer.IconURL = cdn + "/icons/" + guild.ID + "/" + guild.Icon + "." + imageFormat(guild.Icon) + "?size=1024"
