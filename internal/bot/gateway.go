@@ -261,7 +261,9 @@ func (b *Bot) openGateway(ctx context.Context) (bool, error) {
 	defer cancel()
 	b.gateway.begin(attempt)
 	done := make(chan error, 1)
-	go func() { done <- b.Session.Open() }()
+	go func() {
+		done <- b.Session.OpenWithOptions(discordgo.WithContext(attempt), discordgo.WithRetryOnRatelimit(false))
+	}()
 	var err error
 	select {
 	case err = <-done:
@@ -279,8 +281,7 @@ func (b *Bot) openGateway(ctx context.Context) (bool, error) {
 		}
 	}
 	b.gateway.abort()
-	// Open returns once its reads fail. A request for the gateway URL still
-	// runs until the REST client's own timeout.
+	// Wait for Open to release the session lock before retrying or closing.
 	err = <-done
 	if err != nil && ctx.Err() == nil {
 		err = fmt.Errorf("%w: %w", ErrConnectTimeout, err)

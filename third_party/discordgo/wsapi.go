@@ -48,6 +48,11 @@ type resumePacket struct {
 // Open creates a websocket connection to Discord.
 // See: https://discord.com/developers/docs/topics/gateway#connecting
 func (s *Session) Open() error {
+	return s.OpenWithOptions()
+}
+
+// OpenWithOptions applies the supplied REST options to gateway discovery.
+func (s *Session) OpenWithOptions(options ...RequestOption) error {
 	s.log(LogInformational, "called")
 
 	var err error
@@ -64,7 +69,7 @@ func (s *Session) Open() error {
 
 	// Get the gateway to use for the Websocket connection
 	if s.gateway == "" {
-		s.gateway, err = s.Gateway()
+		s.gateway, err = s.Gateway(options...)
 		if err != nil {
 			return err
 		}
@@ -105,7 +110,7 @@ func (s *Session) Open() error {
 	if err != nil {
 		return err
 	}
-	e, err := s.onEvent(mt, m)
+	e, err := s.onEvent(mt, m, true)
 	if err != nil {
 		return err
 	}
@@ -172,7 +177,7 @@ func (s *Session) Open() error {
 	if err != nil {
 		return err
 	}
-	e, err = s.onEvent(mt, m)
+	e, err = s.onEvent(mt, m, true)
 	if err != nil {
 		return err
 	}
@@ -247,7 +252,7 @@ func (s *Session) listen(wsConn *websocket.Conn, listening <-chan interface{}) {
 			return
 
 		default:
-			s.onEvent(messageType, message)
+			s.onEvent(messageType, message, false)
 
 		}
 	}
@@ -554,7 +559,7 @@ func (s *Session) requestGuildMembers(data requestGuildMembersData) (err error) 
 //
 // If you use the AddHandler() function to register a handler for the
 // "OnEvent" event then all events will be passed to that handler.
-func (s *Session) onEvent(messageType int, message []byte) (*Event, error) {
+func (s *Session) onEvent(messageType int, message []byte, opening bool) (*Event, error) {
 
 	var err error
 	var reader io.Reader
@@ -607,6 +612,11 @@ func (s *Session) onEvent(messageType int, message []byte) (*Event, error) {
 	// Reconnect
 	// Must immediately disconnect from gateway and reconnect to new gateway.
 	if e.Operation == 7 {
+		if opening {
+			// Open owns the session lock. Let its error cleanup close the
+			// socket and its caller reconnect instead of re-entering Close.
+			return e, errors.New("gateway requested reconnect during handshake")
+		}
 		s.log(LogInformational, "Closing and reconnecting in response to Op7")
 		s.CloseWithCode(websocket.CloseServiceRestart)
 		s.reconnect()
@@ -634,9 +644,11 @@ func (s *Session) onEvent(messageType int, message []byte) (*Event, error) {
 	}
 
 	if e.Operation == 11 {
-		s.Lock()
+		if !opening {
+			s.Lock()
+			defer s.Unlock()
+		}
 		s.LastHeartbeatAck = time.Now().UTC()
-		s.Unlock()
 		s.log(LogDebug, "got heartbeat ACK")
 		return e, nil
 	}

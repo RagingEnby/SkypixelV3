@@ -483,3 +483,68 @@ func TestReconnectRetriesStalledHandshakeAndResumes(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestReconnectFrameDuringHandshakeRetriesAndShutsDown(t *testing.T) {
+	for _, stage := range []string{"before hello", "after identify"} {
+		t.Run(stage, func(t *testing.T) {
+			tb := newTestBot(t)
+			tb.newConnectBackoff = func() func() time.Duration { return func() time.Duration { return 0 } }
+			g := startFakeGateway(t, func(c *websocket.Conn) {
+				if stage == "after identify" {
+					if err := c.WriteJSON(map[string]any{"op": 10, "d": map[string]any{"heartbeat_interval": 45000}}); err != nil {
+						return
+					}
+					if _, _, err := c.ReadMessage(); err != nil {
+						return
+					}
+				}
+				if err := c.WriteJSON(map[string]any{"op": 7, "d": nil}); err != nil {
+					return
+				}
+				silentScript(c)
+			}, readyScript)
+			tb.connectTo(g, nil)
+			cancel, done := tb.runBot(t)
+			defer cancel()
+			waitFor(t, "READY after reconnect", func() bool { return tb.applicationID() == "5" })
+			if got := g.connections.Load(); got != 2 {
+				t.Fatalf("got %d connections", got)
+			}
+			cancel()
+			if err := waitRun(t, done, 4*time.Second); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+type stalledDiscovery struct {
+	*fakeAPI
+	started chan struct{}
+}
+
+func (s stalledDiscovery) RoundTrip(r *http.Request) (*http.Response, error) {
+	if !strings.HasSuffix(r.URL.Path, "/gateway") {
+		return s.fakeAPI.RoundTrip(r)
+	}
+	close(s.started)
+	<-r.Context().Done()
+	return nil, r.Context().Err()
+}
+
+func TestShutdownCancelsGatewayDiscovery(t *testing.T) {
+	tb := newTestBot(t)
+	started := make(chan struct{})
+	tb.Session.Client.Transport = stalledDiscovery{tb.api, started}
+	cancel, done := tb.runBot(t)
+	defer cancel()
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("gateway discovery did not start")
+	}
+	cancel()
+	if err := waitRun(t, done, 2*time.Second); err != nil {
+		t.Fatal(err)
+	}
+}
