@@ -22,3 +22,25 @@ jobs:
       - run: uv run --locked ruff format --check .
       - run: uv run --locked pyright
       - run: uv run --locked python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          # setup-go reads the Go version from go.mod, so CI and local runs match.
+          go-version-file: go.mod
+          cache: true
+          cache-dependency-path: go.sum
+      # gofmt -l exits 0 even when it lists files, so fail on any output.
+      - run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "$unformatted"
+            exit 1
+          fi
+      - run: go vet ./...
+      # Staticcheck 2026.2.2 (v0.8.2) supports Go 1.26.
+      - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - run: go test -race -count=1 ./...

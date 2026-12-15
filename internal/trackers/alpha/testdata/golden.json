@@ -1,0 +1,343 @@
+[
+  {
+    "name": "version",
+    "before": {
+      "MC Version": "1.8",
+      "Version Protocol": 47,
+      "Max Players": 100,
+      "MOTD": "Alpha"
+    },
+    "after": {
+      "MC Version": "1.21.4",
+      "Version Protocol": 769,
+      "Max Players": 100,
+      "MOTD": "Alpha"
+    },
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "MC Version",
+                  "value": "Before: `1.8`\nAfter: `1.21.4`"
+                },
+                {
+                  "inline": false,
+                  "name": "Version Protocol",
+                  "value": "Before: `47`\nAfter: `769`"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Alpha Status Updated!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "MC Version",
+                  "value": "Before: `1.8`\nAfter: `1.21.4`"
+                },
+                {
+                  "inline": false,
+                  "name": "Version Protocol",
+                  "value": "Before: `47`\nAfter: `769`"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Alpha Status Updated!"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "colored motd",
+    "before": {
+      "MC Version": "1.8",
+      "Version Protocol": 47,
+      "Max Players": 100,
+      "MOTD": "§aHypixel Alpha\n§cClosed"
+    },
+    "after": {
+      "MC Version": "1.8",
+      "Version Protocol": 47,
+      "Max Players": 100,
+      "MOTD": "§aHypixel Alpha\n§bOpen §lnow"
+    },
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "MOTD",
+                  "value": "Before:\n```ansi\n\u001b[0;38;2;85;255;85mHypixel Alpha\u001b[0m\n\u001b[0;38;2;255;85;85mClosed\u001b[0m```\nAfter:\n```ansi\n\u001b[0;38;2;85;255;85mHypixel Alpha\u001b[0m\n\u001b[0;38;2;85;255;255mOpen \u001b[1mnow\u001b[0m```"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Alpha Status Updated!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "MOTD",
+                  "value": "Before:\n```ansi\n\u001b[0;38;2;85;255;85mHypixel Alpha\u001b[0m\n\u001b[0;38;2;255;85;85mClosed\u001b[0m```\nAfter:\n```ansi\n\u001b[0;38;2;85;255;85mHypixel Alpha\u001b[0m\n\u001b[0;38;2;85;255;255mOpen \u001b[1mnow\u001b[0m```"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Alpha Status Updated!"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "component motd",
+    "before": {
+      "MC Version": "1.8",
+      "Version Protocol": 47,
+      "Max Players": 100,
+      "MOTD": "Alpha"
+    },
+    "after": {
+      "MC Version": "1.8",
+      "Version Protocol": 47,
+      "Max Players": 1.5,
+      "MOTD": {
+        "extra": [
+          {
+            "color": "green",
+            "text": "Alpha"
+          }
+        ],
+        "text": ""
+      }
+    },
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "Max Players",
+                  "value": "Before: `100`\nAfter: `1.5`"
+                },
+                {
+                  "inline": false,
+                  "name": "MOTD",
+                  "value": "Before: `Alpha`\nAfter: `{'extra': [{'color': 'green', 'text': 'Alpha'}], 'text': ''}`"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Alpha Status Updated!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "Max Players",
+                  "value": "Before: `100`\nAfter: `1.5`"
+                },
+                {
+                  "inline": false,
+                  "name": "MOTD",
+                  "value": "Before: `Alpha`\nAfter: `{'extra': [{'color': 'green', 'text': 'Alpha'}], 'text': ''}`"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Alpha Status Updated!"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "missing key and odd values",
+    "before": {
+      "MC Version": "1.8",
+      "Version Protocol": 47,
+      "Max Players": 100
+    },
+    "after": {
+      "MC Version": null,
+      "Version Protocol": true,
+      "Max Players": 100000000000000000000,
+      "MOTD": "It's \"quoted\"\n§r"
+    },
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "MC Version",
+                  "value": "Before: `1.8`\nAfter: `None`"
+                },
+                {
+                  "inline": false,
+                  "name": "Version Protocol",
+                  "value": "Before: `47`\nAfter: `True`"
+                },
+                {
+                  "inline": false,
+                  "name": "Max Players",
+                  "value": "Before: `100`\nAfter: `100000000000000000000`"
+                },
+                {
+                  "inline": false,
+                  "name": "MOTD",
+                  "value": "Before: `None`\nAfter: `It's \"quoted\"\n§r`"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Alpha Status Updated!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "MC Version",
+                  "value": "Before: `1.8`\nAfter: `None`"
+                },
+                {
+                  "inline": false,
+                  "name": "Version Protocol",
+                  "value": "Before: `47`\nAfter: `True`"
+                },
+                {
+                  "inline": false,
+                  "name": "Max Players",
+                  "value": "Before: `100`\nAfter: `100000000000000000000`"
+                },
+                {
+                  "inline": false,
+                  "name": "MOTD",
+                  "value": "Before: `None`\nAfter: `It's \"quoted\"\n§r`"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Alpha Status Updated!"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "unchanged",
+    "before": {
+      "MC Version": "1.8",
+      "Version Protocol": 47,
+      "Max Players": 100,
+      "MOTD": "Alpha"
+    },
+    "after": {
+      "MC Version": "1.8",
+      "Version Protocol": 47,
+      "Max Players": 100,
+      "MOTD": "Alpha"
+    },
+    "alerts": []
+  }
+]

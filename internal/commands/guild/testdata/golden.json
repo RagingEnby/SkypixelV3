@@ -1,0 +1,645 @@
+[
+ {
+  "name": "join with static icon",
+  "kind": "bot_join",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1150164916578299000",
+   "name": "Some *Server*",
+   "icon": "abc",
+   "member_count": 12,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ],
+   "owner_id": "5"
+  },
+  "expected": {
+   "channel": 1150164916578299945,
+   "content": "",
+   "embed": {
+    "thumbnail": {
+     "url": "https://cdn.discordapp.com/icons/1150164916578299000/abc.png?size=1024"
+    },
+    "fields": [
+     {
+      "inline": true,
+      "name": "Guild Info",
+      "value": "**ID:** 1150164916578299000\n**Created:** <t:1694291085> (<t:1694291085:R>)"
+     },
+     {
+      "inline": true,
+      "name": "Member Info",
+      "value": "**Members:** 12\n**Owner:** <@5>"
+     }
+    ],
+    "color": 5635925,
+    "timestamp": "2024-05-06T07:08:09.123456+00:00",
+    "type": "rich",
+    "title": "Skypixel joined Some *Server*"
+   }
+  }
+ },
+ {
+  "name": "join with animated icon",
+  "kind": "bot_join",
+  "now": "2024-05-06T07:08:09+00:00",
+  "guild": {
+   "id": "1150164916578299001",
+   "name": "Anim",
+   "icon": "a_def",
+   "member_count": 1,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ],
+   "owner_id": "5"
+  },
+  "expected": {
+   "channel": 1150164916578299945,
+   "content": "",
+   "embed": {
+    "thumbnail": {
+     "url": "https://cdn.discordapp.com/icons/1150164916578299001/a_def.gif?size=1024"
+    },
+    "fields": [
+     {
+      "inline": true,
+      "name": "Guild Info",
+      "value": "**ID:** 1150164916578299001\n**Created:** <t:1694291085> (<t:1694291085:R>)"
+     },
+     {
+      "inline": true,
+      "name": "Member Info",
+      "value": "**Members:** 1\n**Owner:** <@5>"
+     }
+    ],
+    "color": 5635925,
+    "timestamp": "2024-05-06T07:08:09+00:00",
+    "type": "rich",
+    "title": "Skypixel joined Anim"
+   }
+  }
+ },
+ {
+  "name": "leave without icon",
+  "kind": "bot_leave",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1150164916578299002",
+   "name": "Plain",
+   "icon": null,
+   "member_count": 12,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ],
+   "owner_id": "5"
+  },
+  "expected": {
+   "channel": 1150164916578299945,
+   "content": "",
+   "embed": {
+    "fields": [
+     {
+      "inline": true,
+      "name": "Guild Info",
+      "value": "**ID:** 1150164916578299002\n**Created:** <t:1694291085> (<t:1694291085:R>)"
+     },
+     {
+      "inline": true,
+      "name": "Member Info",
+      "value": "**Members:** 12\n**Owner:** <@5>"
+     }
+    ],
+    "color": 16733525,
+    "timestamp": "2024-05-06T07:08:09.123456+00:00",
+    "type": "rich",
+    "title": "Skypixel left Plain"
+   }
+  }
+ },
+ {
+  "name": "join with unknown owner",
+  "kind": "bot_join",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1150164916578299003",
+   "name": "Ownerless",
+   "icon": null,
+   "member_count": 12,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ]
+  },
+  "expected": {
+   "channel": 1150164916578299945,
+   "content": "",
+   "embed": {
+    "fields": [
+     {
+      "inline": true,
+      "name": "Guild Info",
+      "value": "**ID:** 1150164916578299003\n**Created:** <t:1694291085> (<t:1694291085:R>)"
+     },
+     {
+      "inline": true,
+      "name": "Member Info",
+      "value": "**Members:** 12\n**Owner:** `Unknown`"
+     }
+    ],
+    "color": 5635925,
+    "timestamp": "2024-05-06T07:08:09.123456+00:00",
+    "type": "rich",
+    "title": "Skypixel joined Ownerless"
+   }
+  }
+ },
+ {
+  "name": "join with owner id 0",
+  "kind": "bot_join",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1150164916578299004",
+   "name": "Zero",
+   "icon": null,
+   "member_count": 12,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ],
+   "owner_id": "0"
+  },
+  "expected": {
+   "channel": 1150164916578299945,
+   "content": "",
+   "embed": {
+    "fields": [
+     {
+      "inline": true,
+      "name": "Guild Info",
+      "value": "**ID:** 1150164916578299004\n**Created:** <t:1694291085> (<t:1694291085:R>)"
+     },
+     {
+      "inline": true,
+      "name": "Member Info",
+      "value": "**Members:** 12\n**Owner:** `Unknown`"
+     }
+    ],
+    "color": 5635925,
+    "timestamp": "2024-05-06T07:08:09.123456+00:00",
+    "type": "rich",
+    "title": "Skypixel joined Zero"
+   }
+  }
+ },
+ {
+  "name": "join with no cached members",
+  "kind": "bot_join",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1150164916578299005",
+   "name": "Empty",
+   "icon": null,
+   "member_count": 12,
+   "members": [],
+   "owner_id": "5"
+  },
+  "expected": null
+ },
+ {
+  "name": "leave with no cached members",
+  "kind": "bot_leave",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1150164916578299006",
+   "name": "Empty",
+   "icon": null,
+   "member_count": 12,
+   "members": [],
+   "owner_id": "5"
+  },
+  "expected": null
+ },
+ {
+  "name": "member join with nick and server avatar",
+  "kind": "member_join",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1066589212348006401",
+   "name": "Dev",
+   "icon": "ic",
+   "member_count": 12,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ],
+   "owner_id": "5"
+  },
+  "member": {
+   "user": {
+    "id": "123456789012345678",
+    "username": "user",
+    "global_name": "Global",
+    "avatar": "uav",
+    "discriminator": "0"
+   },
+   "nick": "Nick",
+   "avatar": "a_gav",
+   "joined_at": "2024-01-02T00:00:00+00:00",
+   "roles": []
+  },
+  "expected": {
+   "channel": 1340389033951629525,
+   "content": "<@123456789012345678>",
+   "embed": {
+    "footer": {
+     "text": "Dev",
+     "icon_url": "https://cdn.discordapp.com/icons/1066589212348006401/ic.png?size=1024"
+    },
+    "author": {
+     "name": "Nick joined the server!",
+     "icon_url": "https://cdn.discordapp.com/guilds/1066589212348006401/users/123456789012345678/avatars/a_gav.gif?size=1024"
+    },
+    "color": 5635925,
+    "timestamp": "2024-05-06T07:08:09.123456+00:00",
+    "type": "rich"
+   }
+  }
+ },
+ {
+  "name": "member join with global name",
+  "kind": "member_join",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1066589212348006401",
+   "name": "Dev",
+   "icon": null,
+   "member_count": 12,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ],
+   "owner_id": "5"
+  },
+  "member": {
+   "user": {
+    "id": "123456789012345679",
+    "username": "user",
+    "global_name": "Global",
+    "avatar": "a_uav",
+    "discriminator": "0"
+   },
+   "nick": null,
+   "avatar": null,
+   "joined_at": "2024-01-02T00:00:00+00:00",
+   "roles": []
+  },
+  "expected": {
+   "channel": 1340389033951629525,
+   "content": "<@123456789012345679>",
+   "embed": {
+    "footer": {
+     "text": "Dev"
+    },
+    "author": {
+     "name": "Global joined the server!",
+     "icon_url": "https://cdn.discordapp.com/avatars/123456789012345679/a_uav.gif?size=1024"
+    },
+    "color": 5635925,
+    "timestamp": "2024-05-06T07:08:09.123456+00:00",
+    "type": "rich"
+   }
+  }
+ },
+ {
+  "name": "member join with legacy discriminator",
+  "kind": "member_join",
+  "now": "2024-05-06T07:08:09+00:00",
+  "guild": {
+   "id": "1066589212348006401",
+   "name": "Dev",
+   "icon": "a_ic",
+   "member_count": 12,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ],
+   "owner_id": "5"
+  },
+  "member": {
+   "user": {
+    "id": "123456789012345680",
+    "username": "old",
+    "global_name": null,
+    "avatar": null,
+    "discriminator": "1234"
+   },
+   "nick": null,
+   "avatar": null,
+   "joined_at": "2024-01-02T00:00:00+00:00",
+   "roles": []
+  },
+  "expected": {
+   "channel": 1340389033951629525,
+   "content": "<@123456789012345680>",
+   "embed": {
+    "footer": {
+     "text": "Dev",
+     "icon_url": "https://cdn.discordapp.com/icons/1066589212348006401/a_ic.gif?size=1024"
+    },
+    "author": {
+     "name": "old joined the server!",
+     "icon_url": "https://cdn.discordapp.com/embed/avatars/4.png"
+    },
+    "color": 5635925,
+    "timestamp": "2024-05-06T07:08:09+00:00",
+    "type": "rich"
+   }
+  }
+ },
+ {
+  "name": "member join outside the dev server",
+  "kind": "member_join",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1150164916578299007",
+   "name": "Other",
+   "icon": null,
+   "member_count": 12,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ],
+   "owner_id": "5"
+  },
+  "member": {
+   "user": {
+    "id": "123456789012345681",
+    "username": "user",
+    "global_name": null,
+    "avatar": null,
+    "discriminator": "0"
+   },
+   "nick": null,
+   "avatar": null,
+   "joined_at": "2024-01-02T00:00:00+00:00",
+   "roles": []
+  },
+  "expected": null
+ },
+ {
+  "name": "cached member leave shows the join date",
+  "kind": "member_leave_cached",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1066589212348006401",
+   "name": "Dev",
+   "icon": "ic",
+   "member_count": 12,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ],
+   "owner_id": "5"
+  },
+  "member": {
+   "user": {
+    "id": "123456789012345682",
+    "username": "user",
+    "global_name": null,
+    "avatar": "uav",
+    "discriminator": "0"
+   },
+   "nick": "Nick",
+   "avatar": null,
+   "joined_at": "2024-01-02T03:04:05.678901+00:00",
+   "roles": []
+  },
+  "expected": {
+   "channel": 1340389033951629525,
+   "content": "<@123456789012345682>",
+   "embed": {
+    "footer": {
+     "text": "Dev",
+     "icon_url": "https://cdn.discordapp.com/icons/1066589212348006401/ic.png?size=1024"
+    },
+    "author": {
+     "name": "Nick left the server!",
+     "icon_url": "https://cdn.discordapp.com/avatars/123456789012345682/uav.png?size=1024"
+    },
+    "color": 16733525,
+    "timestamp": "2024-01-02T03:04:05.678901+00:00",
+    "type": "rich"
+   }
+  }
+ },
+ {
+  "name": "uncached member leave uses now",
+  "kind": "member_leave_uncached",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1066589212348006401",
+   "name": "Dev",
+   "icon": null,
+   "member_count": 12,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ],
+   "owner_id": "5"
+  },
+  "member": {
+   "user": {
+    "id": "123456789012345683",
+    "username": "user",
+    "global_name": "Gone",
+    "avatar": null,
+    "discriminator": "0"
+   },
+   "nick": null,
+   "avatar": null,
+   "joined_at": "2024-01-02T00:00:00+00:00",
+   "roles": []
+  },
+  "expected": {
+   "channel": 1340389033951629525,
+   "content": "<@123456789012345683>",
+   "embed": {
+    "footer": {
+     "text": "Dev"
+    },
+    "author": {
+     "name": "Gone left the server!",
+     "icon_url": "https://cdn.discordapp.com/embed/avatars/0.png"
+    },
+    "color": 16733525,
+    "timestamp": "2024-05-06T07:08:09.123456+00:00",
+    "type": "rich"
+   }
+  }
+ },
+ {
+  "name": "leave outside the dev server",
+  "kind": "member_leave_uncached",
+  "now": "2024-05-06T07:08:09.123456+00:00",
+  "guild": {
+   "id": "1150164916578299008",
+   "name": "Other",
+   "icon": null,
+   "member_count": 12,
+   "members": [
+    {
+     "user": {
+      "id": "99",
+      "username": "skypixel",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "joined_at": "2024-01-02T00:00:00+00:00",
+     "roles": []
+    }
+   ],
+   "owner_id": "5"
+  },
+  "member": {
+   "user": {
+    "id": "123456789012345684",
+    "username": "user",
+    "global_name": null,
+    "avatar": null,
+    "discriminator": "0"
+   },
+   "nick": null,
+   "avatar": null,
+   "joined_at": "2024-01-02T00:00:00+00:00",
+   "roles": []
+  },
+  "expected": null
+ }
+]

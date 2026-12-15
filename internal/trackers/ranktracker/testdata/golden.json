@@ -1,0 +1,5888 @@
+{
+ "format_rank": {
+  "youtube": "[YOUTUBE]",
+  "staff": "[ዞ]",
+  "STAFF": "[ዞ]",
+  "Staff": "[ዞ]",
+  "pig_plus_plus_plus": "[PIG+++]",
+  "innit": "[INNIT]",
+  "events": "[EVENTS]",
+  "mojang": "[MOJANG]",
+  "mcp": "[MCP]",
+  "mvp_plus_plus": "[MVP++]",
+  "vip_plus": "[VIP+]",
+  "normal": "[NORMAL]",
+  "game_master": "[GAME MASTER]",
+  "admin": "[ADMIN]",
+  "owner": "[OWNER]",
+  "_plus_": "[+ ]",
+  "": "[]",
+  "ünïcode_plus": "[ÜNÏCODE+]"
+ },
+ "rank_channels": {
+  "youtube": [
+   [
+    1,
+    "<@&11>"
+   ],
+   [
+    2,
+    ""
+   ]
+  ],
+  "staff": [
+   [
+    2,
+    "<@&22>"
+   ],
+   [
+    3,
+    "<@&33>"
+   ]
+  ],
+  "mojang": [
+   [
+    4,
+    ""
+   ]
+  ],
+  "special": [
+   [
+    5,
+    "<@&55>"
+   ],
+   [
+    1,
+    "<@&99>"
+   ]
+  ]
+ },
+ "events": [
+  {
+   "kind": "add",
+   "args": [
+    "uuid-youtube",
+    "Player",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-youtube",
+    "Player",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-youtube",
+    "Player",
+    "Player2",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] Player2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player changed their IGN to Player2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] Player2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player changed their IGN to Player2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-staff",
+    "Player",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player now has [ዞ] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player now has [ዞ] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-staff",
+    "Player",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player has lost [ዞ] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player has lost [ዞ] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-staff",
+    "Player",
+    "Player2",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] Player2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player changed their IGN to Player2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] Player2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "Player changed their IGN to Player2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "Player",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "Player now has [PIG+++] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "Player now has [PIG+++] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "Player",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "Player has lost [PIG+++] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "Player has lost [PIG+++] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "Player",
+    "Player2",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] Player2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "Player changed their IGN to Player2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] Player2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "Player changed their IGN to Player2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-events",
+    "Player",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "Player now has [EVENTS] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "Player now has [EVENTS] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-events",
+    "Player",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "Player has lost [EVENTS] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] Player",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "Player has lost [EVENTS] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-events",
+    "Player",
+    "Player2",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] Player2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "Player changed their IGN to Player2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] Player2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "Player changed their IGN to Player2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-youtube",
+    "_under_score_",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-youtube",
+    "_under_score_",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-youtube",
+    "_under_score_",
+    "_under_score_2",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] _under_score_2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ changed their IGN to \\_under\\_score\\_2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] _under_score_2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ changed their IGN to \\_under\\_score\\_2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-staff",
+    "_under_score_",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ now has [ዞ] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ now has [ዞ] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-staff",
+    "_under_score_",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ has lost [ዞ] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ has lost [ዞ] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-staff",
+    "_under_score_",
+    "_under_score_2",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] _under_score_2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ changed their IGN to \\_under\\_score\\_2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] _under_score_2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ changed their IGN to \\_under\\_score\\_2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "_under_score_",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ now has [PIG+++] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ now has [PIG+++] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "_under_score_",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ has lost [PIG+++] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ has lost [PIG+++] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "_under_score_",
+    "_under_score_2",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] _under_score_2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ changed their IGN to \\_under\\_score\\_2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] _under_score_2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ changed their IGN to \\_under\\_score\\_2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-events",
+    "_under_score_",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ now has [EVENTS] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ now has [EVENTS] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-events",
+    "_under_score_",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ has lost [EVENTS] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] _under_score_",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ has lost [EVENTS] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-events",
+    "_under_score_",
+    "_under_score_2",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] _under_score_2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ changed their IGN to \\_under\\_score\\_2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] _under_score_2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\_under\\_score\\_ changed their IGN to \\_under\\_score\\_2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-youtube",
+    "*star*",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-youtube",
+    "*star*",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-youtube",
+    "*star*",
+    "*star*2",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] *star*2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* changed their IGN to \\*star\\*2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] *star*2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* changed their IGN to \\*star\\*2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-staff",
+    "*star*",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* now has [ዞ] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* now has [ዞ] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-staff",
+    "*star*",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* has lost [ዞ] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* has lost [ዞ] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-staff",
+    "*star*",
+    "*star*2",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] *star*2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* changed their IGN to \\*star\\*2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] *star*2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*star\\* changed their IGN to \\*star\\*2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "*star*",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\*star\\* now has [PIG+++] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\*star\\* now has [PIG+++] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "*star*",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\*star\\* has lost [PIG+++] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\*star\\* has lost [PIG+++] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "*star*",
+    "*star*2",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] *star*2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\*star\\* changed their IGN to \\*star\\*2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] *star*2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\*star\\* changed their IGN to \\*star\\*2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-events",
+    "*star*",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\*star\\* now has [EVENTS] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\*star\\* now has [EVENTS] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-events",
+    "*star*",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\*star\\* has lost [EVENTS] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] *star*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\*star\\* has lost [EVENTS] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-events",
+    "*star*",
+    "*star*2",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] *star*2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\*star\\* changed their IGN to \\*star\\*2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] *star*2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\*star\\* changed their IGN to \\*star\\*2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-youtube",
+    "a~b|c",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-youtube",
+    "a~b|c",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-youtube",
+    "a~b|c",
+    "a~b|c2",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] a~b|c2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c changed their IGN to a\\~b\\|c2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] a~b|c2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c changed their IGN to a\\~b\\|c2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-staff",
+    "a~b|c",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c now has [ዞ] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c now has [ዞ] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-staff",
+    "a~b|c",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c has lost [ዞ] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c has lost [ዞ] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-staff",
+    "a~b|c",
+    "a~b|c2",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] a~b|c2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c changed their IGN to a\\~b\\|c2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] a~b|c2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "a\\~b\\|c changed their IGN to a\\~b\\|c2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "a~b|c",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "a\\~b\\|c now has [PIG+++] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "a\\~b\\|c now has [PIG+++] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "a~b|c",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "a\\~b\\|c has lost [PIG+++] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "a\\~b\\|c has lost [PIG+++] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "a~b|c",
+    "a~b|c2",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] a~b|c2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "a\\~b\\|c changed their IGN to a\\~b\\|c2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] a~b|c2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "a\\~b\\|c changed their IGN to a\\~b\\|c2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-events",
+    "a~b|c",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "a\\~b\\|c now has [EVENTS] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "a\\~b\\|c now has [EVENTS] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-events",
+    "a~b|c",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "a\\~b\\|c has lost [EVENTS] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] a~b|c",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "a\\~b\\|c has lost [EVENTS] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-events",
+    "a~b|c",
+    "a~b|c2",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] a~b|c2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "a\\~b\\|c changed their IGN to a\\~b\\|c2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] a~b|c2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "a\\~b\\|c changed their IGN to a\\~b\\|c2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-youtube",
+    "`tick`",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-youtube",
+    "`tick`",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-youtube",
+    "`tick`",
+    "`tick`2",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] `tick`2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` changed their IGN to \\`tick\\`2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] `tick`2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` changed their IGN to \\`tick\\`2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-staff",
+    "`tick`",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` now has [ዞ] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` now has [ዞ] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-staff",
+    "`tick`",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` has lost [ዞ] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` has lost [ዞ] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-staff",
+    "`tick`",
+    "`tick`2",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] `tick`2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` changed their IGN to \\`tick\\`2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] `tick`2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\`tick\\` changed their IGN to \\`tick\\`2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "`tick`",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\`tick\\` now has [PIG+++] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\`tick\\` now has [PIG+++] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "`tick`",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\`tick\\` has lost [PIG+++] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\`tick\\` has lost [PIG+++] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "`tick`",
+    "`tick`2",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] `tick`2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\`tick\\` changed their IGN to \\`tick\\`2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] `tick`2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\`tick\\` changed their IGN to \\`tick\\`2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-events",
+    "`tick`",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\`tick\\` now has [EVENTS] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\`tick\\` now has [EVENTS] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-events",
+    "`tick`",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\`tick\\` has lost [EVENTS] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] `tick`",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\`tick\\` has lost [EVENTS] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-events",
+    "`tick`",
+    "`tick`2",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] `tick`2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\`tick\\` changed their IGN to \\`tick\\`2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] `tick`2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\`tick\\` changed their IGN to \\`tick\\`2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-youtube",
+    "> quote",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-youtube",
+    "> quote",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-youtube",
+    "> quote",
+    "> quote2",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] > quote2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote changed their IGN to \\> quote2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] > quote2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote changed their IGN to \\> quote2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-staff",
+    "> quote",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote now has [ዞ] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote now has [ዞ] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-staff",
+    "> quote",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote has lost [ዞ] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote has lost [ዞ] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-staff",
+    "> quote",
+    "> quote2",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] > quote2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote changed their IGN to \\> quote2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] > quote2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\> quote changed their IGN to \\> quote2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "> quote",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\> quote now has [PIG+++] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\> quote now has [PIG+++] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "> quote",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\> quote has lost [PIG+++] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\> quote has lost [PIG+++] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "> quote",
+    "> quote2",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] > quote2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\> quote changed their IGN to \\> quote2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] > quote2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\> quote changed their IGN to \\> quote2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-events",
+    "> quote",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\> quote now has [EVENTS] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\> quote now has [EVENTS] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-events",
+    "> quote",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\> quote has lost [EVENTS] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] > quote",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\> quote has lost [EVENTS] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-events",
+    "> quote",
+    "> quote2",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] > quote2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\> quote changed their IGN to \\> quote2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] > quote2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "\\> quote changed their IGN to \\> quote2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-youtube",
+    "name\\slash",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash now has [YOUTUBE] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-youtube",
+    "name\\slash",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash has lost [YOUTUBE] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-youtube",
+    "name\\slash",
+    "name\\slash2",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] name\\slash2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash changed their IGN to name\\\\slash2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] name\\slash2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-youtube/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash changed their IGN to name\\\\slash2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-staff",
+    "name\\slash",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash now has [ዞ] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash now has [ዞ] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-staff",
+    "name\\slash",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash has lost [ዞ] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash has lost [ዞ] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-staff",
+    "name\\slash",
+    "name\\slash2",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] name\\slash2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash changed their IGN to name\\\\slash2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] name\\slash2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-staff/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "name\\\\slash changed their IGN to name\\\\slash2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "name\\slash",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "name\\\\slash now has [PIG+++] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "name\\\\slash now has [PIG+++] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "name\\slash",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "name\\\\slash has lost [PIG+++] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "name\\\\slash has lost [PIG+++] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-pig_plus_plus_plus",
+    "name\\slash",
+    "name\\slash2",
+    "pig_plus_plus_plus"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] name\\slash2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "name\\\\slash changed their IGN to name\\\\slash2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[PIG+++] name\\slash2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-pig_plus_plus_plus/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "name\\\\slash changed their IGN to name\\\\slash2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "add",
+   "args": [
+    "uuid-events",
+    "name\\slash",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "name\\\\slash now has [EVENTS] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "name\\\\slash now has [EVENTS] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "remove",
+   "args": [
+    "uuid-events",
+    "name\\slash",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "name\\\\slash has lost [EVENTS] rank"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] name\\slash",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "name\\\\slash has lost [EVENTS] rank"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "name",
+   "args": [
+    "uuid-events",
+    "name\\slash",
+    "name\\slash2",
+    "events"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] name\\slash2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "name\\\\slash changed their IGN to name\\\\slash2"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[EVENTS] name\\slash2",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid-events/600.png"
+        },
+        "color": 16755200,
+        "type": "rich",
+        "title": "name\\\\slash changed their IGN to name\\\\slash2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "change",
+   "args": [
+    "uuid",
+    "*Name*",
+    "youtube",
+    "staff"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*Name\\* went from [YOUTUBE] to [ዞ] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&22>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*Name\\* went from [YOUTUBE] to [ዞ] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[ዞ] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*Name\\* went from [YOUTUBE] to [ዞ] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "change",
+   "args": [
+    "uuid",
+    "*Name*",
+    "staff",
+    "youtube"
+   ],
+   "alerts": [
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*Name\\* went from [ዞ] to [YOUTUBE] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 3,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&33>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*Name\\* went from [ዞ] to [YOUTUBE] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&11>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[YOUTUBE] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*Name\\* went from [ዞ] to [YOUTUBE] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "change",
+   "args": [
+    "uuid",
+    "*Name*",
+    "events",
+    "mcp"
+   ],
+   "alerts": [
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[MCP] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*Name\\* went from [EVENTS] to [MCP] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[MCP] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 16733525,
+        "type": "rich",
+        "title": "\\*Name\\* went from [EVENTS] to [MCP] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "change",
+   "args": [
+    "uuid",
+    "*Name*",
+    "youtube",
+    "special"
+   ],
+   "alerts": [
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[SPECIAL] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 43520,
+        "type": "rich",
+        "title": "\\*Name\\* went from [YOUTUBE] to [SPECIAL] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 2,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[SPECIAL] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 43520,
+        "type": "rich",
+        "title": "\\*Name\\* went from [YOUTUBE] to [SPECIAL] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[SPECIAL] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 43520,
+        "type": "rich",
+        "title": "\\*Name\\* went from [YOUTUBE] to [SPECIAL] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "kind": "change",
+   "args": [
+    "uuid",
+    "*Name*",
+    "mojang",
+    "innit"
+   ],
+   "alerts": [
+    {
+     "channel_id": 4,
+     "thread_id": null,
+     "payload": {
+      "content": "",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[INNIT] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\*Name\\* went from [MOJANG] to [INNIT] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 5,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&55>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[INNIT] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\*Name\\* went from [MOJANG] to [INNIT] rank!"
+       }
+      ]
+     }
+    },
+    {
+     "channel_id": 1,
+     "thread_id": null,
+     "payload": {
+      "content": "<@&99>",
+      "embeds": [
+       {
+        "footer": {
+         "text": "<credit>",
+         "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+        },
+        "author": {
+         "name": "[INNIT] *Name*",
+         "icon_url": "https://cravatar.eu/helmavatar/uuid/600.png"
+        },
+        "color": 16733695,
+        "type": "rich",
+        "title": "\\*Name\\* went from [MOJANG] to [INNIT] rank!"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "before": {
+   "00000000000000000000000000000000": {
+    "rank": "youtube",
+    "name": "P0"
+   },
+   "00000000000000000000000000000001": {
+    "rank": "youtube",
+    "name": "P1"
+   },
+   "00000000000000000000000000000002": {
+    "rank": "staff",
+    "name": "P2"
+   },
+   "00000000000000000000000000000003": {
+    "rank": "staff",
+    "name": "P3"
+   },
+   "00000000000000000000000000000004": {
+    "rank": "mojang",
+    "name": "P4"
+   },
+   "00000000000000000000000000000005": {
+    "rank": "innit",
+    "name": "P5"
+   },
+   "00000000000000000000000000000006": {
+    "rank": "events",
+    "name": "P6"
+   },
+   "00000000000000000000000000000007": {
+    "rank": "mcp",
+    "name": "P7"
+   }
+  },
+  "lists": {
+   "staff": [
+    {
+     "id": "00000000000000000000000000000000",
+     "name": "P0"
+    },
+    {
+     "id": "00000000000000000000000000000002",
+     "name": "P2_renamed"
+    },
+    {
+     "id": "00000000000000000000000000000014",
+     "name": "New*Staff"
+    }
+   ],
+   "youtube": [
+    {
+     "id": "00000000000000000000000000000001",
+     "name": "P1"
+    },
+    {
+     "id": "00000000000000000000000000000015",
+     "name": "Tuber"
+    }
+   ],
+   "mojang": [
+    {
+     "id": "00000000000000000000000000000004",
+     "name": "P4"
+    }
+   ],
+   "innit": [
+    {
+     "id": "00000000000000000000000000000005",
+     "name": "P5"
+    }
+   ],
+   "events": [
+    {
+     "id": "00000000000000000000000000000007",
+     "name": "P7x"
+    }
+   ],
+   "pig_plus_plus_plus": [
+    {
+     "id": "00000000000000000000000000000016",
+     "name": "Pig"
+    }
+   ]
+  },
+  "alerts": [
+   {
+    "channel_id": 1,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&11>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[ዞ] P0",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000000/600.png"
+       },
+       "color": 16733525,
+       "type": "rich",
+       "title": "P0 went from [YOUTUBE] to [ዞ] rank!"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 2,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&22>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[ዞ] P0",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000000/600.png"
+       },
+       "color": 16733525,
+       "type": "rich",
+       "title": "P0 went from [YOUTUBE] to [ዞ] rank!"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 3,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&33>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[ዞ] P0",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000000/600.png"
+       },
+       "color": 16733525,
+       "type": "rich",
+       "title": "P0 went from [YOUTUBE] to [ዞ] rank!"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 2,
+    "thread_id": null,
+    "payload": {
+     "content": "",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[ዞ] P2_renamed",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000002/600.png"
+       },
+       "color": 16733525,
+       "type": "rich",
+       "title": "P2 changed their IGN to P2\\_renamed"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 3,
+    "thread_id": null,
+    "payload": {
+     "content": "",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[ዞ] P2_renamed",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000002/600.png"
+       },
+       "color": 16733525,
+       "type": "rich",
+       "title": "P2 changed their IGN to P2\\_renamed"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 2,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&22>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[ዞ] New*Staff",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000014/600.png"
+       },
+       "color": 16733525,
+       "type": "rich",
+       "title": "New\\*Staff now has [ዞ] rank!"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 3,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&33>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[ዞ] New*Staff",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000014/600.png"
+       },
+       "color": 16733525,
+       "type": "rich",
+       "title": "New\\*Staff now has [ዞ] rank!"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 1,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&11>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[YOUTUBE] Tuber",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000015/600.png"
+       },
+       "color": 16733525,
+       "type": "rich",
+       "title": "Tuber now has [YOUTUBE] rank!"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 2,
+    "thread_id": null,
+    "payload": {
+     "content": "",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[YOUTUBE] Tuber",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000015/600.png"
+       },
+       "color": 16733525,
+       "type": "rich",
+       "title": "Tuber now has [YOUTUBE] rank!"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 5,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&55>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[EVENTS] P7x",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000007/600.png"
+       },
+       "color": 16755200,
+       "type": "rich",
+       "title": "P7x went from [MCP] to [EVENTS] rank!"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 1,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&99>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[EVENTS] P7x",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000007/600.png"
+       },
+       "color": 16755200,
+       "type": "rich",
+       "title": "P7x went from [MCP] to [EVENTS] rank!"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 5,
+    "thread_id": null,
+    "payload": {
+     "content": "",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[EVENTS] P7x",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000007/600.png"
+       },
+       "color": 16755200,
+       "type": "rich",
+       "title": "P7 changed their IGN to P7x"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 1,
+    "thread_id": null,
+    "payload": {
+     "content": "",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[EVENTS] P7x",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000007/600.png"
+       },
+       "color": 16755200,
+       "type": "rich",
+       "title": "P7 changed their IGN to P7x"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 5,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&55>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[PIG+++] Pig",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000016/600.png"
+       },
+       "color": 16733695,
+       "type": "rich",
+       "title": "Pig now has [PIG+++] rank!"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 1,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&99>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[PIG+++] Pig",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000016/600.png"
+       },
+       "color": 16733695,
+       "type": "rich",
+       "title": "Pig now has [PIG+++] rank!"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 2,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&22>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[ዞ] P3",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000003/600.png"
+       },
+       "color": 16733525,
+       "type": "rich",
+       "title": "P3 has lost [ዞ] rank"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 3,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&33>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[ዞ] P3",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000003/600.png"
+       },
+       "color": 16733525,
+       "type": "rich",
+       "title": "P3 has lost [ዞ] rank"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 5,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&55>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[EVENTS] P6",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000006/600.png"
+       },
+       "color": 16755200,
+       "type": "rich",
+       "title": "P6 has lost [EVENTS] rank"
+      }
+     ]
+    }
+   },
+   {
+    "channel_id": 1,
+    "thread_id": null,
+    "payload": {
+     "content": "<@&99>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "<credit>",
+        "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+       },
+       "author": {
+        "name": "[EVENTS] P6",
+        "icon_url": "https://cravatar.eu/helmavatar/00000000000000000000000000000006/600.png"
+       },
+       "color": 16755200,
+       "type": "rich",
+       "title": "P6 has lost [EVENTS] rank"
+      }
+     ]
+    }
+   }
+  ],
+  "state": {
+   "00000000000000000000000000000000": {
+    "rank": "staff",
+    "name": "P0"
+   },
+   "00000000000000000000000000000002": {
+    "rank": "staff",
+    "name": "P2_renamed"
+   },
+   "00000000000000000000000000000014": {
+    "rank": "staff",
+    "name": "New*Staff"
+   },
+   "00000000000000000000000000000001": {
+    "rank": "youtube",
+    "name": "P1"
+   },
+   "00000000000000000000000000000015": {
+    "rank": "youtube",
+    "name": "Tuber"
+   },
+   "00000000000000000000000000000004": {
+    "rank": "mojang",
+    "name": "P4"
+   },
+   "00000000000000000000000000000005": {
+    "rank": "innit",
+    "name": "P5"
+   },
+   "00000000000000000000000000000007": {
+    "rank": "events",
+    "name": "P7x"
+   },
+   "00000000000000000000000000000016": {
+    "rank": "pig_plus_plus_plus",
+    "name": "Pig"
+   }
+  }
+ },
+ "shrunken": [
+  {
+   "before": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "youtube",
+     "name": "P1"
+    },
+    "00000000000000000000000000000002": {
+     "rank": "youtube",
+     "name": "P2"
+    },
+    "00000000000000000000000000000003": {
+     "rank": "youtube",
+     "name": "P3"
+    },
+    "00000000000000000000000000000004": {
+     "rank": "youtube",
+     "name": "P4"
+    },
+    "00000000000000000000000000000005": {
+     "rank": "youtube",
+     "name": "P5"
+    }
+   },
+   "after": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    }
+   },
+   "shrunken": [
+    "youtube"
+   ]
+  },
+  {
+   "before": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "youtube",
+     "name": "P1"
+    },
+    "00000000000000000000000000000002": {
+     "rank": "youtube",
+     "name": "P2"
+    },
+    "00000000000000000000000000000003": {
+     "rank": "youtube",
+     "name": "P3"
+    },
+    "00000000000000000000000000000004": {
+     "rank": "youtube",
+     "name": "P4"
+    },
+    "00000000000000000000000000000005": {
+     "rank": "youtube",
+     "name": "P5"
+    }
+   },
+   "after": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "youtube",
+     "name": "P1"
+    },
+    "00000000000000000000000000000002": {
+     "rank": "youtube",
+     "name": "P2"
+    }
+   },
+   "shrunken": []
+  },
+  {
+   "before": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "youtube",
+     "name": "P1"
+    },
+    "00000000000000000000000000000002": {
+     "rank": "youtube",
+     "name": "P2"
+    },
+    "00000000000000000000000000000003": {
+     "rank": "youtube",
+     "name": "P3"
+    },
+    "00000000000000000000000000000004": {
+     "rank": "youtube",
+     "name": "P4"
+    },
+    "00000000000000000000000000000005": {
+     "rank": "youtube",
+     "name": "P5"
+    }
+   },
+   "after": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "youtube",
+     "name": "P1"
+    }
+   },
+   "shrunken": [
+    "youtube"
+   ]
+  },
+  {
+   "before": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "youtube",
+     "name": "P1"
+    },
+    "00000000000000000000000000000002": {
+     "rank": "youtube",
+     "name": "P2"
+    },
+    "00000000000000000000000000000003": {
+     "rank": "youtube",
+     "name": "P3"
+    },
+    "00000000000000000000000000000004": {
+     "rank": "youtube",
+     "name": "P4"
+    }
+   },
+   "after": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "youtube",
+     "name": "P1"
+    }
+   },
+   "shrunken": [
+    "youtube"
+   ]
+  },
+  {
+   "before": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "youtube",
+     "name": "P1"
+    },
+    "00000000000000000000000000000002": {
+     "rank": "youtube",
+     "name": "P2"
+    },
+    "00000000000000000000000000000003": {
+     "rank": "youtube",
+     "name": "P3"
+    },
+    "00000000000000000000000000000004": {
+     "rank": "youtube",
+     "name": "P4"
+    }
+   },
+   "after": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "youtube",
+     "name": "P1"
+    },
+    "00000000000000000000000000000002": {
+     "rank": "youtube",
+     "name": "P2"
+    }
+   },
+   "shrunken": []
+  },
+  {
+   "before": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "youtube",
+     "name": "P1"
+    },
+    "00000000000000000000000000000002": {
+     "rank": "youtube",
+     "name": "P2"
+    },
+    "00000000000000000000000000000003": {
+     "rank": "youtube",
+     "name": "P3"
+    }
+   },
+   "after": {},
+   "shrunken": []
+  },
+  {
+   "before": {
+    "00000000000000000000000000000000": {
+     "rank": "staff",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "staff",
+     "name": "P1"
+    },
+    "00000000000000000000000000000002": {
+     "rank": "staff",
+     "name": "P2"
+    },
+    "00000000000000000000000000000003": {
+     "rank": "staff",
+     "name": "P3"
+    },
+    "00000000000000000000000000000004": {
+     "rank": "staff",
+     "name": "P4"
+    },
+    "00000000000000000000000000000005": {
+     "rank": "staff",
+     "name": "P5"
+    },
+    "00000000000000000000000000000006": {
+     "rank": "staff",
+     "name": "P6"
+    },
+    "00000000000000000000000000000007": {
+     "rank": "staff",
+     "name": "P7"
+    },
+    "00000000000000000000000000000008": {
+     "rank": "staff",
+     "name": "P8"
+    },
+    "00000000000000000000000000000009": {
+     "rank": "staff",
+     "name": "P9"
+    },
+    "0000000000000000000000000000000a": {
+     "rank": "youtube",
+     "name": "P10"
+    },
+    "0000000000000000000000000000000b": {
+     "rank": "youtube",
+     "name": "P11"
+    },
+    "0000000000000000000000000000000c": {
+     "rank": "youtube",
+     "name": "P12"
+    },
+    "0000000000000000000000000000000d": {
+     "rank": "youtube",
+     "name": "P13"
+    },
+    "0000000000000000000000000000000e": {
+     "rank": "youtube",
+     "name": "P14"
+    },
+    "0000000000000000000000000000000f": {
+     "rank": "youtube",
+     "name": "P15"
+    },
+    "00000000000000000000000000000010": {
+     "rank": "youtube",
+     "name": "P16"
+    }
+   },
+   "after": {
+    "00000000000000000000000000000000": {
+     "rank": "staff",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "staff",
+     "name": "P1"
+    },
+    "00000000000000000000000000000002": {
+     "rank": "staff",
+     "name": "P2"
+    },
+    "00000000000000000000000000000003": {
+     "rank": "staff",
+     "name": "P3"
+    }
+   },
+   "shrunken": [
+    "staff",
+    "youtube"
+   ]
+  },
+  {
+   "before": {
+    "00000000000000000000000000000000": {
+     "rank": "mojang",
+     "name": "P0"
+    }
+   },
+   "after": {},
+   "shrunken": []
+  },
+  {
+   "before": {},
+   "after": {
+    "00000000000000000000000000000000": {
+     "rank": "youtube",
+     "name": "P0"
+    },
+    "00000000000000000000000000000001": {
+     "rank": "youtube",
+     "name": "P1"
+    },
+    "00000000000000000000000000000002": {
+     "rank": "youtube",
+     "name": "P2"
+    },
+    "00000000000000000000000000000003": {
+     "rank": "youtube",
+     "name": "P3"
+    },
+    "00000000000000000000000000000004": {
+     "rank": "youtube",
+     "name": "P4"
+    },
+    "00000000000000000000000000000005": {
+     "rank": "youtube",
+     "name": "P5"
+    }
+   },
+   "shrunken": []
+  }
+ ]
+}

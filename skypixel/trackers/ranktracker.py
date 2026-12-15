@@ -533,7 +533,12 @@ class RankTrackerCog(PollingCog):
                 "Not Your Player!",
                 "Only the user who added this player can remove them.",
             )
-        await self.watch_list.remove_and_save(player_obj.id)
+        if not await self.watch_list.remove_and_save(player_obj.id, expected=entry):
+            return await delivery.send_error(
+                inter,
+                "Watchlist Changed!",
+                "This entry changed while you were removing it. Check /ranks watchlist and try again.",
+            )
         await inter.send(
             embed=embed_utils.add_footer(
                 disnake.Embed(

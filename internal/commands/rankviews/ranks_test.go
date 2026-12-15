@@ -1,0 +1,309 @@
+package rankviews
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"reflect"
+	"slices"
+	"sync"
+	"testing"
+
+	"github.com/bwmarrin/discordgo"
+
+	"github.com/RagingEnby/SkypixelV3/internal/bot"
+	"github.com/RagingEnby/SkypixelV3/internal/mojang"
+	"github.com/RagingEnby/SkypixelV3/internal/trackers/ranktracker"
+)
+
+// Port of tests/test_contract.py test_discord_command_schema for /ranks.
+func TestCommandMatchesTheFixture(t *testing.T) {
+	data, err := os.ReadFile("../../../tests/fixtures/commands.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture []json.RawMessage
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	var want any
+	for _, raw := range fixture {
+		var command struct{ Name string }
+		if err := json.Unmarshal(raw, &command); err != nil {
+			t.Fatal(err)
+		}
+		if command.Name == "ranks" {
+			if err := json.Unmarshal(raw, &want); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if want == nil {
+		t.Fatal("the fixture has no ranks command")
+	}
+	payload, err := bot.Payload(Definition())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got any
+	if err := json.Unmarshal(payload, &got); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		gotJSON, _ := json.MarshalIndent(got, "", " ")
+		wantJSON, _ := json.MarshalIndent(want, "", " ")
+		t.Fatalf("/ranks differs from the fixture\n got %s\nwant %s", gotJSON, wantJSON)
+	}
+}
+
+func TestEverySubcommandHasAHandler(t *testing.T) {
+	e := newEnv(t)
+	command := e.cog.Command()
+	var names []string
+	for _, option := range command.Definition.Options {
+		names = append(names, option.Name)
+	}
+	var handled []string
+	for name := range command.Subcommands {
+		handled = append(handled, name)
+	}
+	slices.Sort(names)
+	slices.Sort(handled)
+	if !slices.Equal(names, handled) {
+		t.Fatalf("subcommands %v, handlers %v", names, handled)
+	}
+}
+
+func playerB() *mojang.Player { return &mojang.Player{ID: "b", Name: "Player"} }
+
+// Port of test_full_watchlist_rejects_new_players.
+func TestFullWatchlistRejectsNewPlayers(t *testing.T) {
+	e := newEnv(t)
+	e.watch(t, `{"a": "rank"}`)
+	e.players.add(playerB())
+	e.cog.watchLimit = 1
+	inter := newInter(t, 1)
+	if err := e.cog.Watch(context.Background(), inter, "Player"); err != nil {
+		t.Fatal(err)
+	}
+	if got := inter.title(); got != "Watchlist Full!" {
+		t.Fatalf("title %q", got)
+	}
+	if got := e.saved(t); !reflect.DeepEqual(got, map[string]any{"a": "rank"}) {
+		t.Fatalf("saved %v", got)
+	}
+}
+
+// Port of WatchlistCommandTests.test_only_the_user_who_added_a_player_can_remove_them.
+func TestOnlyTheUserWhoAddedAPlayerCanRemoveThem(t *testing.T) {
+	e := newEnv(t)
+	e.watch(t, `{"b": {"rankname": null, "name": "Player", "added_by": 1}}`)
+	e.players.add(playerB())
+	other := newInter(t, 2)
+	if err := e.cog.Unwatch(context.Background(), other, "Player"); err != nil {
+		t.Fatal(err)
+	}
+	if got := other.title(); got != "Not Your Player!" {
+		t.Fatalf("title %q", got)
+	}
+	if !e.tracker.WatchList().Has("b") {
+		t.Fatal("another user removed the player")
+	}
+	adder := newInter(t, 1)
+	if err := e.cog.Unwatch(context.Background(), adder, "Player"); err != nil {
+		t.Fatal(err)
+	}
+	if e.tracker.WatchList().Has("b") {
+		t.Fatal("the player is still watched")
+	}
+	if got := adder.only(); got.Kind != "send" || got.Embeds[0]["title"] != "Removed From Watchlist" {
+		t.Fatalf("sent %+v", got)
+	}
+}
+
+// Two watch commands at once must not both take the last slot. Python ran
+// on one event loop, so the check and the save could not interleave there.
+func TestConcurrentWatchesCannotOverfillTheWatchlist(t *testing.T) {
+	e := newEnv(t)
+	e.cog.watchLimit = 1
+	e.players.add(&mojang.Player{ID: "a", Name: "First"}, &mojang.Player{ID: "b", Name: "Second"})
+	titles := watchAtOnce(t, e, "First", "Second")
+	slices.Sort(titles)
+	if want := []string{"Added To Watchlist", "Watchlist Full!"}; !slices.Equal(titles, want) {
+		t.Fatalf("titles %v, want %v", titles, want)
+	}
+	if got := e.tracker.WatchList().Data().Len(); got != 1 {
+		t.Fatalf("%d players watched, want 1", got)
+	}
+}
+
+func TestConcurrentWatchesOfOnePlayerAddThemOnce(t *testing.T) {
+	e := newEnv(t)
+	e.players.add(playerB())
+	titles := watchAtOnce(t, e, "Player", "player")
+	slices.Sort(titles)
+	if want := []string{"Added To Watchlist", "Already Watching!"}; !slices.Equal(titles, want) {
+		t.Fatalf("titles %v, want %v", titles, want)
+	}
+}
+
+// watchAtOnce runs one watch command per name after every lookup has
+// started, and returns the titles they answered with.
+func watchAtOnce(t *testing.T, e *env, names ...string) []string {
+	t.Helper()
+	gate := make(chan struct{})
+	e.players.mu.Lock()
+	e.players.gate = gate
+	e.players.mu.Unlock()
+	inters := make([]*fakeInter, len(names))
+	errs := make([]error, len(names))
+	var wg sync.WaitGroup
+	for i, name := range names {
+		inters[i] = newInter(t, int64(i+1))
+		wg.Go(func() { errs[i] = e.cog.Watch(context.Background(), inters[i], name) })
+	}
+	close(gate)
+	wg.Wait()
+	titles := make([]string, 0, len(names))
+	for i, err := range errs {
+		if err != nil {
+			t.Fatal(err)
+		}
+		titles = append(titles, inters[i].title())
+	}
+	return titles
+}
+
+func TestWatchPassesOnLookupErrors(t *testing.T) {
+	e := newEnv(t)
+	e.players.err = errors.New("player API down")
+	inter := newInter(t, 1)
+	for _, run := range []func() error{
+		func() error { return e.cog.Watch(context.Background(), inter, "Player") },
+		func() error { return e.cog.Unwatch(context.Background(), inter, "Player") },
+	} {
+		if err := run(); !errors.Is(err, e.players.err) {
+			t.Fatalf("error %v", err)
+		}
+	}
+	if sent := inter.messages(); len(sent) != 0 {
+		t.Fatalf("sent %+v; the bot's error handler answers instead", sent)
+	}
+}
+
+func TestUpdateExpiresTheCachedRankLists(t *testing.T) {
+	e := newEnv(t)
+	e.api.json("/hypixel/ranks", []byte(`{"youtube": [{"id": "a", "name": "A"}]}`))
+	e.api.json("/hypixel/rank/Player", []byte(`{"rankname": "§c[YOUTUBE] Player"}`))
+	ctx := context.Background()
+	if _, err := e.ranks.RankLists(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.ranks.RankLists(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.api.count("/hypixel/ranks"); got != 1 {
+		t.Fatalf("%d list fetches before the update, want 1", got)
+	}
+	if err := e.cog.Update(ctx, newInter(t, 1), "Player"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.ranks.RankLists(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.api.count("/hypixel/ranks"); got != 2 {
+		t.Fatalf("%d list fetches after the update, want 2", got)
+	}
+}
+
+func TestCountsPassOnAPIErrors(t *testing.T) {
+	e := newEnv(t)
+	inter := newInter(t, 1)
+	err := e.cog.Counts(context.Background(), inter)
+	if err == nil {
+		t.Fatal("no error for a missing counts endpoint")
+	}
+	if sent := inter.messages(); len(sent) != 0 {
+		t.Fatalf("sent %+v", sent)
+	}
+}
+
+// Port of test_rank_buttons_cannot_move_outside_the_page_list.
+func TestRankButtonsCannotMoveOutsideThePageList(t *testing.T) {
+	view, err := NewRankListView([]*discordgo.MessageEmbed{{Type: discordgo.EmbedTypeRich, Title: "Only page"}}, botInter("1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer view.Stop()
+	inter := newInter(t, 1)
+	for _, delta := range []int{-1, 1} {
+		if err := view.move(context.Background(), inter, delta, nil); err != nil {
+			t.Fatal(err)
+		}
+		if view.Page() != 0 {
+			t.Fatalf("page %d after a move of %d", view.Page(), delta)
+		}
+	}
+	if !view.before.Disabled || !view.after.Disabled {
+		t.Fatal("the arrows of a one page list are enabled")
+	}
+}
+
+func TestRankListViewNeedsAPage(t *testing.T) {
+	if _, err := NewRankListView(nil, botInter("1")); !errors.Is(err, ErrNoPages) {
+		t.Fatalf("error %v", err)
+	}
+}
+
+// The go to page modal and the timeout both change the view, so a submit
+// that loses the race to the timeout must not turn the buttons back on.
+func TestGotoPageAfterTheTimeoutKeepsTheButtonsOff(t *testing.T) {
+	pages := []*discordgo.MessageEmbed{{Title: "1"}, {Title: "2"}, {Title: "3"}}
+	view, err := NewRankListView(pages, botInter("1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	view.Stop()
+	for _, button := range []*bot.Button{view.before, view.jump, view.after} {
+		button.Disabled = true
+	}
+	inter := newInter(t, 1)
+	if err := view.gotoPage(context.Background(), inter, "2", nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := inter.only(); got.Kind != "reply" || !got.Ephemeral || got.Embeds[0]["title"] != "Expired" {
+		t.Fatalf("sent %+v", got)
+	}
+	if view.Page() != 0 || !view.after.Disabled {
+		t.Fatal("an expired view moved")
+	}
+}
+
+func TestListPagesOfAnEmptyRank(t *testing.T) {
+	pages := ListPages("youtube", nil)
+	if len(pages) != 1 || pages[0].Description != "" || pages[0].Title != "[YOUTUBE] Ranks! (0)" {
+		t.Fatalf("pages %+v", pages)
+	}
+	if pages[0].Color != ranktracker.RankColor("youtube") {
+		t.Fatalf("color %d", pages[0].Color)
+	}
+}
+
+func TestUnwatchPreservesReplacementDuringOwnerCheck(t *testing.T) {
+	e := newEnv(t)
+	e.players.add(&mojang.Player{ID: "b", Name: "Player"})
+	e.watch(t, `{"b":{"name":"Player","added_by":1}}`)
+	e.cog.isOwner = func(int64) bool {
+		e.watch(t, `{"b":{"name":"Player","added_by":3}}`)
+		return true
+	}
+	inter := newInter(t, 2)
+	if err := e.cog.Unwatch(t.Context(), inter, "Player"); err != nil {
+		t.Fatal(err)
+	}
+	entry, ok := e.tracker.WatchList().Get("b")
+	if !ok || !entry.AddedByUser(3) || inter.title() != "Watchlist Changed!" {
+		t.Fatalf("entry %+v, response %q", entry, inter.title())
+	}
+}

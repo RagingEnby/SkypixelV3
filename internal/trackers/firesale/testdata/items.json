@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "id": "TEST_MEMENTO",
+      "name": "Test Memento",
+      "category": "MEMENTO",
+      "material": "PAPER"
+    },
+    {
+      "id": "TEST_HELMET",
+      "name": "Test Helmet",
+      "material": "LEATHER_HELMET",
+      "category": "HELMET",
+      "color": "1,2,3"
+    }
+  ]
+}
