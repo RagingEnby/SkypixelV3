@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/bwmarrin/discordgo"
@@ -209,6 +210,25 @@ func useSearchEmoji(components any) {
 	}
 }
 
+// addOxfordAnd updates the Python golden list's final page description to
+// match Go's "and <last>" phrasing ("A and B" for two players, "..., and <last>"
+// for three or more).
+func addOxfordAnd(embed map[string]any, playerCount int) {
+	if playerCount < 2 {
+		return
+	}
+	desc, _ := embed["description"].(string)
+	if idx := strings.LastIndex(desc, ", "); idx >= 0 {
+		sep := ", and "
+		if playerCount == 2 {
+			sep = " and "
+		}
+		embed["description"] = desc[:idx] + sep + desc[idx+2:]
+		return
+	}
+	embed["description"] = "and " + desc
+}
+
 func TestGoldenLists(t *testing.T) {
 	ctx := context.Background()
 	for _, tc := range loadGolden(t).Lists {
@@ -220,18 +240,20 @@ func TestGoldenLists(t *testing.T) {
 				t.Fatal(err)
 			}
 			sent := inter.only()
-			// The Go search control is also available on short lists.
-			if tc.Reply.Pages == nil && len(tc.Players) > 0 {
-				var players []ranktracker.Player
+			var players []ranktracker.Player
+			if len(tc.Players) > 0 {
 				if err := json.Unmarshal(tc.Players, &players); err != nil {
 					t.Fatal(err)
 				}
-				if len(players) > 1 {
-					tc.Reply.Embed["footer"] = map[string]any{"text": "Page 1/1"}
-					tc.Reply.Components = loadGolden(t).View.Start.Components
-					buttons := tc.Reply.Components.([]any)[0].(map[string]any)["components"].([]any)
-					buttons[2].(map[string]any)["disabled"] = true
-				}
+			}
+			// The Go search control is also available on short lists, and the
+			// final page of the whole list ends with ", and <last>".
+			if tc.Reply.Pages == nil && len(players) > 1 {
+				addOxfordAnd(tc.Reply.Embed, len(players))
+				tc.Reply.Embed["footer"] = map[string]any{"text": "Page 1/1"}
+				tc.Reply.Components = loadGolden(t).View.Start.Components
+				buttons := tc.Reply.Components.([]any)[0].(map[string]any)["components"].([]any)
+				buttons[2].(map[string]any)["disabled"] = true
 			}
 			useSearchEmoji(tc.Reply.Components)
 			compareReply(t, tc.Rank, sent, tc.Reply)
@@ -241,10 +263,7 @@ func TestGoldenLists(t *testing.T) {
 			if tc.Reply.Pages == nil {
 				return
 			}
-			var players []ranktracker.Player
-			if err := json.Unmarshal(tc.Players, &players); err != nil {
-				t.Fatal(err)
-			}
+			addOxfordAnd(tc.Reply.Pages[len(tc.Reply.Pages)-1], len(players))
 			pages := ListPages(tc.Rank, players)
 			if len(pages) != len(tc.Reply.Pages) {
 				t.Fatalf("%d pages, want %d", len(pages), len(tc.Reply.Pages))

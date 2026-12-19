@@ -363,7 +363,12 @@ func listPages(rank string, players []ranktracker.Player, query string) []*disco
 			length = 0
 		}
 		piece := highlightName(player.name, pattern)
-		if i < len(sorted)-1 {
+		switch {
+		case i == len(sorted)-1 && len(sorted) >= 2:
+			piece = "and " + piece
+		case i == 0 && len(sorted) == 2:
+			piece += " "
+		case i < len(sorted)-1:
 			piece += ", "
 		}
 		description.WriteString(piece)

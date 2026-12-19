@@ -8,6 +8,7 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 
@@ -349,7 +350,7 @@ func TestSearchRankList(t *testing.T) {
 	}
 	submit(" sKy ")
 	e := v.Embed()
-	if e.Title != "[YOUTUBE] Ranks! (3)" || e.Description != "Violet**Sky**, Winter**Sky**, Zebra**Sky**" || e.Footer.Text != `Page 1/1 • Searching for "sKy"` {
+	if e.Title != "[YOUTUBE] Ranks! (3)" || e.Description != "Violet**Sky**, Winter**Sky**, and Zebra**Sky**" || e.Footer.Text != `Page 1/1 • Searching for "sKy"` {
 		t.Fatalf("%+v", e)
 	}
 	buttons := v.Components()[0].(discordgo.ActionsRow).Components
@@ -389,7 +390,7 @@ func TestSearchHighlightEscapesMarkdown(t *testing.T) {
 		query string
 		want  string
 	}{
-		{"_", `4Rrz**\_**, 4Rrz**\_\_**, **\_**4Rrz**\_**, a**\_**b**\_**c`},
+		{"_", `4Rrz**\_**, 4Rrz**\_\_**, **\_**4Rrz**\_**, and a**\_**b**\_**c`},
 		{"b", `a\_**b**\_c`},
 		{"sky", `**SkySky**`},
 	}
@@ -458,7 +459,7 @@ func TestListWithQuery(t *testing.T) {
 		defer searchSent.View.Stop()
 	}
 	if searchSent.Embeds[0]["title"] != "[YOUTUBE] Ranks! (2)" ||
-		searchSent.Embeds[0]["description"] != `4Rrz**\_**, Player1**\_**0` ||
+		searchSent.Embeds[0]["description"] != `4Rrz**\_** and Player1**\_**0` ||
 		searchSent.Embeds[0]["footer"].(map[string]any)["text"] != `Page 1/1 • Searching for "_"` {
 		t.Fatalf("text query embed %+v", searchSent.Embeds[0])
 	}
@@ -499,5 +500,34 @@ func TestListWithQuery(t *testing.T) {
 	if singleSent.View != nil || singleSent.Embeds[0]["description"] != `4Rrz**\_**` ||
 		singleSent.Embeds[0]["footer"].(map[string]any)["text"] != `Page 1/1 • Searching for "_"` {
 		t.Fatalf("single-player query sent %+v", singleSent)
+	}
+}
+
+func TestListPagesOxfordComma(t *testing.T) {
+	if got := ListPages("youtube", []ranktracker.Player{{Name: "Alice"}})[0].Description; got != "Alice" {
+		t.Fatalf("1 player: %q", got)
+	}
+	if got := ListPages("youtube", []ranktracker.Player{{Name: "Bob"}, {Name: "Alice"}})[0].Description; got != "Alice and Bob" {
+		t.Fatalf("2 players: %q", got)
+	}
+	if got := ListPages("youtube", []ranktracker.Player{{Name: "Charlie"}, {Name: "Alice"}, {Name: "Bob"}})[0].Description; got != "Alice, Bob, and Charlie" {
+		t.Fatalf("3 players: %q", got)
+	}
+	players := make([]ranktracker.Player, 240)
+	for i := range players {
+		players[i] = ranktracker.Player{Name: fmt.Sprintf("Player%03d", i)}
+	}
+	pages := ListPages("youtube", players)
+	if len(pages) < 2 {
+		t.Fatalf("expected multiple pages, got %d", len(pages))
+	}
+	for i, page := range pages[:len(pages)-1] {
+		if strings.Contains(page.Description, "and ") {
+			t.Errorf("non-final page %d contains 'and ': %q", i+1, page.Description)
+		}
+	}
+	last := pages[len(pages)-1].Description
+	if !strings.HasSuffix(last, ", and Player239") {
+		t.Fatalf("last page %q missing oxford comma suffix", last)
 	}
 }
