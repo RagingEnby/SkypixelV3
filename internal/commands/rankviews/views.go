@@ -231,6 +231,6 @@ func (v *RankListView) gotoPage(ctx context.Context, r modalSubmit, text string,
 	if v.query == "" {
 		v.originalPage = v.page
 	}
-	v.pages, v.query = ListPages(v.rank, matches), text
+	v.pages, v.query = listPages(v.rank, matches, text), text
 	return v.show(ctx, r, 0, source)
 }

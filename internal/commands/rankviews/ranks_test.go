@@ -333,12 +333,12 @@ func TestSearchRankList(t *testing.T) {
 	submit("3")
 	submit("player")
 	submit("2")
-	if v.Page() != 1 || v.Embed().Footer.Text != `Page 2/3 • Searching for "player"` {
+	if v.Page() != 1 || v.Embed().Footer.Text != `Page 2/4 • Searching for "player"` {
 		t.Fatal(v.Embed().Footer)
 	}
 	submit(" sKy ")
 	e := v.Embed()
-	if e.Title != "[YOUTUBE] Ranks! (3)" || e.Description != "VioletSky, WinterSky, ZebraSky" || e.Footer.Text != `Page 1/1 • Searching for "sKy"` {
+	if e.Title != "[YOUTUBE] Ranks! (3)" || e.Description != "Violet**Sky**, Winter**Sky**, Zebra**Sky**" || e.Footer.Text != `Page 1/1 • Searching for "sKy"` {
 		t.Fatalf("%+v", e)
 	}
 	buttons := v.Components()[0].(discordgo.ActionsRow).Components
@@ -355,5 +355,40 @@ func TestSearchRankList(t *testing.T) {
 	}
 	if v.Embed() != pages[2] || v.Embed().Footer.Text != "Page 3/3" || len(v.Components()[0].(discordgo.ActionsRow).Components) != 3 {
 		t.Fatal("original page not restored")
+	}
+}
+
+func TestSearchHighlightEscapesMarkdown(t *testing.T) {
+	ctx := context.Background()
+	players := []ranktracker.Player{
+		{Name: "4Rrz_"},
+		{Name: "4Rrz__"},
+		{Name: "_4Rrz_"},
+		{Name: "a_b_c"},
+		{Name: "SkySky"},
+	}
+	v, err := NewRankListView(ListPages("youtube", players), botInter("1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer v.Stop()
+	v.rank, v.players = "youtube", players
+
+	cases := []struct {
+		query string
+		want  string
+	}{
+		{"_", `4Rrz**\_**, 4Rrz**\_\_**, **\_**4Rrz**\_**, a**\_**b**\_**c`},
+		{"b", `a\_**b**\_c`},
+		{"sky", `**SkySky**`},
+	}
+	for _, tc := range cases {
+		inter := newInter(t, 1)
+		if err := v.gotoPage(ctx, inter, tc.query, nil); err != nil {
+			t.Fatal(err)
+		}
+		if got := v.Embed().Description; got != tc.want {
+			t.Errorf("query %q: got %q, want %q", tc.query, got, tc.want)
+		}
 	}
 }

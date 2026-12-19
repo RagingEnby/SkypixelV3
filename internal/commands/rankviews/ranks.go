@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -297,6 +298,14 @@ func (c *Cog) List(ctx context.Context, inter commandInteraction, owner *bot.Int
 // and joined with commas; a page takes names until its description reaches
 // PageLength characters.
 func ListPages(rank string, players []ranktracker.Player) []*discordgo.MessageEmbed {
+	return listPages(rank, players, "")
+}
+
+func listPages(rank string, players []ranktracker.Player, query string) []*discordgo.MessageEmbed {
+	var pattern *regexp.Regexp
+	if query != "" {
+		pattern = regexp.MustCompile("(?i)" + regexp.QuoteMeta(query))
+	}
 	type keyed struct {
 		key  string
 		name string
@@ -321,7 +330,7 @@ func ListPages(rank string, players []ranktracker.Player) []*discordgo.MessageEm
 			description.Reset()
 			length = 0
 		}
-		piece := format.EscapeMarkdown(player.name)
+		piece := highlightName(player.name, pattern)
 		if i < len(sorted)-1 {
 			piece += ", "
 		}
@@ -330,4 +339,39 @@ func ListPages(rank string, players []ranktracker.Player) []*discordgo.MessageEm
 	}
 	pages[len(pages)-1].Description = description.String()
 	return pages
+}
+
+// highlightName escapes Discord markdown in name and bolds every matched span,
+// merging adjacent matches so Discord never sees touching bold delimiters.
+func highlightName(name string, pattern *regexp.Regexp) string {
+	if pattern == nil {
+		return format.EscapeMarkdown(name)
+	}
+	spans := pattern.FindAllStringIndex(name, -1)
+	if len(spans) == 0 {
+		return format.EscapeMarkdown(name)
+	}
+	merged := spans[:0]
+	for _, span := range spans {
+		if len(merged) > 0 && merged[len(merged)-1][1] == span[0] {
+			merged[len(merged)-1][1] = span[1]
+			continue
+		}
+		merged = append(merged, span)
+	}
+	var out strings.Builder
+	pos := 0
+	for _, span := range merged {
+		if span[0] > pos {
+			out.WriteString(format.EscapeMarkdown(name[pos:span[0]]))
+		}
+		out.WriteString("**")
+		out.WriteString(format.EscapeMarkdown(name[span[0]:span[1]]))
+		out.WriteString("**")
+		pos = span[1]
+	}
+	if pos < len(name) {
+		out.WriteString(format.EscapeMarkdown(name[pos:]))
+	}
+	return out.String()
 }
