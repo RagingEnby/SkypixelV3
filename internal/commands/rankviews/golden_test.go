@@ -193,6 +193,22 @@ func TestGoldenCommands(t *testing.T) {
 	}
 }
 
+// useSearchEmoji updates the Python golden fixture's middle button from 🔢 to
+// 🔍 to match the Go bot's combined page-jump and search modal.
+func useSearchEmoji(components any) {
+	rows, ok := components.([]any)
+	if !ok || len(rows) == 0 {
+		return
+	}
+	buttons, ok := rows[0].(map[string]any)["components"].([]any)
+	if !ok || len(buttons) < 2 {
+		return
+	}
+	if emoji, ok := buttons[1].(map[string]any)["emoji"].(map[string]any); ok && emoji["name"] == "🔢" {
+		emoji["name"] = "🔍"
+	}
+}
+
 func TestGoldenLists(t *testing.T) {
 	ctx := context.Background()
 	for _, tc := range loadGolden(t).Lists {
@@ -217,6 +233,7 @@ func TestGoldenLists(t *testing.T) {
 					buttons[2].(map[string]any)["disabled"] = true
 				}
 			}
+			useSearchEmoji(tc.Reply.Components)
 			compareReply(t, tc.Rank, sent, tc.Reply)
 			if sent.View != nil {
 				sent.View.Stop()
@@ -252,6 +269,7 @@ func TestGoldenView(t *testing.T) {
 		t.Fatal(err)
 	}
 	same(t, "first embed", toJSON(t, view.Embed()), want.Start.Embed)
+	useSearchEmoji(want.Start.Components)
 	same(t, "first components", toJSON(t, view.Components()), want.Start.Components)
 	ctx := context.Background()
 	for i, step := range want.Steps {
@@ -297,6 +315,7 @@ func TestGoldenView(t *testing.T) {
 			t.Errorf("%s: sent %q, want an update", name, sent.Kind)
 		}
 		same(t, name+" embed", sent.Embeds[0], step.Embed)
+		useSearchEmoji(step.Components)
 		same(t, name+" components", sent.Components, step.Components)
 	}
 

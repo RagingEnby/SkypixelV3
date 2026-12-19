@@ -72,7 +72,7 @@ func NewRankListView(pages []*discordgo.MessageEmbed, inter *bot.Interaction) (*
 	}
 	v.jump = &bot.Button{
 		Style:    discordgo.SecondaryButton,
-		Emoji:    &discordgo.ComponentEmoji{Name: "🔢"},
+		Emoji:    &discordgo.ComponentEmoji{Name: "🔍"},
 		Row:      bot.Row(0),
 		Callback: v.openGotoPage,
 	}

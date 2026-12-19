@@ -342,7 +342,7 @@ func TestSearchRankList(t *testing.T) {
 		t.Fatalf("%+v", e)
 	}
 	buttons := v.Components()[0].(discordgo.ActionsRow).Components
-	if len(buttons) != 4 || v.clear.Label != "Clear search" || !v.before.Disabled || !v.after.Disabled {
+	if len(buttons) != 4 || v.jump.Emoji.Name != "🔍" || v.clear.Label != "Clear search" || !v.before.Disabled || !v.after.Disabled {
 		t.Fatal("wrong filtered controls")
 	}
 	for _, q := range []string{"missing", "2"} {
