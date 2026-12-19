@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"reflect"
 	"slices"
@@ -305,5 +306,54 @@ func TestUnwatchPreservesReplacementDuringOwnerCheck(t *testing.T) {
 	entry, ok := e.tracker.WatchList().Get("b")
 	if !ok || !entry.AddedByUser(3) || inter.title() != "Watchlist Changed!" {
 		t.Fatalf("entry %+v, response %q", entry, inter.title())
+	}
+}
+
+func TestSearchRankList(t *testing.T) {
+	ctx := context.Background()
+	players := []ranktracker.Player{{Name: "VioletSky"}, {Name: "WinterSky"}, {Name: "ZebraSky"}}
+	for i := 0; i < 240; i++ {
+		players = append(players, ranktracker.Player{Name: fmt.Sprintf("Player%03d", i)})
+	}
+	pages := ListPages("youtube", players)
+	v, err := NewRankListView(pages, botInter("1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer v.Stop()
+	v.rank, v.players = "youtube", players
+	submit := func(q string) message {
+		t.Helper()
+		i := newInter(t, 1)
+		if err := v.gotoPage(ctx, i, q, nil); err != nil {
+			t.Fatal(err)
+		}
+		return i.only()
+	}
+	submit("3")
+	submit("player")
+	submit("2")
+	if v.Page() != 1 || v.Embed().Footer.Text != `Page 2/3 • Searching for "player"` {
+		t.Fatal(v.Embed().Footer)
+	}
+	submit(" sKy ")
+	e := v.Embed()
+	if e.Title != "[YOUTUBE] Ranks! (3)" || e.Description != "VioletSky, WinterSky, ZebraSky" || e.Footer.Text != `Page 1/1 • Searching for "sKy"` {
+		t.Fatalf("%+v", e)
+	}
+	buttons := v.Components()[0].(discordgo.ActionsRow).Components
+	if len(buttons) != 4 || v.clear.Label != "Clear search" || !v.before.Disabled || !v.after.Disabled {
+		t.Fatal("wrong filtered controls")
+	}
+	for _, q := range []string{"missing", "2"} {
+		if !submit(q).Ephemeral || v.Embed() != e {
+			t.Fatal("invalid input changed results")
+		}
+	}
+	if err := v.clearSearch(ctx, newInter(t, 1), nil); err != nil {
+		t.Fatal(err)
+	}
+	if v.Embed() != pages[2] || v.Embed().Footer.Text != "Page 3/3" || len(v.Components()[0].(discordgo.ActionsRow).Components) != 3 {
+		t.Fatal("original page not restored")
 	}
 }

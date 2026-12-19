@@ -68,6 +68,7 @@ type Button struct {
 	URL      string
 	CustomID string
 	Disabled bool
+	Hidden   bool // Keep the callback registered while omitting the button from the message.
 	// Row places the button in a row from 0 to 4. Nil takes the first row
 	// with space.
 	Row *int
@@ -301,6 +302,7 @@ func (v *View) Components() []discordgo.MessageComponent {
 	v.mu.Lock()
 	items := slices.Clone(v.items)
 	v.mu.Unlock()
+	items = slices.DeleteFunc(items, func(item Item) bool { b, ok := item.(*Button); return ok && b.Hidden })
 	slices.SortStableFunc(items, func(a, b Item) int { return a.renderedRow() - b.renderedRow() })
 	var rows []discordgo.MessageComponent
 	for index := 0; index < len(items); {

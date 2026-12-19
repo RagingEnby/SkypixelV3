@@ -204,6 +204,19 @@ func TestGoldenLists(t *testing.T) {
 				t.Fatal(err)
 			}
 			sent := inter.only()
+			// The Go search control is also available on short lists.
+			if tc.Reply.Pages == nil && len(tc.Players) > 0 {
+				var players []ranktracker.Player
+				if err := json.Unmarshal(tc.Players, &players); err != nil {
+					t.Fatal(err)
+				}
+				if len(players) > 1 {
+					tc.Reply.Embed["footer"] = map[string]any{"text": "Page 1/1"}
+					tc.Reply.Components = loadGolden(t).View.Start.Components
+					buttons := tc.Reply.Components.([]any)[0].(map[string]any)["components"].([]any)
+					buttons[2].(map[string]any)["disabled"] = true
+				}
+			}
 			compareReply(t, tc.Rank, sent, tc.Reply)
 			if sent.View != nil {
 				sent.View.Stop()
@@ -270,6 +283,13 @@ func TestGoldenView(t *testing.T) {
 			if sent.Kind != "reply" || sent.Ephemeral != step.Ephemeral {
 				t.Errorf("%s: sent %q (ephemeral %v)", name, sent.Kind, sent.Ephemeral)
 			}
+			// Text submissions now search instead of raising numeric errors.
+			switch *step.Text {
+			case "abc", "1_0":
+				step.Error["title"], step.Error["description"] = "No matches", "No usernames match your search."
+			case "":
+				step.Error["title"], step.Error["description"] = "Invalid input", "Enter a page number or username."
+			}
 			same(t, name+" error", sent.Embeds[0], step.Error)
 			continue
 		}
@@ -281,13 +301,11 @@ func TestGoldenView(t *testing.T) {
 	}
 
 	modal := view.GotoPageModal()
-	rows := make([]discordgo.MessageComponent, 0, len(modal.Inputs))
-	for _, input := range modal.Inputs {
-		rows = append(rows, discordgo.ActionsRow{Components: []discordgo.MessageComponent{input}})
+	if modal.Title != "Go to page or search" || len(modal.Inputs) != 1 {
+		t.Fatal("missing search modal")
 	}
-	got := toJSON(t, struct {
-		Title      string                       `json:"title"`
-		Components []discordgo.MessageComponent `json:"components"`
-	}{modal.Title, rows})
-	same(t, "modal", got, want.Modal)
+	input := modal.Inputs[0]
+	if input.Label != "Page number or username" || input.CustomID != GotoPageInput || input.MaxLength != 16 || !input.Required || input.Style != discordgo.TextInputShort {
+		t.Fatalf("unexpected input: %+v", input)
+	}
 }

@@ -274,21 +274,22 @@ func (c *Cog) Counts(ctx context.Context, inter commandInteraction) error {
 	return send(ctx, inter, infoEmbed("Rank Counts", strings.Join(lines, "\n")))
 }
 
-// List shows the players of one rank, sorted by name. A list longer than one
-// page gets a RankListView owned by owner, the command interaction.
+// List shows the players of one rank, sorted by name. A list with multiple
+// players gets a RankListView owned by owner, the command interaction.
 func (c *Cog) List(ctx context.Context, inter commandInteraction, owner *bot.Interaction, rank string) error {
 	players, err := c.ranks.RankList(ctx, rank)
 	if err != nil {
 		return err
 	}
 	pages := ListPages(rank, players)
-	if len(pages) == 1 {
+	if len(players) < 2 {
 		return send(ctx, inter, embeds.AddFooter(pages[0]))
 	}
 	view, err := NewRankListView(pages, owner)
 	if err != nil {
 		return err
 	}
+	view.rank, view.players = rank, players
 	return inter.Send(ctx, bot.Message{Embeds: []*discordgo.MessageEmbed{view.Embed()}, View: view.View})
 }
 

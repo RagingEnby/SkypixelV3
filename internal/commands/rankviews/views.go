@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 
 	"github.com/bwmarrin/discordgo"
@@ -11,6 +12,7 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/bot"
 	"github.com/RagingEnby/SkypixelV3/internal/embeds"
 	"github.com/RagingEnby/SkypixelV3/internal/format"
+	"github.com/RagingEnby/SkypixelV3/internal/trackers/ranktracker"
 )
 
 // GotoPageInput is the custom id of the page number text input.
@@ -29,12 +31,17 @@ var ErrNoPages = errors.New("the rank list needs at least one page")
 type RankListView struct {
 	*bot.OwnedView
 
-	mu     sync.Mutex
-	pages  []*discordgo.MessageEmbed
-	page   int
-	before *bot.Button
-	jump   *bot.Button
-	after  *bot.Button
+	mu           sync.Mutex
+	pages        []*discordgo.MessageEmbed
+	page         int
+	original     []*discordgo.MessageEmbed
+	originalPage int
+	rank, query  string
+	players      []ranktracker.Player
+	clear        *bot.Button
+	before       *bot.Button
+	jump         *bot.Button
+	after        *bot.Button
 }
 
 // updater edits the message a component or modal belongs to.
@@ -54,7 +61,7 @@ func NewRankListView(pages []*discordgo.MessageEmbed, inter *bot.Interaction) (*
 	if len(pages) == 0 {
 		return nil, ErrNoPages
 	}
-	v := &RankListView{pages: pages}
+	v := &RankListView{pages: pages, original: pages}
 	v.before = &bot.Button{
 		Style: discordgo.PrimaryButton,
 		Emoji: &discordgo.ComponentEmoji{Name: "⬅️"},
@@ -77,7 +84,9 @@ func NewRankListView(pages []*discordgo.MessageEmbed, inter *bot.Interaction) (*
 			return v.move(ctx, inter, 1, inter)
 		},
 	}
-	owned, err := bot.NewOwnedView(inter, v.before, v.jump, v.after)
+	v.clear = &bot.Button{Style: discordgo.SecondaryButton, Label: "Clear search", Row: bot.Row(0),
+		Callback: func(ctx context.Context, inter *bot.Interaction) error { return v.clearSearch(ctx, inter, inter) }}
+	owned, err := bot.NewOwnedView(inter, v.before, v.jump, v.after, v.clear)
 	if err != nil {
 		return nil, err
 	}
@@ -109,16 +118,19 @@ func (v *RankListView) Embed() *discordgo.MessageEmbed {
 }
 
 // Pages returns the number of pages.
-func (v *RankListView) Pages() int { return len(v.pages) }
+func (v *RankListView) Pages() int { v.mu.Lock(); defer v.mu.Unlock(); return len(v.pages) }
 
 // updateButtons turns off the arrows at the ends and numbers the current
 // page. The caller holds mu.
 func (v *RankListView) updateButtons() {
 	v.before.Disabled = v.page == 0
 	v.after.Disabled = v.page == len(v.pages)-1
-	v.pages[v.page].Footer = &discordgo.MessageEmbedFooter{
-		Text: fmt.Sprintf("Page %d/%d", v.page+1, len(v.pages)),
+	v.clear.Hidden = v.query == ""
+	text := fmt.Sprintf("Page %d/%d", v.page+1, len(v.pages))
+	if v.query != "" {
+		text += fmt.Sprintf(" • Searching for \"%s\"", v.query)
 	}
+	v.pages[v.page].Footer = &discordgo.MessageEmbedFooter{Text: text}
 }
 
 // message is the edit that shows the current page. The caller holds mu.
@@ -132,7 +144,22 @@ func (v *RankListView) message() bot.Message {
 func (v *RankListView) move(ctx context.Context, u updater, delta int, source *bot.Interaction) error {
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	v.page = min(max(v.page+delta, 0), len(v.pages)-1)
+	return v.show(ctx, u, min(max(v.page+delta, 0), len(v.pages)-1), source)
+}
+
+func (v *RankListView) clearSearch(ctx context.Context, u updater, source *bot.Interaction) error {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.query == "" {
+		return v.show(ctx, u, v.page, source)
+	}
+	v.pages, v.query = v.original, ""
+	return v.show(ctx, u, v.originalPage, source)
+}
+
+// show updates the current view while the caller holds mu.
+func (v *RankListView) show(ctx context.Context, u updater, page int, source *bot.Interaction) error {
+	v.page = page
 	v.updateButtons()
 	if err := u.UpdateMessage(ctx, v.message()); err != nil {
 		return err
@@ -143,16 +170,16 @@ func (v *RankListView) move(ctx context.Context, u updater, delta int, source *b
 	return nil
 }
 
-// GotoPageModal returns the modal that asks for a page number.
+// GotoPageModal returns the modal that accepts a page number or username.
 func (v *RankListView) GotoPageModal() *bot.Modal {
-	modal := bot.NewModal("Go to page", &discordgo.TextInput{
+	modal := bot.NewModal("Go to page or search", &discordgo.TextInput{
 		CustomID:    GotoPageInput,
-		Label:       "Page Number",
+		Label:       "Page number or username",
 		Style:       discordgo.TextInputShort,
-		Placeholder: "Enter page number",
+		Placeholder: "Enter a page number or part of a username",
 		Required:    true,
 		MinLength:   1,
-		MaxLength:   6,
+		MaxLength:   16,
 	})
 	modal.Callback = func(ctx context.Context, inter *bot.Interaction) error {
 		return v.gotoPage(ctx, inter, inter.TextValues()[GotoPageInput], inter)
@@ -174,31 +201,36 @@ func replyError(ctx context.Context, r modalSubmit, title string, args ...any) e
 	})
 }
 
-// gotoPage shows the page the user typed. The modal came from a button, so
-// its own interaction can edit the message; the command's token expires
-// after 15 minutes.
+// Numeric jumps stay within the current filter. Each new search starts from the full list.
 func (v *RankListView) gotoPage(ctx context.Context, r modalSubmit, text string, source *bot.Interaction) error {
-	page, err := format.ParsePyInt(text)
-	if err != nil {
-		return replyError(ctx, r, "Invalid Page", "Please enter a valid number")
-	}
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	if page < 1 || page > int64(len(v.pages)) {
-		return replyError(ctx, r, "Invalid Page", fmt.Sprintf("Please choose a page between 1 and %d", len(v.pages)))
-	}
 	if v.IsFinished() {
-		// The view timed out while the modal was open. Turning its buttons
-		// back on would leave buttons that fail when clicked.
 		return replyError(ctx, r, "Expired", "This list has expired. Run the command again.")
 	}
-	v.page = int(page) - 1
-	v.updateButtons()
-	if err := r.UpdateMessage(ctx, v.message()); err != nil {
-		return err
+	text = strings.TrimSpace(text)
+	if page, err := format.ParsePyInt(text); err == nil && !strings.Contains(text, "_") {
+		if page < 1 || page > int64(len(v.pages)) {
+			return replyError(ctx, r, "Invalid Page", fmt.Sprintf("Please choose a page between 1 and %d", len(v.pages)))
+		}
+		return v.show(ctx, r, int(page)-1, source)
 	}
-	if source != nil {
-		v.SetMessageInteraction(source)
+	if text == "" {
+		return replyError(ctx, r, "Invalid input", "Enter a page number or username.")
 	}
-	return nil
+	query := strings.ToLower(text)
+	var matches []ranktracker.Player
+	for _, player := range v.players {
+		if strings.Contains(strings.ToLower(player.Name), query) {
+			matches = append(matches, player)
+		}
+	}
+	if len(matches) == 0 {
+		return replyError(ctx, r, "No matches", "No usernames match your search.")
+	}
+	if v.query == "" {
+		v.originalPage = v.page
+	}
+	v.pages, v.query = ListPages(v.rank, matches), text
+	return v.show(ctx, r, 0, source)
 }
