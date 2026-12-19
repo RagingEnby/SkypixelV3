@@ -43,6 +43,17 @@ func TestCommandMatchesTheFixture(t *testing.T) {
 	if want == nil {
 		t.Fatal("the fixture has no ranks command")
 	}
+	// The Go bot adds an optional query parameter to /ranks list.
+	for _, option := range want.(map[string]any)["options"].([]any) {
+		sub := option.(map[string]any)
+		if sub["name"] == "list" {
+			sub["options"] = append(sub["options"].([]any), map[string]any{
+				"name":        "query",
+				"description": "Page number or part of a username to filter by",
+				"type":        float64(discordgo.ApplicationCommandOptionString),
+			})
+		}
+	}
 	payload, err := bot.Payload(Definition())
 	if err != nil {
 		t.Fatal(err)
@@ -390,5 +401,103 @@ func TestSearchHighlightEscapesMarkdown(t *testing.T) {
 		if got := v.Embed().Description; got != tc.want {
 			t.Errorf("query %q: got %q, want %q", tc.query, got, tc.want)
 		}
+	}
+}
+
+func TestListWithQuery(t *testing.T) {
+	ctx := context.Background()
+	players := []ranktracker.Player{{Name: "VioletSky"}, {Name: "4Rrz_"}, {Name: "Player1_0"}}
+	for i := 0; i < 240; i++ {
+		players = append(players, ranktracker.Player{Name: fmt.Sprintf("Player%03d", i)})
+	}
+	body, err := json.Marshal(players)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	e := newEnv(t)
+	e.api.json("/hypixel/ranks/youtube", body)
+
+	// Numeric query opens directly on that page.
+	inter := newInter(t, 1)
+	if err := e.cog.List(ctx, inter, botInter("1"), "youtube", "2"); err != nil {
+		t.Fatal(err)
+	}
+	sent := inter.only()
+	if sent.View != nil {
+		defer sent.View.Stop()
+	}
+	footer := sent.Embeds[0]["footer"].(map[string]any)["text"]
+	if sent.Kind != "send" || sent.View == nil || footer != "Page 2/3" {
+		t.Fatalf("numeric query sent %+v", sent)
+	}
+	buttons := sent.Components.([]any)[0].(map[string]any)["components"].([]any)
+	if len(buttons) != 3 || buttons[0].(map[string]any)["disabled"] == true || buttons[2].(map[string]any)["disabled"] == true {
+		t.Fatalf("unexpected page 2 buttons: %+v", buttons)
+	}
+
+	// Out-of-range page returns an ephemeral error without creating a view.
+	for _, bad := range []string{"0", "99"} {
+		errInter := newInter(t, 1)
+		if err := e.cog.List(ctx, errInter, botInter("1"), "youtube", bad); err != nil {
+			t.Fatal(err)
+		}
+		got := errInter.only()
+		if got.Kind != "error" || !got.Ephemeral || got.View != nil || got.Embeds[0]["title"] != "Invalid Page" {
+			t.Fatalf("bad page %q sent %+v", bad, got)
+		}
+	}
+
+	// Text query filters, bolds matches, and shows the Clear search button.
+	searchInter := newInter(t, 1)
+	if err := e.cog.List(ctx, searchInter, botInter("1"), "youtube", " _ "); err != nil {
+		t.Fatal(err)
+	}
+	searchSent := searchInter.only()
+	if searchSent.View != nil {
+		defer searchSent.View.Stop()
+	}
+	if searchSent.Embeds[0]["title"] != "[YOUTUBE] Ranks! (2)" ||
+		searchSent.Embeds[0]["description"] != `4Rrz**\_**, Player1**\_**0` ||
+		searchSent.Embeds[0]["footer"].(map[string]any)["text"] != `Page 1/1 • Searching for "_"` {
+		t.Fatalf("text query embed %+v", searchSent.Embeds[0])
+	}
+	if searchButtons := searchSent.View.Components()[0].(discordgo.ActionsRow).Components; len(searchButtons) != 4 {
+		t.Fatalf("expected 4 buttons including Clear search, got %d", len(searchButtons))
+	}
+
+	// Underscore-containing numbers search usernames rather than jumping pages.
+	underInter := newInter(t, 1)
+	if err := e.cog.List(ctx, underInter, botInter("1"), "youtube", "1_0"); err != nil {
+		t.Fatal(err)
+	}
+	underSent := underInter.only()
+	if underSent.View != nil {
+		defer underSent.View.Stop()
+	}
+	if underSent.Embeds[0]["description"] != `Player**1\_0**` {
+		t.Fatalf("1_0 embed %+v", underSent.Embeds[0])
+	}
+
+	// Missing match returns an ephemeral error.
+	missInter := newInter(t, 1)
+	if err := e.cog.List(ctx, missInter, botInter("1"), "youtube", "nobody"); err != nil {
+		t.Fatal(err)
+	}
+	missSent := missInter.only()
+	if missSent.Kind != "error" || !missSent.Ephemeral || missSent.View != nil || missSent.Embeds[0]["title"] != "No matches" {
+		t.Fatalf("missing query sent %+v", missSent)
+	}
+
+	// Single-player rank still supports query highlighting without a view.
+	e.api.json("/hypixel/ranks/mojang", []byte(`[{"id":"1","name":"4Rrz_"}]`))
+	singleInter := newInter(t, 1)
+	if err := e.cog.List(ctx, singleInter, botInter("1"), "mojang", "_"); err != nil {
+		t.Fatal(err)
+	}
+	singleSent := singleInter.only()
+	if singleSent.View != nil || singleSent.Embeds[0]["description"] != `4Rrz**\_**` ||
+		singleSent.Embeds[0]["footer"].(map[string]any)["text"] != `Page 1/1 • Searching for "_"` {
+		t.Fatalf("single-player query sent %+v", singleSent)
 	}
 }

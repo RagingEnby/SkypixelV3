@@ -216,7 +216,7 @@ func TestGoldenLists(t *testing.T) {
 			e := newEnv(t)
 			e.api.json("/hypixel/ranks/"+tc.Rank, tc.Players)
 			inter := newInter(t, 1)
-			if err := e.cog.List(ctx, inter, botInter("1"), tc.Rank); err != nil {
+			if err := e.cog.List(ctx, inter, botInter("1"), tc.Rank, ""); err != nil {
 				t.Fatal(err)
 			}
 			sent := inter.only()

@@ -119,7 +119,7 @@ func (c *Cog) Command() *bot.Command {
 				return c.Counts(ctx, inter)
 			},
 			"list": func(ctx context.Context, inter *bot.Interaction) error {
-				return c.List(ctx, inter, inter, stringOption(inter, "rank"))
+				return c.List(ctx, inter, inter, stringOption(inter, "rank"), stringOption(inter, "query"))
 			},
 		},
 	}
@@ -276,21 +276,53 @@ func (c *Cog) Counts(ctx context.Context, inter commandInteraction) error {
 }
 
 // List shows the players of one rank, sorted by name. A list with multiple
-// players gets a RankListView owned by owner, the command interaction.
-func (c *Cog) List(ctx context.Context, inter commandInteraction, owner *bot.Interaction, rank string) error {
+// players gets a RankListView owned by owner, the command interaction. An
+// optional query jumps to a page number or filters usernames on load.
+func (c *Cog) List(ctx context.Context, inter commandInteraction, owner *bot.Interaction, rank, query string) error {
 	players, err := c.ranks.RankList(ctx, rank)
 	if err != nil {
 		return err
 	}
 	pages := ListPages(rank, players)
+	query = strings.TrimSpace(query)
+	startPage := 0
+	var filtered []*discordgo.MessageEmbed
+	if query != "" {
+		if page, ok := parsePageNumber(query); ok {
+			if page < 1 || page > int64(len(pages)) {
+				return delivery.SendError(ctx, inter, "Invalid Page", fmt.Sprintf("Please choose a page between 1 and %d", len(pages)))
+			}
+			startPage = int(page) - 1
+			query = ""
+		} else {
+			matches := filterPlayers(players, query)
+			if len(matches) == 0 {
+				return delivery.SendError(ctx, inter, "No matches", "No usernames match your search.")
+			}
+			filtered = listPages(rank, matches, query)
+		}
+	}
 	if len(players) < 2 {
-		return send(ctx, inter, embeds.AddFooter(pages[0]))
+		embed := pages[0]
+		if filtered != nil {
+			embed = filtered[0]
+			embed.Footer = &discordgo.MessageEmbedFooter{Text: fmt.Sprintf(`Page 1/1 • Searching for "%s"`, query)}
+		} else {
+			embed = embeds.AddFooter(embed)
+		}
+		return send(ctx, inter, embed)
 	}
 	view, err := NewRankListView(pages, owner)
 	if err != nil {
 		return err
 	}
 	view.rank, view.players = rank, players
+	if filtered != nil {
+		view.pages, view.query = filtered, query
+	} else {
+		view.page = startPage
+	}
+	view.updateButtons()
 	return inter.Send(ctx, bot.Message{Embeds: []*discordgo.MessageEmbed{view.Embed()}, View: view.View})
 }
 

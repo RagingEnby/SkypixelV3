@@ -259,6 +259,19 @@ func assertPayload(t *testing.T, command *bot.Command, want json.RawMessage) {
 	if err := json.Unmarshal(want, &expected); err != nil {
 		t.Fatal(err)
 	}
+	// The Go bot adds an optional query parameter to /ranks list.
+	if command.Definition.Name == "ranks" {
+		for _, option := range expected.(map[string]any)["options"].([]any) {
+			sub := option.(map[string]any)
+			if sub["name"] == "list" {
+				sub["options"] = append(sub["options"].([]any), map[string]any{
+					"name":        "query",
+					"description": "Page number or part of a username to filter by",
+					"type":        float64(3),
+				})
+			}
+		}
+	}
 	if !reflect.DeepEqual(have, expected) {
 		t.Fatalf("%s payload differs\n got %s\nwant %s", command.Definition.Name, got, want)
 	}

@@ -201,6 +201,25 @@ func replyError(ctx context.Context, r modalSubmit, title string, args ...any) e
 	})
 }
 
+func parsePageNumber(text string) (int64, bool) {
+	if strings.Contains(text, "_") {
+		return 0, false
+	}
+	page, err := format.ParsePyInt(text)
+	return page, err == nil
+}
+
+func filterPlayers(players []ranktracker.Player, query string) []ranktracker.Player {
+	lower := strings.ToLower(query)
+	var matches []ranktracker.Player
+	for _, player := range players {
+		if strings.Contains(strings.ToLower(player.Name), lower) {
+			matches = append(matches, player)
+		}
+	}
+	return matches
+}
+
 // Numeric jumps stay within the current filter. Each new search starts from the full list.
 func (v *RankListView) gotoPage(ctx context.Context, r modalSubmit, text string, source *bot.Interaction) error {
 	v.mu.Lock()
@@ -209,7 +228,7 @@ func (v *RankListView) gotoPage(ctx context.Context, r modalSubmit, text string,
 		return replyError(ctx, r, "Expired", "This list has expired. Run the command again.")
 	}
 	text = strings.TrimSpace(text)
-	if page, err := format.ParsePyInt(text); err == nil && !strings.Contains(text, "_") {
+	if page, ok := parsePageNumber(text); ok {
 		if page < 1 || page > int64(len(v.pages)) {
 			return replyError(ctx, r, "Invalid Page", fmt.Sprintf("Please choose a page between 1 and %d", len(v.pages)))
 		}
@@ -218,13 +237,7 @@ func (v *RankListView) gotoPage(ctx context.Context, r modalSubmit, text string,
 	if text == "" {
 		return replyError(ctx, r, "Invalid input", "Enter a page number or username.")
 	}
-	query := strings.ToLower(text)
-	var matches []ranktracker.Player
-	for _, player := range v.players {
-		if strings.Contains(strings.ToLower(player.Name), query) {
-			matches = append(matches, player)
-		}
-	}
+	matches := filterPlayers(v.players, text)
 	if len(matches) == 0 {
 		return replyError(ctx, r, "No matches", "No usernames match your search.")
 	}

@@ -42,6 +42,11 @@ func Definition() *discordgo.ApplicationCommand {
 			Value: string(special),
 		})
 	}
+	query := &discordgo.ApplicationCommandOption{
+		Type:        discordgo.ApplicationCommandOptionString,
+		Name:        "query",
+		Description: "Page number or part of a username to filter by",
+	}
 	return &discordgo.ApplicationCommand{
 		Type:        discordgo.ChatApplicationCommand,
 		Name:        "ranks",
@@ -61,7 +66,7 @@ func Definition() *discordgo.ApplicationCommand {
 			subcommand("unwatch", "Remove a player you added from the watchlist", playerOption()),
 			subcommand("watchlist", "Show the watched players"),
 			subcommand("counts", "Get the number of players with each rank"),
-			subcommand("list", "Get a list of players with a specific rank", rank),
+			subcommand("list", "Get a list of players with a specific rank", rank, query),
 		},
 	}
 }
