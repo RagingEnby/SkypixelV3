@@ -62,9 +62,6 @@ func Definition() *discordgo.ApplicationCommand {
 		},
 		Options: []*discordgo.ApplicationCommandOption{
 			subcommand("update", "Update a player's rank in my database", playerOption()),
-			subcommand("watch", "Check a player for rank changes more often", playerOption()),
-			subcommand("unwatch", "Remove a player you added from the watchlist", playerOption()),
-			subcommand("watchlist", "Show the watched players"),
 			subcommand("counts", "Get the number of players with each rank"),
 			subcommand("list", "Get a list of players with a specific rank", rank, query),
 		},

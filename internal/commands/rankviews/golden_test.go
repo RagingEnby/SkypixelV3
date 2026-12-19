@@ -26,15 +26,12 @@ type goldenCommand struct {
 	Name  string      `json:"name"`
 	Args  goldenArgs  `json:"args"`
 	Reply goldenReply `json:"reply"`
-	Saved any         `json:"saved"`
 }
 
 type goldenArgs struct {
 	Player   string          `json:"player"`
 	Rankname string          `json:"rankname"`
-	Watch    json.RawMessage `json:"watch"`
 	User     int64           `json:"user"`
-	Owner    bool            `json:"owner"`
 	Counts   json.RawMessage `json:"counts"`
 }
 
@@ -143,12 +140,12 @@ func compareReply(t *testing.T, name string, sent message, want goldenReply) {
 func TestGoldenCommands(t *testing.T) {
 	ctx := context.Background()
 	for _, tc := range loadGolden(t).Commands {
+		// The Go bot removed /ranks watch, unwatch, and watchlist.
+		if tc.Name == "watchlist" || strings.HasPrefix(tc.Name, "watch ") || strings.HasPrefix(tc.Name, "unwatch ") {
+			continue
+		}
 		t.Run(tc.Name, func(t *testing.T) {
 			e := newEnv(t)
-			e.owner = tc.Args.Owner
-			if tc.Args.Watch != nil {
-				e.watch(t, string(tc.Args.Watch))
-			}
 			if tc.Args.Rankname != "" {
 				body, err := json.Marshal(map[string]string{"rankname": tc.Args.Rankname})
 				if err != nil {
@@ -159,9 +156,6 @@ func TestGoldenCommands(t *testing.T) {
 			if tc.Args.Counts != nil {
 				e.api.json("/hypixel/ranks/counts", tc.Args.Counts)
 			}
-			if tc.Name != "watch not found" && tc.Name != "unwatch not found" {
-				e.players.add(playerB())
-			}
 			user := tc.Args.User
 			if user == 0 {
 				user = 1
@@ -171,13 +165,6 @@ func TestGoldenCommands(t *testing.T) {
 			switch tc.Name {
 			case "update ok", "update invalid", "update not found":
 				err = e.cog.Update(ctx, inter, tc.Args.Player)
-			case "watch not found", "watch already", "watch full", "watch added":
-				err = e.cog.Watch(ctx, inter, tc.Args.Player)
-			case "unwatch not found", "unwatch not watching", "unwatch not yours", "unwatch removed",
-				"unwatch by owner", "unwatch legacy entry":
-				err = e.cog.Unwatch(ctx, inter, tc.Args.Player)
-			case "watchlist":
-				err = e.cog.ShowWatchlist(ctx, inter)
 			case "counts":
 				err = e.cog.Counts(ctx, inter)
 			default:
@@ -187,9 +174,6 @@ func TestGoldenCommands(t *testing.T) {
 				t.Fatal(err)
 			}
 			compareReply(t, tc.Name, inter.only(), tc.Reply)
-			if tc.Saved != nil {
-				same(t, "saved watchlist", e.saved(t), tc.Saved)
-			}
 		})
 	}
 }

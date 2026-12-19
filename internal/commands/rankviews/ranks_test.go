@@ -9,13 +9,11 @@ import (
 	"reflect"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/bwmarrin/discordgo"
 
 	"github.com/RagingEnby/SkypixelV3/internal/bot"
-	"github.com/RagingEnby/SkypixelV3/internal/mojang"
 	"github.com/RagingEnby/SkypixelV3/internal/trackers/ranktracker"
 )
 
@@ -44,17 +42,24 @@ func TestCommandMatchesTheFixture(t *testing.T) {
 	if want == nil {
 		t.Fatal("the fixture has no ranks command")
 	}
-	// The Go bot adds an optional query parameter to /ranks list.
+	// The Go bot removes /ranks watch, unwatch, and watchlist, and adds an
+	// optional query parameter to /ranks list.
+	var options []any
 	for _, option := range want.(map[string]any)["options"].([]any) {
 		sub := option.(map[string]any)
-		if sub["name"] == "list" {
+		switch sub["name"] {
+		case "watch", "unwatch", "watchlist":
+			continue
+		case "list":
 			sub["options"] = append(sub["options"].([]any), map[string]any{
 				"name":        "query",
 				"description": "Page number or part of a username to filter by",
 				"type":        float64(discordgo.ApplicationCommandOptionString),
 			})
 		}
+		options = append(options, option)
 	}
+	want.(map[string]any)["options"] = options
 	payload, err := bot.Payload(Definition())
 	if err != nil {
 		t.Fatal(err)
@@ -83,125 +88,8 @@ func TestEverySubcommandHasAHandler(t *testing.T) {
 	}
 	slices.Sort(names)
 	slices.Sort(handled)
-	if !slices.Equal(names, handled) {
+	if want := []string{"counts", "list", "update"}; !slices.Equal(names, want) || !slices.Equal(names, handled) {
 		t.Fatalf("subcommands %v, handlers %v", names, handled)
-	}
-}
-
-func playerB() *mojang.Player { return &mojang.Player{ID: "b", Name: "Player"} }
-
-// Port of test_full_watchlist_rejects_new_players.
-func TestFullWatchlistRejectsNewPlayers(t *testing.T) {
-	e := newEnv(t)
-	e.watch(t, `{"a": "rank"}`)
-	e.players.add(playerB())
-	e.cog.watchLimit = 1
-	inter := newInter(t, 1)
-	if err := e.cog.Watch(context.Background(), inter, "Player"); err != nil {
-		t.Fatal(err)
-	}
-	if got := inter.title(); got != "Watchlist Full!" {
-		t.Fatalf("title %q", got)
-	}
-	if got := e.saved(t); !reflect.DeepEqual(got, map[string]any{"a": "rank"}) {
-		t.Fatalf("saved %v", got)
-	}
-}
-
-// Port of WatchlistCommandTests.test_only_the_user_who_added_a_player_can_remove_them.
-func TestOnlyTheUserWhoAddedAPlayerCanRemoveThem(t *testing.T) {
-	e := newEnv(t)
-	e.watch(t, `{"b": {"rankname": null, "name": "Player", "added_by": 1}}`)
-	e.players.add(playerB())
-	other := newInter(t, 2)
-	if err := e.cog.Unwatch(context.Background(), other, "Player"); err != nil {
-		t.Fatal(err)
-	}
-	if got := other.title(); got != "Not Your Player!" {
-		t.Fatalf("title %q", got)
-	}
-	if !e.tracker.WatchList().Has("b") {
-		t.Fatal("another user removed the player")
-	}
-	adder := newInter(t, 1)
-	if err := e.cog.Unwatch(context.Background(), adder, "Player"); err != nil {
-		t.Fatal(err)
-	}
-	if e.tracker.WatchList().Has("b") {
-		t.Fatal("the player is still watched")
-	}
-	if got := adder.only(); got.Kind != "send" || got.Embeds[0]["title"] != "Removed From Watchlist" {
-		t.Fatalf("sent %+v", got)
-	}
-}
-
-// Two watch commands at once must not both take the last slot. Python ran
-// on one event loop, so the check and the save could not interleave there.
-func TestConcurrentWatchesCannotOverfillTheWatchlist(t *testing.T) {
-	e := newEnv(t)
-	e.cog.watchLimit = 1
-	e.players.add(&mojang.Player{ID: "a", Name: "First"}, &mojang.Player{ID: "b", Name: "Second"})
-	titles := watchAtOnce(t, e, "First", "Second")
-	slices.Sort(titles)
-	if want := []string{"Added To Watchlist", "Watchlist Full!"}; !slices.Equal(titles, want) {
-		t.Fatalf("titles %v, want %v", titles, want)
-	}
-	if got := e.tracker.WatchList().Data().Len(); got != 1 {
-		t.Fatalf("%d players watched, want 1", got)
-	}
-}
-
-func TestConcurrentWatchesOfOnePlayerAddThemOnce(t *testing.T) {
-	e := newEnv(t)
-	e.players.add(playerB())
-	titles := watchAtOnce(t, e, "Player", "player")
-	slices.Sort(titles)
-	if want := []string{"Added To Watchlist", "Already Watching!"}; !slices.Equal(titles, want) {
-		t.Fatalf("titles %v, want %v", titles, want)
-	}
-}
-
-// watchAtOnce runs one watch command per name after every lookup has
-// started, and returns the titles they answered with.
-func watchAtOnce(t *testing.T, e *env, names ...string) []string {
-	t.Helper()
-	gate := make(chan struct{})
-	e.players.mu.Lock()
-	e.players.gate = gate
-	e.players.mu.Unlock()
-	inters := make([]*fakeInter, len(names))
-	errs := make([]error, len(names))
-	var wg sync.WaitGroup
-	for i, name := range names {
-		inters[i] = newInter(t, int64(i+1))
-		wg.Go(func() { errs[i] = e.cog.Watch(context.Background(), inters[i], name) })
-	}
-	close(gate)
-	wg.Wait()
-	titles := make([]string, 0, len(names))
-	for i, err := range errs {
-		if err != nil {
-			t.Fatal(err)
-		}
-		titles = append(titles, inters[i].title())
-	}
-	return titles
-}
-
-func TestWatchPassesOnLookupErrors(t *testing.T) {
-	e := newEnv(t)
-	e.players.err = errors.New("player API down")
-	inter := newInter(t, 1)
-	for _, run := range []func() error{
-		func() error { return e.cog.Watch(context.Background(), inter, "Player") },
-		func() error { return e.cog.Unwatch(context.Background(), inter, "Player") },
-	} {
-		if err := run(); !errors.Is(err, e.players.err) {
-			t.Fatalf("error %v", err)
-		}
-	}
-	if sent := inter.messages(); len(sent) != 0 {
-		t.Fatalf("sent %+v; the bot's error handler answers instead", sent)
 	}
 }
 
@@ -300,24 +188,6 @@ func TestListPagesOfAnEmptyRank(t *testing.T) {
 	}
 	if pages[0].Color != ranktracker.RankColor("youtube") {
 		t.Fatalf("color %d", pages[0].Color)
-	}
-}
-
-func TestUnwatchPreservesReplacementDuringOwnerCheck(t *testing.T) {
-	e := newEnv(t)
-	e.players.add(&mojang.Player{ID: "b", Name: "Player"})
-	e.watch(t, `{"b":{"name":"Player","added_by":1}}`)
-	e.cog.isOwner = func(int64) bool {
-		e.watch(t, `{"b":{"name":"Player","added_by":3}}`)
-		return true
-	}
-	inter := newInter(t, 2)
-	if err := e.cog.Unwatch(t.Context(), inter, "Player"); err != nil {
-		t.Fatal(err)
-	}
-	entry, ok := e.tracker.WatchList().Get("b")
-	if !ok || !entry.AddedByUser(3) || inter.title() != "Watchlist Changed!" {
-		t.Fatalf("entry %+v, response %q", entry, inter.title())
 	}
 }
 

@@ -67,7 +67,6 @@ var LegacyStateFiles = [...]string{
 	"jobs",
 	"motd",
 	"ranks",
-	"rankwatchlist",
 	"version",
 	"zones",
 }

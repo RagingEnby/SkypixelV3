@@ -1,7 +1,6 @@
 // Package ranktracker follows the players who hold Hypixel's special ranks.
-// It announces rank and name changes, keeps the rank stat channel names up to
-// date, and checks a short watchlist of players more often. It is the Go port
-// of skypixel/trackers/ranktracker.py.
+// It announces rank and name changes and keeps the rank stat channel names up
+// to date. It is the Go port of skypixel/trackers/ranktracker.py.
 //
 // The rank API helpers that other trackers share live on Ranks. The /ranks
 // command lives in internal/commands/rankviews, because commands need

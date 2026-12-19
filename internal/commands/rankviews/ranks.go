@@ -1,8 +1,8 @@
 // Package rankviews is the /ranks command and its paged rank list. It is the
 // Go port of skypixel/commands/rank_views.py and of the slash commands in
 // skypixel/trackers/ranktracker.py. The commands live here because they need
-// internal/bot, which tracker packages must not import; they reach the
-// tracker's state and rank helpers through *ranktracker.Tracker.
+// internal/bot, which tracker packages must not import; they reach the rank
+// helpers through *ranktracker.Ranks.
 package rankviews
 
 import (
@@ -23,7 +23,6 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/embeds"
 	"github.com/RagingEnby/SkypixelV3/internal/format"
 	"github.com/RagingEnby/SkypixelV3/internal/mojang"
-	"github.com/RagingEnby/SkypixelV3/internal/store"
 	"github.com/RagingEnby/SkypixelV3/internal/trackers/ranktracker"
 )
 
@@ -31,52 +30,27 @@ import (
 // page. A page can run one name past it.
 const PageLength int = 1000
 
-// Players looks up one player by name or UUID. *mojang.Client implements it.
-type Players interface {
-	Get(ctx context.Context, identifier string) (*mojang.Player, error)
-}
-
 // Deps is what /ranks needs.
 type Deps struct {
-	Tracker *ranktracker.Tracker
-	Players Players
-	// IsOwner reports whether a user owns the bot. Nil means bot.IsOwner.
-	IsOwner func(userID int64) bool
+	Ranks *ranktracker.Ranks
 }
 
 // Cog holds the /ranks handlers.
 type Cog struct {
-	tracker *ranktracker.Tracker
-	ranks   *ranktracker.Ranks
-	players Players
-	isOwner func(userID int64) bool
-	// watchLimit is ranktracker.WatchListLimit. Tests lower it, as the
-	// Python tests patched WATCH_LIST_LIMIT.
-	watchLimit int
+	ranks *ranktracker.Ranks
 }
 
 // New returns the handlers.
 func New(deps Deps) *Cog {
-	isOwner := deps.IsOwner
-	if isOwner == nil {
-		isOwner = bot.IsOwner
-	}
-	return &Cog{
-		tracker:    deps.Tracker,
-		ranks:      deps.Tracker.Ranks(),
-		players:    deps.Players,
-		isOwner:    isOwner,
-		watchLimit: ranktracker.WatchListLimit,
-	}
+	return &Cog{ranks: deps.Ranks}
 }
 
-// Register adds /ranks to the bot. tracker is the rank tracker the bot
-// polls, so the command and the tracker share one watchlist.
-func Register(b *bot.Bot, tracker *ranktracker.Tracker) error {
-	if tracker == nil {
-		return errors.New("/ranks needs the rank tracker")
+// Register adds /ranks to the bot.
+func Register(b *bot.Bot, ranks *ranktracker.Ranks) error {
+	if ranks == nil {
+		return errors.New("/ranks needs the rank helpers")
 	}
-	return b.AddCommand(New(Deps{Tracker: tracker, Players: b.Services.Mojang}).Command())
+	return b.AddCommand(New(Deps{Ranks: ranks}).Command())
 }
 
 // commandInteraction is what the handlers need from an interaction.
@@ -84,7 +58,6 @@ func Register(b *bot.Bot, tracker *ranktracker.Tracker) error {
 type commandInteraction interface {
 	delivery.Responder
 	Send(ctx context.Context, msg bot.Message) error
-	UserID() int64
 }
 
 func stringOption(inter *bot.Interaction, name string) string {
@@ -105,15 +78,6 @@ func (c *Cog) Command() *bot.Command {
 		Subcommands: map[string]bot.HandlerFunc{
 			"update": func(ctx context.Context, inter *bot.Interaction) error {
 				return c.Update(ctx, inter, stringOption(inter, "player"))
-			},
-			"watch": func(ctx context.Context, inter *bot.Interaction) error {
-				return c.Watch(ctx, inter, stringOption(inter, "player"))
-			},
-			"unwatch": func(ctx context.Context, inter *bot.Interaction) error {
-				return c.Unwatch(ctx, inter, stringOption(inter, "player"))
-			},
-			"watchlist": func(ctx context.Context, inter *bot.Interaction) error {
-				return c.ShowWatchlist(ctx, inter)
 			},
 			"counts": func(ctx context.Context, inter *bot.Interaction) error {
 				return c.Counts(ctx, inter)
@@ -160,103 +124,6 @@ func (c *Cog) Update(ctx context.Context, inter commandInteraction, player strin
 	})
 	embed.Image = &discordgo.MessageEmbedImage{URL: catalog.ToMCText(rankname)}
 	return send(ctx, inter, embed)
-}
-
-// lookup finds the player for watch and unwatch. It returns nil after it
-// told the user that the player does not exist.
-func (c *Cog) lookup(ctx context.Context, inter commandInteraction, player string) (*mojang.Player, error) {
-	found, err := c.players.Get(ctx, player)
-	if err == nil {
-		return found, nil
-	}
-	if !mojang.IsNotFound(err) {
-		return nil, err
-	}
-	return nil, delivery.SendError(ctx, inter, "Player not found!",
-		fmt.Sprintf("I couldn't find the player `%s`!", strings.ReplaceAll(player, "`", "")))
-}
-
-func (c *Cog) alreadyWatching(ctx context.Context, inter commandInteraction, player *mojang.Player) error {
-	return delivery.SendError(ctx, inter, "Already Watching!",
-		fmt.Sprintf("`%s` is already in the watchlist.", player.Name))
-}
-
-// Watch adds a player to the watchlist, which the tracker checks every poll.
-func (c *Cog) Watch(ctx context.Context, inter commandInteraction, name string) error {
-	player, err := c.lookup(ctx, inter, name)
-	if player == nil {
-		return err
-	}
-	watchList := c.tracker.WatchList()
-	if watchList.Has(player.ID) {
-		return c.alreadyWatching(ctx, inter, player)
-	}
-	// The limit and presence are checked under the save lock, so two watch
-	// commands at once cannot both take the last slot or overwrite each
-	// other's entry.
-	added, err := watchList.SetAndSave(ctx, player.ID, ranktracker.NewWatchEntry(player.Name, inter.UserID()),
-		store.SetOptions[ranktracker.WatchEntry]{
-			Expected: store.Missing[ranktracker.WatchEntry](),
-			MaxSize:  c.watchLimit,
-		})
-	if err != nil {
-		return err
-	}
-	if !added && watchList.Has(player.ID) {
-		return c.alreadyWatching(ctx, inter, player)
-	}
-	if !added {
-		return delivery.SendError(ctx, inter, "Watchlist Full!",
-			fmt.Sprintf("The watchlist can hold %d players. Wait for a watched player's rank to change, or remove one with /ranks unwatch.",
-				c.watchLimit))
-	}
-	return send(ctx, inter, infoEmbed("Added To Watchlist",
-		fmt.Sprintf("Now tracking `%s` for rank changes!", player.Name)))
-}
-
-// Unwatch removes a player. Only the user who added them, or the bot owner,
-// may.
-func (c *Cog) Unwatch(ctx context.Context, inter commandInteraction, name string) error {
-	player, err := c.lookup(ctx, inter, name)
-	if player == nil {
-		return err
-	}
-	watchList := c.tracker.WatchList()
-	entry, ok := watchList.Get(player.ID)
-	if !ok {
-		return delivery.SendError(ctx, inter, "Not Watching!",
-			fmt.Sprintf("`%s` is not in the watchlist.", player.Name))
-	}
-	if !entry.AddedByUser(inter.UserID()) && !c.isOwner(inter.UserID()) {
-		return delivery.SendError(ctx, inter, "Not Your Player!",
-			"Only the user who added this player can remove them.")
-	}
-	removed, err := watchList.RemoveAndSave(ctx, player.ID, store.Holding(entry))
-	if err != nil {
-		return err
-	}
-	if !removed {
-		return delivery.SendError(ctx, inter, "Watchlist Changed!", "This entry changed while you were removing it. Check /ranks watchlist and try again.")
-	}
-	return send(ctx, inter, infoEmbed("Removed From Watchlist",
-		fmt.Sprintf("No longer tracking `%s`.", player.Name)))
-}
-
-// ShowWatchlist lists the watched players and who added them.
-func (c *Cog) ShowWatchlist(ctx context.Context, inter commandInteraction) error {
-	var lines []string
-	for uuid, entry := range c.tracker.WatchList().Data().All() {
-		if entry.Legacy {
-			lines = append(lines, "`"+uuid+"`")
-			continue
-		}
-		lines = append(lines, fmt.Sprintf("`%s` added by <@%s>", entry.NameOr(uuid), entry.AddedByText()))
-	}
-	description := strings.Join(lines, "\n")
-	if description == "" {
-		description = "Nobody is being watched."
-	}
-	return send(ctx, inter, infoEmbed(fmt.Sprintf("Watchlist (%d/%d)", len(lines), c.watchLimit), description))
 }
 
 // Counts shows each special rank's player count, largest first.

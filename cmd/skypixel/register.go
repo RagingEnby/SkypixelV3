@@ -116,7 +116,6 @@ func stateNames() []string {
 		logger.NoticeTracker,
 		motd.StateName,
 		ranktracker.StateName,
-		ranktracker.WatchListName,
 		version.StateName,
 		zone.StateName,
 	}
@@ -232,7 +231,7 @@ func addRank(ctx context.Context, w *wiring) error {
 		return err
 	}
 	w.addPoller(tracker)
-	return rankviews.Register(b, tracker)
+	return rankviews.Register(b, w.ranks)
 }
 
 func addStatus(_ context.Context, w *wiring) error {

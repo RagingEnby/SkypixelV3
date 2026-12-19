@@ -23,9 +23,8 @@ const (
 	// ConfirmPolls is how many polls in a row must return the same shrunken
 	// rank lists before the tracker believes them.
 	ConfirmPolls int = 3
-	// StateName and WatchListName are the tracker state rows.
-	StateName     string = "ranks"
-	WatchListName string = "rankwatchlist"
+	// StateName is the tracker state row.
+	StateName string = "ranks"
 )
 
 // Players looks up many players by UUID. *mojang.Client implements it.
@@ -51,16 +50,13 @@ type Deps struct {
 // Tracker is the rank tracker. It implements the bot's poller interface.
 type Tracker struct {
 	data          *store.State[PlayerRank]
-	watchList     *store.State[WatchEntry]
 	ranks         *Ranks
 	players       Players
 	subscriptions *subscriptions.Subscriptions
 	channels      Channels
 	logger        *slog.Logger
 
-	// Tests replace these, as the Python tests patched get_rankname and
-	// get_player_ranks.
-	rankname    func(ctx context.Context, identifier string) (string, error)
+	// Tests replace this, as the Python tests patched get_player_ranks.
 	playerRanks func(ctx context.Context) (*store.Map[PlayerRank], error)
 
 	// pollMu runs one poll at a time and guards the fields below.
@@ -71,8 +67,8 @@ type Tracker struct {
 	hasShrunken bool
 }
 
-// New loads the saved ranks and watchlist. The saved players become players
-// of interest until the first poll.
+// New loads the saved ranks. The saved players become players of interest
+// until the first poll.
 func New(ctx context.Context, deps Deps) (*Tracker, error) {
 	if deps.DB == nil || deps.Ranks == nil || deps.Players == nil || deps.Subscriptions == nil {
 		return nil, errors.New("the rank tracker needs a database, the rank helpers, a player client, and the subscriptions")
@@ -85,20 +81,14 @@ func New(ctx context.Context, deps Deps) (*Tracker, error) {
 	if err != nil {
 		return nil, fmt.Errorf("load the saved ranks: %w", err)
 	}
-	watchList, err := store.NewState[WatchEntry](ctx, deps.DB, WatchListName)
-	if err != nil {
-		return nil, fmt.Errorf("load the rank watchlist: %w", err)
-	}
 	t := &Tracker{
 		data:          data,
-		watchList:     watchList,
 		ranks:         deps.Ranks,
 		players:       deps.Players,
 		subscriptions: deps.Subscriptions,
 		channels:      deps.Channels,
 		logger:        logging.Named(logger, LoggerName),
 	}
-	t.rankname = t.ranks.Rankname
 	t.playerRanks = t.ranks.PlayerRanks
 	if stored := data.Data(); stored.Len() > 0 {
 		t.ranks.AddPOI(stored.Keys()...)
@@ -120,25 +110,17 @@ func (t *Tracker) Logger() *slog.Logger { return t.logger }
 // Ranks returns the shared rank helpers.
 func (t *Tracker) Ranks() *Ranks { return t.ranks }
 
-// WatchList returns the watchlist state. /ranks watch and unwatch change it
-// with SetAndSave and RemoveAndSave, so their checks and the scan's checks
-// run under the same save lock.
-func (t *Tracker) WatchList() *store.State[WatchEntry] { return t.watchList }
-
 // Data returns the saved ranks, keyed by UUID.
 func (t *Tracker) Data() *store.State[PlayerRank] { return t.data }
 
 // Close cancels the rank name lookups in flight.
 func (t *Tracker) Close(ctx context.Context) error { return t.ranks.Close(ctx) }
 
-// Poll checks the watchlist, then compares the rank lists with the saved
-// ones and saves the alerts for every change.
+// Poll compares the rank lists with the saved ones and saves the alerts for
+// every change.
 func (t *Tracker) Poll(ctx context.Context) (time.Duration, error) {
 	t.pollMu.Lock()
 	defer t.pollMu.Unlock()
-	if err := t.doWatchlist(ctx); err != nil {
-		return 0, err
-	}
 	playerRanks, err := t.playerRanks(ctx)
 	if err != nil {
 		if !httpx.IsStatus(err, 429) {
@@ -279,47 +261,4 @@ func (t *Tracker) rawPlayerRanks(ctx context.Context) (*store.Map[PlayerRank], e
 	}
 	t.logger.Warn(fmt.Sprintf("The rank list API returned 429. Used raw rank UUIDs; name changes are paused until it recovers%s.", deferred))
 	return playerRanks, nil
-}
-
-// doWatchlist looks up each watched player's rank name. The first scan
-// records it; a later change drops the player from the watchlist and makes
-// the next rank list read fetch again. A 429 stops the scan, because the
-// next lookups would fail too.
-func (t *Tracker) doWatchlist(ctx context.Context) error {
-	for uuid, entry := range t.watchList.Data().All() {
-		rankname, err := t.rankname(ctx, uuid)
-		if err != nil {
-			switch {
-			case ctx.Err() != nil:
-				return ctx.Err()
-			case httpx.IsStatus(err, 429):
-				t.logger.Warn("The rank API rate limit stopped the watchlist scan.")
-				return nil
-			case mojang.IsNotFound(err):
-				// The rank API has no record of this player yet. This is
-				// not an error, so it should not log one on every poll.
-				t.logger.Warn(fmt.Sprintf("The rank API does not know watched player %s.", uuid))
-			default:
-				t.logger.Error(fmt.Sprintf("Cannot update player %s in the rank watchlist.", uuid), "error", err)
-			}
-			continue
-		}
-		t.logger.Info(fmt.Sprintf("rank watchlist: %s -> %s", entry.rankText(), rankname))
-		// /ranks unwatch or watch may have changed the entry during the
-		// lookup. Write only if it is still the entry read above.
-		if entry.RankName == nil {
-			if _, err := t.watchList.SetAndSave(ctx, uuid, entry.WithRankName(rankname),
-				store.SetOptions[WatchEntry]{Expected: store.Holding(entry)}); err != nil {
-				return err
-			}
-			continue
-		}
-		if rankname != *entry.RankName {
-			t.ranks.Invalidate()
-			if _, err := t.watchList.RemoveAndSave(ctx, uuid, store.Holding(entry)); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
 }

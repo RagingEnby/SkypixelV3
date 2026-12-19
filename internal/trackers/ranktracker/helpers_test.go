@@ -339,8 +339,6 @@ func staticRanks(results ...*store.Map[PlayerRank]) func(context.Context) (*stor
 	}
 }
 
-func str(text string) *string { return &text }
-
 // waitUntil waits up to two seconds for cond.
 func waitUntil(t *testing.T, cond func() bool) {
 	t.Helper()
@@ -366,5 +364,3 @@ func jsonResponse(req *http.Request, body string) *http.Response {
 		Request:    req,
 	}
 }
-
-func id(n int64) *int64 { return &n }

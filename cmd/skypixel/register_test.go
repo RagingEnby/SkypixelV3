@@ -171,7 +171,7 @@ func TestTheOwnerCommandRunsTheActions(t *testing.T) {
 	}
 	want := []string{
 		"alpha", "auctions", "dmnotices", "firesales", "jobs", "motd",
-		"ranks", "rankwatchlist", "version", "zones",
+		"ranks", "version", "zones",
 	}
 	if names := actions.StateNames(); !slices.Equal(names, want) {
 		t.Fatalf("state names %v", names)
@@ -259,18 +259,25 @@ func assertPayload(t *testing.T, command *bot.Command, want json.RawMessage) {
 	if err := json.Unmarshal(want, &expected); err != nil {
 		t.Fatal(err)
 	}
-	// The Go bot adds an optional query parameter to /ranks list.
+	// The Go bot removes /ranks watch, unwatch, and watchlist, and adds an
+	// optional query parameter to /ranks list.
 	if command.Definition.Name == "ranks" {
+		var options []any
 		for _, option := range expected.(map[string]any)["options"].([]any) {
 			sub := option.(map[string]any)
-			if sub["name"] == "list" {
+			switch sub["name"] {
+			case "watch", "unwatch", "watchlist":
+				continue
+			case "list":
 				sub["options"] = append(sub["options"].([]any), map[string]any{
 					"name":        "query",
 					"description": "Page number or part of a username to filter by",
 					"type":        float64(3),
 				})
 			}
+			options = append(options, option)
 		}
+		expected.(map[string]any)["options"] = options
 	}
 	if !reflect.DeepEqual(have, expected) {
 		t.Fatalf("%s payload differs\n got %s\nwant %s", command.Definition.Name, got, want)
@@ -282,13 +289,13 @@ func assertPayload(t *testing.T, command *bot.Command, want json.RawMessage) {
 func TestAFailedCogClosesTheBotAndTheClients(t *testing.T) {
 	storage := liveEnv(t)
 	restoreDiscordgoLogger(t)
-	// A watchlist entry that is a number fails the rank tracker, the eighth
+	// A rank entry that is a number fails the rank tracker, the eighth
 	// cog, after seven others loaded.
 	db, err := store.Open(context.Background(), filepath.Join(storage, bot.DatabaseFile), storage, slog.New(slog.DiscardHandler))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := db.Commit(context.Background(), ranktracker.WatchListName, map[string]int{"player": 5}, nil); err != nil {
+	if err := db.Commit(context.Background(), ranktracker.StateName, map[string]int{"player": 5}, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.Close(); err != nil {
@@ -302,7 +309,7 @@ func TestAFailedCogClosesTheBotAndTheClients(t *testing.T) {
 		return newBot(ctx, opts)
 	}
 	err = run(context.Background(), s.startup)
-	if err == nil || !strings.Contains(err.Error(), "load the rank watchlist") {
+	if err == nil || !strings.Contains(err.Error(), "load the saved ranks") {
 		t.Fatalf("error %v", err)
 	}
 	if !httpClosed(t, s.services) {

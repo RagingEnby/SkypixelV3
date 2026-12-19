@@ -94,7 +94,6 @@ def compact(value):
 
 def read(path, trackers):
     from skypixel.trackers.jobtracker import Job
-    from skypixel.trackers.ranktracker import watched_rankname
 
     database = Database(path)
     states = {}
@@ -106,8 +105,6 @@ def read(path, trackers):
             try:
                 if tracker == "jobs":
                     Job.from_dict(value)
-                elif tracker == "rankwatchlist":
-                    watched_rankname(value)
             except Exception as error:
                 problems.append(f"{tracker}[{key}]: {error!r}")
     due = []
@@ -682,8 +679,6 @@ func kindFor(tracker string) stateKind {
 	switch tracker {
 	case ranktracker.StateName:
 		return kindOf[ranktracker.PlayerRank]("ranktracker.PlayerRank")
-	case ranktracker.WatchListName:
-		return kindOf[ranktracker.WatchEntry]("ranktracker.WatchEntry")
 	case loggercmd.NoticeTracker:
 		return kindOf[bool]("bool")
 	}
@@ -784,7 +779,7 @@ func newEveryTracker(ctx context.Context, t *testing.T, db *store.DB, cat *catal
 	check("motd", err)
 	loaded.ranks = ranktracker.NewRanks(client, logger)
 	_, err = ranktracker.New(ctx, ranktracker.Deps{DB: db, Ranks: loaded.ranks, Players: offlinePlayers{}, Subscriptions: subs, Logger: logger})
-	check("ranktracker (ranks, rankwatchlist)", err)
+	check("ranktracker (ranks)", err)
 	_, err = version.New(ctx, version.Deps{DB: db, HTTP: client, Subscriptions: subs, Logger: logger})
 	check("version", err)
 	_, err = zone.New(ctx, zone.Deps{DB: db, HTTP: client, Subscriptions: subs, Logger: logger})
@@ -1005,6 +1000,9 @@ func TestCompatTrackersLoadSavedState(t *testing.T) {
 		report.add("  state %-14s %7d bytes", tracker, len(document))
 	}
 	for tracker := range before.States {
+		if tracker == "rankwatchlist" {
+			continue
+		}
 		if !slices.Contains(compatTrackers, tracker) {
 			t.Errorf("the copy has a state row the Go bot does not know: %s", tracker)
 		}
@@ -1274,8 +1272,6 @@ func goChanges(t *testing.T, cat *catalog.Catalog) map[string]struct {
 		WeCanOffer:     []string{"Remote <work>"},
 	}
 	motdLines := []string{"§f   §aHypixel Network §c[1.8/26.5]", "§f   §c§lGO <&> SALE"}
-	entry := ranktracker.NewWatchEntry("Compat_Go", 123456789012345678)
-	scanned := entry.WithRankName("staff")
 	uuid := "00000000000000000000000000000001"
 	rank := ranktracker.PlayerRank{Rank: "youtuber", Name: "Compat_Go"}
 	generic := func(tracker string) *discordgo.MessageEmbed {
@@ -1305,12 +1301,8 @@ func goChanges(t *testing.T, cat *catalog.Catalog) map[string]struct {
 		job.StateName:           {[]compatValue{{"987", mustJSON(t, newJob)}}, one(4, job.JobEmbed(newJob, true))},
 		motd.StateName:          {[]compatValue{{motd.StateName, mustJSON(t, motdLines)}}, one(5, motd.MOTDEmbed(motdLines[:1], motdLines))},
 		ranktracker.StateName:   {[]compatValue{{uuid, mustJSON(t, rank)}}, one(6, ranktracker.MakeEmbed(uuid, rank.Name, rank.Rank, "Compat rank"))},
-		ranktracker.WatchListName: {[]compatValue{
-			{"00000000000000000000000000000002", mustJSON(t, entry)},
-			{"00000000000000000000000000000003", mustJSON(t, scanned)},
-		}, one(7, generic("rankwatchlist"))},
-		version.StateName: {[]compatValue{{version.StateName, mustJSON(t, "0.28.0.7 <&>")}}, one(8, version.VersionEmbed("0.28.0.6", "0.28.0.7"))},
-		zone.StateName:    {[]compatValue{{zone.StateName, mustJSON(t, []string{"duel_zone", "compat_zone", "b & <c>"})}}, one(9, zone.ZoneEmbed([]string{"compat_zone"}))},
+		version.StateName:       {[]compatValue{{version.StateName, mustJSON(t, "0.28.0.7 <&>")}}, one(7, version.VersionEmbed("0.28.0.6", "0.28.0.7"))},
+		zone.StateName:          {[]compatValue{{zone.StateName, mustJSON(t, []string{"duel_zone", "compat_zone", "b & <c>"})}}, one(8, zone.ZoneEmbed([]string{"compat_zone"}))},
 	}
 }
 
@@ -1341,13 +1333,8 @@ func pythonChanges(t *testing.T) []compatChange {
 			`"qualifications":["Py ✓"],"responsibilities":["Ship & test"],"weCanOffer":[]}`)}}, alerts(4)},
 		{motd.StateName, []compatValue{{motd.StateName, raw(`["§a Python", "§c <&>"]`)}}, alerts(5)},
 		{ranktracker.StateName, []compatValue{{"00000000000000000000000000000004", raw(`{"rank":"gm","name":"Compat_Py"}`)}}, alerts(6)},
-		{ranktracker.WatchListName, []compatValue{
-			{"00000000000000000000000000000005", raw(`{"rankname":null,"name":"Compat_Py","added_by":123456789012345679}`)},
-			{"00000000000000000000000000000006", raw(`"admin"`)},
-			{"00000000000000000000000000000007", raw(`{"rankname":"mod","name":"Compat_Py2","added_by":1}`)},
-		}, alerts(7)},
-		{version.StateName, []compatValue{{version.StateName, raw(`"0.28.0.8"`)}}, alerts(8)},
-		{zone.StateName, []compatValue{{zone.StateName, raw(`["duel_zone", "python & zone"]`)}}, alerts(9)},
+		{version.StateName, []compatValue{{version.StateName, raw(`"0.28.0.8"`)}}, alerts(7)},
+		{zone.StateName, []compatValue{{zone.StateName, raw(`["duel_zone", "python & zone"]`)}}, alerts(8)},
 	}
 }
 

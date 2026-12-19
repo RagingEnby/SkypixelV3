@@ -187,10 +187,10 @@ func TestFailedSaveRollsBackTheStateAndItsAlerts(t *testing.T) {
 	}
 }
 
-func TestConcurrentWatchlistEditsPreserveBothUpdates(t *testing.T) {
+func TestConcurrentStateEditsPreserveBothUpdates(t *testing.T) {
 	ctx := context.Background()
 	db, _ := openDB(t, filepath.Join(t.TempDir(), "skypixel.db"), "")
-	state := newState[int](t, db, "rankwatchlist")
+	state := newState[int](t, db, "items")
 	started, release := make(chan struct{}), make(chan struct{})
 	var once sync.Once
 	db.SetWriteHook(func(point WritePoint, _ string) error {
@@ -226,7 +226,7 @@ func TestConcurrentWatchlistEditsPreserveBothUpdates(t *testing.T) {
 	if got := toPlain(state.Data()); !reflect.DeepEqual(got, want) {
 		t.Fatalf("memory has %v", got)
 	}
-	if got := toPlain(newState[int](t, db, "rankwatchlist").Data()); !reflect.DeepEqual(got, want) {
+	if got := toPlain(newState[int](t, db, "items").Data()); !reflect.DeepEqual(got, want) {
 		t.Fatalf("database has %v", got)
 	}
 }
@@ -327,7 +327,7 @@ func TestCancelledContextDoesNotSkipOrHideAWrite(t *testing.T) {
 func TestSetAndSaveConditions(t *testing.T) {
 	ctx := context.Background()
 	db, _ := openDB(t, filepath.Join(t.TempDir(), "skypixel.db"), "")
-	state := newState[player](t, db, "rankwatchlist")
+	state := newState[player](t, db, "items")
 	a := player{Name: "A", Rank: "staff"}
 	tests := []struct {
 		name    string
@@ -369,7 +369,7 @@ func TestStateKeepsKeyOrderLikeAPythonDict(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "skypixel.db")
 	db, _ := openDB(t, path, "")
-	state := newState[int](t, db, "rankwatchlist")
+	state := newState[int](t, db, "items")
 	for _, key := range []string{"zeta", "alpha", "mid"} {
 		if _, err := state.SetAndSave(ctx, key, 1, SetOptions[int]{}); err != nil {
 			t.Fatal(err)
@@ -382,11 +382,11 @@ func TestStateKeepsKeyOrderLikeAPythonDict(t *testing.T) {
 	if _, err := state.RemoveAndSave(ctx, "alpha", AnyValue[int]()); err != nil {
 		t.Fatal(err)
 	}
-	document, _, _ := db.LoadState(ctx, "rankwatchlist")
+	document, _, _ := db.LoadState(ctx, "items")
 	if string(document) != `{"zeta":2,"mid":1}` {
 		t.Fatalf("saved %s", document)
 	}
-	if keys := newState[int](t, db, "rankwatchlist").Data().Keys(); !reflect.DeepEqual(keys, []string{"zeta", "mid"}) {
+	if keys := newState[int](t, db, "items").Data().Keys(); !reflect.DeepEqual(keys, []string{"zeta", "mid"}) {
 		t.Fatalf("reloaded keys %v", keys)
 	}
 }
