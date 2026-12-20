@@ -19,17 +19,26 @@ type Sent struct {
 	Message   *discordgo.MessageSend
 }
 
+// Edited is one channel edit request the fake received.
+type Edited struct {
+	ChannelID int64
+	Edit      *discordgo.ChannelEdit
+}
+
 // Discord is a fake delivery.Discord. Channels lists the cached channels.
-// Fetch and Send override the default behavior when set: a fetch returns 404
-// Unknown Channel, and a send returns a message with a new id.
+// Fetch, Edit, and Send override the default behavior when set: a fetch
+// returns 404 Unknown Channel, an edit updates a cached channel's thread
+// metadata, and a send returns a message with a new id.
 type Discord struct {
 	mu       sync.Mutex
 	channels map[int64]*discordgo.Channel
 	fetch    func(id int64) (*discordgo.Channel, error)
+	edit     func(id int64, edit *discordgo.ChannelEdit) (*discordgo.Channel, error)
 	send     func(channelID int64, message *discordgo.MessageSend) (*discordgo.Message, error)
 	sent     []Sent
 	attempts []Sent
 	fetched  []int64
+	edited   []Edited
 	lookups  []int64
 	nextID   int64
 }
@@ -110,6 +119,13 @@ func (d *Discord) OnFetch(fetch func(id int64) (*discordgo.Channel, error)) {
 	d.fetch = fetch
 }
 
+// OnEdit sets the edit behavior.
+func (d *Discord) OnEdit(edit func(id int64, edit *discordgo.ChannelEdit) (*discordgo.Channel, error)) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.edit = edit
+}
+
 // OnSend sets the send behavior.
 func (d *Discord) OnSend(send func(channelID int64, message *discordgo.MessageSend) (*discordgo.Message, error)) {
 	d.mu.Lock()
@@ -155,6 +171,52 @@ func (d *Discord) FetchChannel(_ context.Context, id int64) (*discordgo.Channel,
 		return fetch(id)
 	}
 	return nil, RESTError(http.StatusNotFound, 10003, "Unknown Channel")
+}
+
+// EditChannel records the edit and runs the edit behavior.
+func (d *Discord) EditChannel(_ context.Context, id int64, edit *discordgo.ChannelEdit) (*discordgo.Channel, error) {
+	var copied *discordgo.ChannelEdit
+	if edit != nil {
+		value := *edit
+		if edit.Archived != nil {
+			v := *edit.Archived
+			value.Archived = &v
+		}
+		if edit.Locked != nil {
+			v := *edit.Locked
+			value.Locked = &v
+		}
+		copied = &value
+	}
+	d.mu.Lock()
+	d.edited = append(d.edited, Edited{ChannelID: id, Edit: copied})
+	onEdit := d.edit
+	d.mu.Unlock()
+	if onEdit != nil {
+		return onEdit(id, copied)
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	channel := d.channels[id]
+	if channel == nil {
+		return &discordgo.Channel{ID: strconv.FormatInt(id, 10)}, nil
+	}
+	updated := *channel
+	if channel.ThreadMetadata != nil || (copied != nil && (copied.Archived != nil || copied.Locked != nil)) {
+		var meta discordgo.ThreadMetadata
+		if channel.ThreadMetadata != nil {
+			meta = *channel.ThreadMetadata
+		}
+		if copied != nil && copied.Archived != nil {
+			meta.Archived = *copied.Archived
+		}
+		if copied != nil && copied.Locked != nil {
+			meta.Locked = *copied.Locked
+		}
+		updated.ThreadMetadata = &meta
+	}
+	d.channels[id] = &updated
+	return &updated, nil
 }
 
 // SendMessage runs the send behavior and records the message when it
@@ -204,6 +266,13 @@ func (d *Discord) Fetched() []int64 {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	return append([]int64(nil), d.fetched...)
+}
+
+// Edited returns the channel edits sent over REST.
+func (d *Discord) Edited() []Edited {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return append([]Edited(nil), d.edited...)
 }
 
 // Lookups returns the ids that were looked up in the cache.

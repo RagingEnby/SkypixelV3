@@ -352,3 +352,225 @@ func TestChannelSnapshotDuringGatewayUpdates(t *testing.T) {
 		t.Error("gateway changed an earlier snapshot")
 	}
 }
+
+func threadWithState(id, parentID int64, guildID string, archived, locked bool) *discordgo.Channel {
+	thread := deliverytest.Thread(id, parentID, guildID)
+	thread.ThreadMetadata = &discordgo.ThreadMetadata{Archived: archived, Locked: locked}
+	return thread
+}
+
+func boolValue(p *bool) (value bool, set bool) {
+	if p == nil {
+		return false, false
+	}
+	return *p, true
+}
+
+func TestArchivedOrLockedThreadIsReopenedBeforeSending(t *testing.T) {
+	tests := []struct {
+		name         string
+		cached       bool
+		asChannel    bool
+		archived     bool
+		locked       bool
+		wantEdit     bool
+		wantArchived bool
+		wantLocked   bool
+	}{
+		{"archived cached", true, false, true, false, true, true, false},
+		{"locked cached", true, false, false, true, true, false, true},
+		{"archived and locked cached", true, false, true, true, true, true, true},
+		{"active cached", true, false, false, false, false, false, false},
+		{"archived and locked fetched", false, false, true, true, true, true, true},
+		{"archived and locked subscribed channel", false, true, true, true, true, true, true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			forum := &discordgo.Channel{ID: "1", GuildID: "7", Type: discordgo.ChannelTypeGuildForum}
+			thread := threadWithState(2, 1, "7", test.archived, test.locked)
+			var channels []*discordgo.Channel
+			if !test.asChannel {
+				channels = append(channels, forum)
+			}
+			if test.cached {
+				channels = append(channels, thread)
+			}
+			discord := deliverytest.NewDiscord(channels...)
+			if !test.cached {
+				discord.OnFetch(func(id int64) (*discordgo.Channel, error) {
+					if id == 2 {
+						return thread, nil
+					}
+					return nil, deliverytest.RESTError(404, 10003, "Unknown Channel")
+				})
+			}
+			var order []string
+			discord.OnEdit(func(id int64, edit *discordgo.ChannelEdit) (*discordgo.Channel, error) {
+				order = append(order, "edit")
+				return thread, nil
+			})
+			discord.OnSend(func(channelID int64, message *discordgo.MessageSend) (*discordgo.Message, error) {
+				order = append(order, "send")
+				return &discordgo.Message{}, nil
+			})
+			deliverer, logs, _ := newDeliverer(t, discord)
+			channelID, threadID := int64(1), int64(2)
+			if test.asChannel {
+				channelID, threadID = 2, 0
+			}
+			msg, err := deliverer.SendToChannel(context.Background(), channelID, SendOptions{ThreadID: threadID, Content: "alert"})
+			if msg == nil || err != nil {
+				t.Fatalf("got %v, %v", msg, err)
+			}
+			if len(logs.Lines(slog.LevelWarn)) != 0 {
+				t.Fatalf("unexpected warnings %+v", logs.Lines(slog.LevelWarn))
+			}
+			edits := discord.Edited()
+			if !test.wantEdit {
+				if len(edits) != 0 {
+					t.Fatalf("unexpected edits %+v", edits)
+				}
+				if !reflect.DeepEqual(order, []string{"send"}) {
+					t.Fatalf("order %v, want [send]", order)
+				}
+				return
+			}
+			if !reflect.DeepEqual(order, []string{"edit", "send"}) {
+				t.Fatalf("order %v, want [edit send]", order)
+			}
+			if len(edits) != 1 || edits[0].ChannelID != 2 {
+				t.Fatalf("edits %+v", edits)
+			}
+			archivedVal, archivedSet := boolValue(edits[0].Edit.Archived)
+			lockedVal, lockedSet := boolValue(edits[0].Edit.Locked)
+			if archivedSet != test.wantArchived || (archivedSet && archivedVal) {
+				t.Fatalf("archived = (%v, %v), want (false, %v)", archivedVal, archivedSet, test.wantArchived)
+			}
+			if lockedSet != test.wantLocked || (lockedSet && lockedVal) {
+				t.Fatalf("locked = (%v, %v), want (false, %v)", lockedVal, lockedSet, test.wantLocked)
+			}
+		})
+	}
+}
+
+func TestLockedAndArchivedThreadFallsBackToUnarchiveThenUnlock(t *testing.T) {
+	forum := &discordgo.Channel{ID: "1", GuildID: "7", Type: discordgo.ChannelTypeGuildForum}
+	thread := threadWithState(2, 1, "7", true, true)
+	discord := deliverytest.NewDiscord(forum, thread)
+	discord.OnEdit(func(id int64, edit *discordgo.ChannelEdit) (*discordgo.Channel, error) {
+		if edit.Archived != nil && edit.Locked != nil {
+			return nil, deliverytest.RESTError(400, discordgo.ErrCodePerformedOperationOnArchivedThread, "Thread is archived")
+		}
+		return thread, nil
+	})
+	deliverer, logs, _ := newDeliverer(t, discord)
+	msg, err := deliverer.SendToChannel(context.Background(), 1, SendOptions{ThreadID: 2, Content: "alert"})
+	if msg == nil || err != nil {
+		t.Fatalf("got %v, %v", msg, err)
+	}
+	if len(logs.Lines(slog.LevelWarn)) != 0 {
+		t.Fatalf("unexpected warnings %+v", logs.Lines(slog.LevelWarn))
+	}
+	edits := discord.Edited()
+	if len(edits) != 3 {
+		t.Fatalf("got %d edits, want 3: %+v", len(edits), edits)
+	}
+	if edits[1].Edit.Archived == nil || *edits[1].Edit.Archived || edits[1].Edit.Locked != nil {
+		t.Fatalf("second edit = %+v, want archived=false only", edits[1].Edit)
+	}
+	if edits[2].Edit.Locked == nil || *edits[2].Edit.Locked || edits[2].Edit.Archived != nil {
+		t.Fatalf("third edit = %+v, want locked=false only", edits[2].Edit)
+	}
+}
+
+func TestThreadReopenHTTPErrorLogsWarningAndStillAttemptsSend(t *testing.T) {
+	forum := &discordgo.Channel{ID: "1", GuildID: "999", Type: discordgo.ChannelTypeGuildForum}
+	thread := threadWithState(2, 1, "999", true, false)
+	discord := deliverytest.NewDiscord(forum, thread)
+	discord.OnEdit(func(int64, *discordgo.ChannelEdit) (*discordgo.Channel, error) {
+		return nil, deliverytest.Forbidden()
+	})
+	discord.FailSends(deliverytest.RESTError(400, discordgo.ErrCodePerformedOperationOnArchivedThread, "Thread is archived"))
+	deliverer, logs, _ := newDeliverer(t, discord)
+	msg, err := deliverer.SendToChannel(context.Background(), 1, SendOptions{ThreadID: 2, Content: "alert"})
+	if msg != nil || err != nil {
+		t.Fatalf("got %v, %v", msg, err)
+	}
+	lines := logs.Lines(slog.LevelDebug)
+	if len(lines) != 2 || lines[0].Level != slog.LevelWarn || lines[0].Message != "Cannot unarchive thread 2: 403 Forbidden (error code: 50013): Missing Permissions" ||
+		lines[1].Level != slog.LevelError || lines[1].Message != "Cannot send to channel 1 or thread 2." {
+		t.Fatalf("lines %+v", lines)
+	}
+	if len(discord.Edited()) != 1 {
+		t.Fatalf("edits = %d, want 1", len(discord.Edited()))
+	}
+	if len(discord.Attempts()) != 1 {
+		t.Fatalf("attempts = %d, want 1", len(discord.Attempts()))
+	}
+}
+
+func TestThreadReopenNetworkErrorIsReturnedWithoutSending(t *testing.T) {
+	forum := &discordgo.Channel{ID: "1", GuildID: "7", Type: discordgo.ChannelTypeGuildForum}
+	thread := threadWithState(2, 1, "7", true, false)
+	discord := deliverytest.NewDiscord(forum, thread)
+	reset := errors.New("connection reset")
+	discord.OnEdit(func(int64, *discordgo.ChannelEdit) (*discordgo.Channel, error) {
+		return nil, reset
+	})
+	deliverer, _, _ := newDeliverer(t, discord)
+	if _, err := deliverer.SendToChannel(context.Background(), 1, SendOptions{ThreadID: 2, Content: "alert"}); !errors.Is(err, reset) {
+		t.Fatalf("error %v, want %v", err, reset)
+	}
+	if len(discord.Attempts()) != 0 {
+		t.Fatalf("attempts = %d, want 0", len(discord.Attempts()))
+	}
+}
+
+func TestStaleCachedThreadIsReopenedAfterClosedSendError(t *testing.T) {
+	forum := &discordgo.Channel{ID: "1", GuildID: "7", Type: discordgo.ChannelTypeGuildForum}
+	cached := threadWithState(2, 1, "7", false, false)
+	fresh := threadWithState(2, 1, "7", true, true)
+	discord := deliverytest.NewDiscord(forum, cached)
+	discord.OnFetch(func(id int64) (*discordgo.Channel, error) {
+		return fresh, nil
+	})
+	discord.FailSends(deliverytest.RESTError(400, discordgo.ErrCodePerformedOperationOnArchivedThread, "Thread is archived"), nil)
+	deliverer, logs, _ := newDeliverer(t, discord)
+	msg, err := deliverer.SendToChannel(context.Background(), 1, SendOptions{ThreadID: 2, Content: "alert"})
+	if msg == nil || err != nil {
+		t.Fatalf("got %v, %v", msg, err)
+	}
+	if len(logs.Lines(slog.LevelWarn)) != 0 {
+		t.Fatalf("unexpected warnings %+v", logs.Lines(slog.LevelWarn))
+	}
+	edits := discord.Edited()
+	if len(edits) != 1 || edits[0].ChannelID != 2 || edits[0].Edit.Archived == nil || *edits[0].Edit.Archived || edits[0].Edit.Locked == nil || *edits[0].Edit.Locked {
+		t.Fatalf("edits %+v", edits)
+	}
+	if len(discord.Attempts()) != 2 || len(discord.Sent()) != 1 {
+		t.Fatalf("attempts %d sent %d", len(discord.Attempts()), len(discord.Sent()))
+	}
+}
+
+func TestStaleCachedLockedThreadReopenFailureDoesNotRetrySend(t *testing.T) {
+	forum := &discordgo.Channel{ID: "1", GuildID: "7", Type: discordgo.ChannelTypeGuildForum}
+	cached := threadWithState(2, 1, "7", false, false)
+	discord := deliverytest.NewDiscord(forum, cached)
+	discord.OnEdit(func(int64, *discordgo.ChannelEdit) (*discordgo.Channel, error) {
+		return nil, deliverytest.Forbidden()
+	})
+	discord.FailSends(deliverytest.RESTError(400, discordgo.ErrCodeThreadIsLocked, "Thread is locked"))
+	deliverer, logs, _ := newDeliverer(t, discord)
+	msg, err := deliverer.SendToChannel(context.Background(), 1, SendOptions{ThreadID: 2, Content: "alert"})
+	if msg != nil || err != nil {
+		t.Fatalf("got %v, %v", msg, err)
+	}
+	lines := logs.Lines(slog.LevelDebug)
+	if len(lines) != 2 || lines[0].Level != slog.LevelWarn || lines[0].Message != "Cannot unlock thread 2: 403 Forbidden (error code: 50013): Missing Permissions" ||
+		lines[1].Level != slog.LevelError || lines[1].Message != "Cannot send to channel 1 or thread 2." {
+		t.Fatalf("lines %+v", lines)
+	}
+	if len(discord.Attempts()) != 1 {
+		t.Fatalf("attempts = %d, want 1", len(discord.Attempts()))
+	}
+}

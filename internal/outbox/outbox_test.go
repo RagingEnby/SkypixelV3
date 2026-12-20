@@ -282,6 +282,27 @@ func TestArchivedThreadIsFetchedWhenNotCached(t *testing.T) {
 	}
 }
 
+func TestArchivedAndLockedThreadIsReopenedDuringFlush(t *testing.T) {
+	h := newHarness(t)
+	h.discord.OnFetch(func(id int64) (*discordgo.Channel, error) {
+		thread := deliverytest.Thread(id, 1, "")
+		thread.ThreadMetadata = &discordgo.ThreadMetadata{Archived: true, Locked: true}
+		return thread, nil
+	})
+	h.save(embeds.MakeAlert(1, text("ping"), 2, &discordgo.MessageEmbed{}))
+	h.mustFlush(true)
+	edits := h.discord.Edited()
+	if len(edits) != 1 || edits[0].ChannelID != 2 || edits[0].Edit.Archived == nil || *edits[0].Edit.Archived || edits[0].Edit.Locked == nil || *edits[0].Edit.Locked {
+		t.Fatalf("edits %+v", edits)
+	}
+	if sent := h.discord.Sent(); len(sent) != 1 || sent[0].ChannelID != 2 {
+		t.Fatalf("sent %+v", sent)
+	}
+	if h.unsent() != 0 {
+		t.Fatal("alert left unsent")
+	}
+}
+
 func TestArchivedThreadSubscribedAsChannelIsFetched(t *testing.T) {
 	h := newHarness(t)
 	h.discord.OnFetch(func(id int64) (*discordgo.Channel, error) { return deliverytest.Thread(id, 9, ""), nil })

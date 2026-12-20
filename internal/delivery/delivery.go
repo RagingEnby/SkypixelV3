@@ -37,6 +37,8 @@ type Discord interface {
 	Channel(id int64) *discordgo.Channel
 	// FetchChannel fetches a channel or thread from the API.
 	FetchChannel(ctx context.Context, id int64) (*discordgo.Channel, error)
+	// EditChannel updates a channel or thread over the API.
+	EditChannel(ctx context.Context, id int64, edit *discordgo.ChannelEdit) (*discordgo.Channel, error)
 	// SendMessage posts a message in a channel or thread.
 	SendMessage(ctx context.Context, channelID int64, message *discordgo.MessageSend) (*discordgo.Message, error)
 }
@@ -60,12 +62,21 @@ func (s SessionDiscord) Channel(id int64) *discordgo.Channel {
 	s.Session.State.RLock()
 	defer s.Session.State.RUnlock()
 	snapshot := *channel
+	if channel.ThreadMetadata != nil {
+		metadata := *channel.ThreadMetadata
+		snapshot.ThreadMetadata = &metadata
+	}
 	return &snapshot
 }
 
 // FetchChannel fetches a channel or thread over REST.
 func (s SessionDiscord) FetchChannel(ctx context.Context, id int64) (*discordgo.Channel, error) {
 	return s.Session.Channel(strconv.FormatInt(id, 10), discordgo.WithContext(ctx))
+}
+
+// EditChannel updates a channel or thread over REST.
+func (s SessionDiscord) EditChannel(ctx context.Context, id int64, edit *discordgo.ChannelEdit) (*discordgo.Channel, error) {
+	return s.Session.ChannelEdit(strconv.FormatInt(id, 10), edit, discordgo.WithContext(ctx))
 }
 
 // SendMessage posts a message over REST.
@@ -226,6 +237,13 @@ func (d *Deliverer) SendToChannel(ctx context.Context, channelID int64, opts Sen
 	if err != nil {
 		return nil, fmt.Errorf("channel %q has a bad id: %w", target.ID, err)
 	}
+	triedReopen := false
+	if target.IsThread() && target.ThreadMetadata != nil && (target.ThreadMetadata.Archived || target.ThreadMetadata.Locked) {
+		triedReopen = true
+		if _, err := d.reopenThread(ctx, targetID, target.ThreadMetadata.Archived, target.ThreadMetadata.Locked); err != nil {
+			return nil, err
+		}
+	}
 	sent, err := d.discord.SendMessage(ctx, targetID, message)
 	if err == nil {
 		return sent, nil
@@ -233,6 +251,21 @@ func (d *Deliverer) SendToChannel(ctx context.Context, channelID int64, opts Sen
 	var restErr *discordgo.RESTError
 	if !errors.As(err, &restErr) {
 		return nil, err
+	}
+	if !triedReopen && target.IsThread() && isThreadClosedError(restErr) {
+		reopened, reopenErr := d.reopenStaleThread(ctx, targetID, restErr)
+		if reopenErr != nil {
+			return nil, reopenErr
+		}
+		if reopened {
+			sent, err = d.discord.SendMessage(ctx, targetID, message)
+			if err == nil {
+				return sent, nil
+			}
+			if !errors.As(err, &restErr) {
+				return nil, err
+			}
+		}
 	}
 	status := 0
 	if restErr.Response != nil {
@@ -265,12 +298,90 @@ func (d *Deliverer) cachedThread(parent *discordgo.Channel, threadID int64) *dis
 	return thread
 }
 
+// reopenThread clears archived and/or locked on a thread before sending. It
+// reports whether the edit succeeded. Discord HTTP errors are logged and
+// suppressed so the caller can decide whether to try sending anyway; other
+// errors, such as a lost connection, are returned.
+func (d *Deliverer) reopenThread(ctx context.Context, threadID int64, archived, locked bool) (bool, error) {
+	if !archived && !locked {
+		return false, nil
+	}
+	edit := &discordgo.ChannelEdit{}
+	if archived {
+		f := false
+		edit.Archived = &f
+	}
+	if locked {
+		f := false
+		edit.Locked = &f
+	}
+	_, err := d.discord.EditChannel(ctx, threadID, edit)
+	if err == nil {
+		return true, nil
+	}
+	var restErr *discordgo.RESTError
+	if !errors.As(err, &restErr) {
+		return false, err
+	}
+	// If Discord rejects unlocking in the same request as unarchiving, fall
+	// back to unarchiving first and then unlocking.
+	if archived && locked && restErrorCode(restErr) == discordgo.ErrCodePerformedOperationOnArchivedThread {
+		if ok, err := d.reopenThread(ctx, threadID, true, false); err != nil || !ok {
+			return false, err
+		}
+		return d.reopenThread(ctx, threadID, false, true)
+	}
+	d.logger.Warn(fmt.Sprintf("Cannot %s thread %d: %s", reopenAction(archived, locked), threadID, HTTPErrorText(restErr)))
+	return false, nil
+}
+
+// reopenStaleThread handles a cached thread whose metadata was stale when
+// SendMessage reported it archived or locked.
+func (d *Deliverer) reopenStaleThread(ctx context.Context, threadID int64, sendErr *discordgo.RESTError) (bool, error) {
+	archived := restErrorCode(sendErr) == discordgo.ErrCodePerformedOperationOnArchivedThread
+	locked := restErrorCode(sendErr) == discordgo.ErrCodeThreadIsLocked
+	fetched, err := d.discord.FetchChannel(ctx, threadID)
+	if err != nil {
+		if !isHTTPError(err) {
+			return false, err
+		}
+	} else if fetched != nil && fetched.ThreadMetadata != nil {
+		archived = archived || fetched.ThreadMetadata.Archived
+		locked = locked || fetched.ThreadMetadata.Locked
+	}
+	return d.reopenThread(ctx, threadID, archived, locked)
+}
+
+func reopenAction(archived, locked bool) string {
+	switch {
+	case archived && locked:
+		return "unlock and unarchive"
+	case archived:
+		return "unarchive"
+	default:
+		return "unlock"
+	}
+}
+
+func restErrorCode(err *discordgo.RESTError) int {
+	if err == nil || err.Message == nil {
+		return 0
+	}
+	return err.Message.Code
+}
+
+func isThreadClosedError(err *discordgo.RESTError) bool {
+	code := restErrorCode(err)
+	return code == discordgo.ErrCodePerformedOperationOnArchivedThread ||
+		code == discordgo.ErrCodeThreadIsLocked
+}
+
 // FetchThread fetches a thread that is missing from the cache. After a
 // restart the cache holds only active threads. An archived thread has to be
-// fetched, and posting in it unarchives it. It returns nil when Discord
-// answers with an HTTP error or the channel is not a thread of channelID.
-// Other errors, such as a lost connection, are returned, as Python's
-// fetch_thread suppressed only disnake.HTTPException.
+// fetched before SendToChannel can unarchive and post to it. It returns nil
+// when Discord answers with an HTTP error or the channel is not a thread of
+// channelID. Other errors, such as a lost connection, are returned, as
+// Python's fetch_thread suppressed only disnake.HTTPException.
 func (d *Deliverer) FetchThread(ctx context.Context, channelID int64, threadID int64) (*discordgo.Channel, error) {
 	thread, err := d.discord.FetchChannel(ctx, threadID)
 	if err != nil {
