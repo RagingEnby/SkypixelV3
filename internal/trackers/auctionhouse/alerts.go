@@ -548,6 +548,18 @@ func addSeymourMatches(_ context.Context, t *Tracker, embed *discordgo.MessageEm
 }
 
 func formatSeymourMatches(matches []colors.Match) string {
+	const maxDistance = 20
+	// Top5Hex returns matches nearest first. Filter before rounding for display.
+	for i, match := range matches {
+		if match.Distance > maxDistance {
+			matches = matches[:i]
+			break
+		}
+	}
+	if len(matches) == 0 {
+		return ""
+	}
+
 	const gap = "  "
 	nameWidth, distWidth := len("Match"), len("Dist")
 	distances := make([]string, len(matches))

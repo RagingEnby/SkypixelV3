@@ -19,6 +19,8 @@ func TestFormatSeymourMatches(t *testing.T) {
 		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 5},
 		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 9.999},
 		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 10},
+		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 20},
+		{Name: "Outside cutoff", Distance: 20.001},
 	}
 	want := "```ansi\n" +
 		"\x1b[38;2;148;155;164mMatch       Dist\x1b[0m\n" +
@@ -28,14 +30,16 @@ func TestFormatSeymourMatches(t *testing.T) {
 		"\x1b[38;2;255;255;255mWhite\x1b[0m       \x1b[38;2;255;170;0m5.00\x1b[0m\n" +
 		"\x1b[38;2;255;255;255mWhite\x1b[0m       \x1b[38;2;255;255;255m5.00\x1b[0m\n" +
 		"\x1b[38;2;255;255;255mWhite\x1b[0m      \x1b[38;2;255;255;255m10.00\x1b[0m\n" +
-		"\x1b[38;2;255;255;255mWhite\x1b[0m      \x1b[38;2;170;170;170m10.00\x1b[0m```"
+		"\x1b[38;2;255;255;255mWhite\x1b[0m      \x1b[38;2;170;170;170m10.00\x1b[0m\n" +
+		"\x1b[38;2;255;255;255mWhite\x1b[0m      \x1b[38;2;170;170;170m20.00\x1b[0m```"
 	if got := formatSeymourMatches(matches); got != want {
 		t.Errorf("formatSeymourMatches = %q, want %q", got, want)
 	}
 
-	wantEmpty := "```ansi\n\x1b[38;2;148;155;164mMatch  Dist\x1b[0m\n\x1b[38;2;109;111;120m───────────\x1b[0m```"
-	if got := formatSeymourMatches(nil); got != wantEmpty {
-		t.Errorf("formatSeymourMatches(nil) = %q, want %q", got, wantEmpty)
+	for _, empty := range [][]colors.Match{nil, {{Distance: 20.001}}} {
+		if got := formatSeymourMatches(empty); got != "" {
+			t.Errorf("expected no table for %v, got %q", empty, got)
+		}
 	}
 }
 

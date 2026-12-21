@@ -272,7 +272,11 @@ func TestEachAlertSendsTheRecordedEmbedAndDestination(t *testing.T) {
 				if entry.Key == "seymour" {
 					goAlert := names[entry.Key].alerts[0].(bson.D)
 					goEmbed := get(goAlert, "embeds").(bson.A)[0].(bson.D)
-					embed["description"] = get(goEmbed, "description")
+					if description := get(goEmbed, "description"); description != nil {
+						embed["description"] = description
+					} else {
+						delete(embed, "description")
+					}
 				}
 				kwargs["embed"] = embed
 				wantAlerts = append(wantAlerts, recorded)
