@@ -7,10 +7,8 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"sort"
-	"strings"
 	"testing"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -229,7 +227,6 @@ func TestEachAlertSendsTheRecordedEmbedAndDestination(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ansiStyle := regexp.MustCompile(`\x1b\[[0-9;]+m`)
 	expected := mustJSON(t, string(data)).(bson.D)
 	g := loadGolden(t)
 	names := map[string]alertCase{}
@@ -261,12 +258,7 @@ func TestEachAlertSendsTheRecordedEmbedAndDestination(t *testing.T) {
 				if len(alert.Embeds) != 1 {
 					t.Fatalf("alert has %d embeds, want 1", len(alert.Embeds))
 				}
-				embed := *alert.Embeds[0]
-				// Compare visible Seymour text against the legacy fixture.
-				if strings.HasPrefix(embed.Description, "```ansi\n") && entry.Key == "seymour" {
-					embed.Description = "```" + ansiStyle.ReplaceAllString(strings.TrimPrefix(embed.Description, "```ansi"), "")
-				}
-				got = append(got, fixtureAlert(alert, embedJSON(t, &embed)))
+				got = append(got, fixtureAlert(alert, embedJSON(t, alert.Embeds[0])))
 			}
 			for _, sent := range want {
 				recorded := unordered(sent).(map[string]any)
@@ -275,7 +267,14 @@ func TestEachAlertSendsTheRecordedEmbedAndDestination(t *testing.T) {
 					recorded["content"] = "<@&1366215277834014721>"
 				}
 				kwargs := recorded["kwargs"].(map[string]any)
-				kwargs["embed"] = pythonEmbed(get(get(sent.(bson.D), "kwargs").(bson.D), "embed"))
+				embed := pythonEmbed(get(get(sent.(bson.D), "kwargs").(bson.D), "embed")).(map[string]any)
+				// Go renders Seymour matches as an ANSI table. The Python fixture uses a list.
+				if entry.Key == "seymour" {
+					goAlert := names[entry.Key].alerts[0].(bson.D)
+					goEmbed := get(goAlert, "embeds").(bson.A)[0].(bson.D)
+					embed["description"] = get(goEmbed, "description")
+				}
+				kwargs["embed"] = embed
 				wantAlerts = append(wantAlerts, recorded)
 			}
 			got, wantAlerts = sortedByJSON(t, got), sortedByJSON(t, wantAlerts)

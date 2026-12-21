@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/bwmarrin/discordgo"
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -547,19 +548,41 @@ func addSeymourMatches(_ context.Context, t *Tracker, embed *discordgo.MessageEm
 }
 
 func formatSeymourMatches(matches []colors.Match) string {
+	const gap = "  "
+	nameWidth, distWidth := len("Match"), len("Dist")
+	distances := make([]string, len(matches))
+	for i, match := range matches {
+		nameWidth = max(nameWidth, utf8.RuneCountInString(match.Name))
+		distances[i] = fmt.Sprintf("%.2f", match.Distance)
+		distWidth = max(distWidth, len(distances[i]))
+	}
+
 	var description strings.Builder
 	description.WriteString("```ansi\n")
+	fmt.Fprintf(&description, "\x1b[38;2;148;155;164m%-*s%s%*s\x1b[0m\n", nameWidth, "Match", gap, distWidth, "Dist")
+	fmt.Fprintf(&description, "\x1b[38;2;109;111;120m%s\x1b[0m", strings.Repeat("─", nameWidth+len(gap)+distWidth))
 	for i, match := range matches {
-		if i > 0 {
-			description.WriteByte('\n')
-		}
+		description.WriteByte('\n')
 		r, g, b := match.RGB[0], match.RGB[1], match.RGB[2]
 		// Give colors below 10% relative luminance a light backing for dark themes.
 		if colors.RGBToXYZ(r, g, b)[1] < 10 {
 			description.WriteString("\x1b[48;2;240;240;240m")
 		}
-		fmt.Fprintf(&description, "\x1b[38;2;%d;%d;%dm%s\x1b[0m: ", r, g, b, match.Name)
-		description.WriteString(format.PyFloat(format.PyRound(match.Distance, 2)))
+		fmt.Fprintf(&description, "\x1b[38;2;%d;%d;%dm%s\x1b[0m", r, g, b, match.Name)
+		distStr := distances[i]
+		padding := nameWidth - utf8.RuneCountInString(match.Name) + len(gap) + distWidth - len(distStr)
+		description.WriteString(strings.Repeat(" ", padding))
+
+		distanceColor := "170;170;170"
+		switch {
+		case match.Distance < 2:
+			distanceColor = "255;85;255"
+		case match.Distance < 5:
+			distanceColor = "255;170;0"
+		case match.Distance < 10:
+			distanceColor = "255;255;255"
+		}
+		fmt.Fprintf(&description, "\x1b[38;2;%sm%s\x1b[0m", distanceColor, distStr)
 	}
 	description.WriteString("```")
 	return description.String()

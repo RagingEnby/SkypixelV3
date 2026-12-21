@@ -13,18 +13,29 @@ import (
 
 func TestFormatSeymourMatches(t *testing.T) {
 	matches := []colors.Match{
-		{Name: "Bleached", RGB: [3]int{160, 101, 64}, Distance: 1.234},
-		{Name: "Pure White", RGB: [3]int{255, 255, 255}},
-		{Name: "Pure Black"},
-		{Name: "Great Spook #1B001F", RGB: [3]int{27, 0, 31}},
+		{Name: "Café Noir", Distance: 1.999},
+		{Name: "Black", Distance: 2},
+		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 4.999},
+		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 5},
+		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 9.999},
+		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 10},
 	}
 	want := "```ansi\n" +
-		"\x1b[38;2;160;101;64mBleached\x1b[0m: 1.23\n" +
-		"\x1b[38;2;255;255;255mPure White\x1b[0m: 0.0\n" +
-		"\x1b[48;2;240;240;240m\x1b[38;2;0;0;0mPure Black\x1b[0m: 0.0\n" +
-		"\x1b[48;2;240;240;240m\x1b[38;2;27;0;31mGreat Spook #1B001F\x1b[0m: 0.0```"
+		"\x1b[38;2;148;155;164mMatch       Dist\x1b[0m\n" +
+		"\x1b[38;2;109;111;120m────────────────\x1b[0m\n" +
+		"\x1b[48;2;240;240;240m\x1b[38;2;0;0;0mCafé Noir\x1b[0m   \x1b[38;2;255;85;255m2.00\x1b[0m\n" +
+		"\x1b[48;2;240;240;240m\x1b[38;2;0;0;0mBlack\x1b[0m       \x1b[38;2;255;170;0m2.00\x1b[0m\n" +
+		"\x1b[38;2;255;255;255mWhite\x1b[0m       \x1b[38;2;255;170;0m5.00\x1b[0m\n" +
+		"\x1b[38;2;255;255;255mWhite\x1b[0m       \x1b[38;2;255;255;255m5.00\x1b[0m\n" +
+		"\x1b[38;2;255;255;255mWhite\x1b[0m      \x1b[38;2;255;255;255m10.00\x1b[0m\n" +
+		"\x1b[38;2;255;255;255mWhite\x1b[0m      \x1b[38;2;170;170;170m10.00\x1b[0m```"
 	if got := formatSeymourMatches(matches); got != want {
 		t.Errorf("formatSeymourMatches = %q, want %q", got, want)
+	}
+
+	wantEmpty := "```ansi\n\x1b[38;2;148;155;164mMatch  Dist\x1b[0m\n\x1b[38;2;109;111;120m───────────\x1b[0m```"
+	if got := formatSeymourMatches(nil); got != wantEmpty {
+		t.Errorf("formatSeymourMatches(nil) = %q, want %q", got, wantEmpty)
 	}
 }
 
