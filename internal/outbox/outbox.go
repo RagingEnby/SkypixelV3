@@ -249,9 +249,9 @@ func (o *Outbox) send(ctx context.Context, row store.PendingAlert) (message *dis
 		content = *row.Content
 	}
 	return o.sender.SendToChannel(ctx, row.ChannelID, delivery.SendOptions{
-		ThreadID:       row.ThreadID,
-		Content:        content,
-		Embeds:         list,
+		ThreadID: row.ThreadID,
+		Content:  content,
+		Embeds:   list, ImagePNG: row.ImagePNG,
 		RaisePermanent: true,
 		ReportMuted:    true,
 	})

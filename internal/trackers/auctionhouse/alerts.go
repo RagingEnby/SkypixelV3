@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/bwmarrin/discordgo"
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -226,6 +225,7 @@ func (t *Tracker) readInfo(record bson.D, item nbt.Compound) (*auctionInfo, erro
 // text, such as role pings. thread returns an extra destination for the
 // same message.
 type rule struct {
+	graphic  func(*Tracker, *discordgo.MessageEmbed, *auctionInfo) ([]byte, error)
 	name     string
 	matches  func(t *Tracker, info *auctionInfo) (bool, error)
 	channel  int64
@@ -298,8 +298,8 @@ var rules = [...]rule{
 			_, seymour := constants.SeymourIDs[info.itemID]
 			return seymour && info.hexCode != "", nil
 		},
-		channel:  constants.SeymourAuctionsChannel,
-		decorate: addSeymourMatches,
+		channel: constants.SeymourAuctionsChannel,
+		graphic: addSeymourMatches,
 	},
 	{
 		name: "exotic",
@@ -537,8 +537,7 @@ func addCreatedAt(_ context.Context, _ *Tracker, embed *discordgo.MessageEmbed, 
 	return nil, nil
 }
 
-func addSeymourMatches(_ context.Context, t *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) (*string, error) {
-	addField(embed, "Hex Code", "#"+info.hexCode)
+func addSeymourMatches(t *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) ([]byte, error) {
 	lab, err := colors.HexToLab(info.hexCode)
 	if err != nil {
 		return nil, err
@@ -547,8 +546,16 @@ func addSeymourMatches(_ context.Context, t *Tracker, embed *discordgo.MessageEm
 	if err != nil {
 		return nil, err
 	}
-	embed.Description = formatSeymourMatches(selectSeymourMatches(matches))
-	return nil, nil
+	// makeAuctionEmbed puts price first and the optional auction end second.
+	price := embed.Fields[0]
+	embed.Title += " · " + price.Value
+	if price.Name == "Starting Bid" {
+		embed.Title += " starting bid"
+	}
+	embed.Fields = embed.Fields[1:]
+	embed.Thumbnail = nil
+	embed.Image = &discordgo.MessageEmbedImage{URL: "attachment://matches.png"}
+	return renderSeymour(string(constants.SeymourIDs[info.itemID]), info.hexCode, selectSeymourMatches(matches))
 }
 
 // selectSeymourMatches takes nearest-first candidates so skipped colors
@@ -575,51 +582,6 @@ func selectSeymourMatches(matches []colors.Match) []colors.Match {
 		top = append(top, match)
 	}
 	return top
-}
-
-func formatSeymourMatches(matches []colors.Match) string {
-	if len(matches) == 0 {
-		return ""
-	}
-
-	const gap = "  "
-	nameWidth, distWidth := len("Match"), len("Dist")
-	distances := make([]string, len(matches))
-	for i, match := range matches {
-		nameWidth = max(nameWidth, utf8.RuneCountInString(match.Name))
-		distances[i] = fmt.Sprintf("%.2f", match.Distance)
-		distWidth = max(distWidth, len(distances[i]))
-	}
-
-	var description strings.Builder
-	description.WriteString("```ansi\n")
-	fmt.Fprintf(&description, "\x1b[38;2;148;155;164m%-*s%s%*s\x1b[0m\n", nameWidth, "Match", gap, distWidth, "Dist")
-	fmt.Fprintf(&description, "\x1b[38;2;109;111;120m%s\x1b[0m", strings.Repeat("─", nameWidth+len(gap)+distWidth))
-	for i, match := range matches {
-		description.WriteByte('\n')
-		r, g, b := match.RGB[0], match.RGB[1], match.RGB[2]
-		// Give colors below 10% relative luminance a light backing for dark themes.
-		if colors.RGBToXYZ(r, g, b)[1] < 10 {
-			description.WriteString("\x1b[48;2;240;240;240m")
-		}
-		fmt.Fprintf(&description, "\x1b[38;2;%d;%d;%dm%s\x1b[0m", r, g, b, match.Name)
-		distStr := distances[i]
-		padding := nameWidth - utf8.RuneCountInString(match.Name) + len(gap) + distWidth - len(distStr)
-		description.WriteString(strings.Repeat(" ", padding))
-
-		distanceColor := "170;170;170"
-		switch {
-		case match.Distance < 2:
-			distanceColor = "255;85;255"
-		case match.Distance < 5:
-			distanceColor = "255;170;0"
-		case match.Distance < 10:
-			distanceColor = "255;255;255"
-		}
-		fmt.Fprintf(&description, "\x1b[38;2;%sm%s\x1b[0m", distanceColor, distStr)
-	}
-	description.WriteString("```")
-	return description.String()
 }
 
 func addExoticType(_ context.Context, _ *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) (*string, error) {
@@ -699,11 +661,18 @@ func (t *Tracker) buildAlerts(ctx context.Context, r *rule, info *auctionInfo) (
 	if err != nil {
 		return nil, err
 	}
-	content, err := r.decorate(ctx, t, embed, info)
+	var content *string
+	var graphic []byte
+	if r.graphic != nil {
+		graphic, err = r.graphic(t, embed, info)
+	} else {
+		content, err = r.decorate(ctx, t, embed, info)
+	}
 	if err != nil {
 		return nil, err
 	}
 	alerts := []store.Alert{embeds.MakeAlert(r.channel, content, 0, embed)}
+	alerts[0].ImagePNG = graphic
 	if r.thread != nil {
 		if parent, thread, ok := r.thread(info); ok {
 			alerts = append(alerts, embeds.MakeAlert(parent, content, thread, embed))

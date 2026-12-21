@@ -268,15 +268,13 @@ func TestEachAlertSendsTheRecordedEmbedAndDestination(t *testing.T) {
 				}
 				kwargs := recorded["kwargs"].(map[string]any)
 				embed := pythonEmbed(get(get(sent.(bson.D), "kwargs").(bson.D), "embed")).(map[string]any)
-				// Go renders Seymour matches as an ANSI table. The Python fixture uses a list.
+				// The Go Seymour alert moves the price into the title and attaches the comparison.
 				if entry.Key == "seymour" {
-					goAlert := names[entry.Key].alerts[0].(bson.D)
-					goEmbed := get(goAlert, "embeds").(bson.A)[0].(bson.D)
-					if description := get(goEmbed, "description"); description != nil {
-						embed["description"] = description
-					} else {
-						delete(embed, "description")
-					}
+					embed["title"] = "Test Item · 1K"
+					delete(embed, "description")
+					delete(embed, "thumbnail")
+					delete(embed, "fields")
+					embed["image"] = map[string]any{"url": "attachment://matches.png"}
 				}
 				kwargs["embed"] = embed
 				wantAlerts = append(wantAlerts, recorded)

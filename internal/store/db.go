@@ -84,6 +84,7 @@ const busyTimeout = 30 * time.Second
 
 // Alert is one Discord message for the outbox to send.
 type Alert struct {
+	ImagePNG  []byte
 	ChannelID int64
 	// ThreadID is 0 when the message goes to the channel itself.
 	ThreadID int64
@@ -105,24 +106,26 @@ func (a Alert) Payload() ([]byte, error) {
 		trimNewline(&buf)
 		embeds = append(embeds, buf.Bytes())
 	}
-	return encodePayload(a.Content, embeds)
+	return encodePayload(a.Content, embeds, a.ImagePNG)
 }
 
 type payload struct {
-	Content *string           `json:"content"`
-	Embeds  []json.RawMessage `json:"embeds"`
+	ImagePNG []byte            `json:"image_png,omitempty"`
+	Content  *string           `json:"content"`
+	Embeds   []json.RawMessage `json:"embeds"`
 }
 
-func encodePayload(content *string, embeds []json.RawMessage) ([]byte, error) {
+func encodePayload(content *string, embeds []json.RawMessage, png []byte) ([]byte, error) {
 	if embeds == nil {
 		embeds = []json.RawMessage{}
 	}
-	return EncodePythonJSON(payload{Content: content, Embeds: embeds}, 0)
+	return EncodePythonJSON(payload{Content: content, Embeds: embeds, ImagePNG: png}, 0)
 }
 
 // PendingAlert is an unsent alert read back from the outbox. Embeds stay as
 // saved JSON, so one malformed embed fails only its own send.
 type PendingAlert struct {
+	ImagePNG  []byte
 	ID        int64
 	ChannelID int64
 	ThreadID  int64
@@ -341,7 +344,7 @@ func importLegacy(ctx context.Context, tx *sql.Tx, dir string) ([]string, []stri
 				skipped++
 				continue
 			}
-			body, err := encodePayload(message.content, message.embeds)
+			body, err := encodePayload(message.content, message.embeds, nil)
 			if err != nil {
 				return nil, nil, fmt.Errorf("import %s: %w", path, err)
 			}
@@ -673,6 +676,7 @@ func (db *DB) readDueAlerts(ctx context.Context, now float64) ([]PendingAlert, [
 		}
 		alert.Content = message.Content
 		alert.Embeds = message.Embeds
+		alert.ImagePNG = message.ImagePNG
 		alerts = append(alerts, alert)
 	}
 	if err := rows.Err(); err != nil {

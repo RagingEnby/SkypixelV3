@@ -7,6 +7,7 @@ require (
 	github.com/bwmarrin/discordgo v0.29.0
 	github.com/joho/godotenv v1.5.1
 	go.mongodb.org/mongo-driver/v2 v2.11.0
+	golang.org/x/image v0.39.0
 	modernc.org/sqlite v1.64.0
 )
 

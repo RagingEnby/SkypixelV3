@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"math"
 	"os"
@@ -733,5 +734,22 @@ func TestMuteDuringFlushPreservesExpiredAlerts(t *testing.T) {
 	h.mustFlush(true)
 	if rows := h.rows(); !rows[1].sent || len(h.discord.Sent()) != 2 {
 		t.Fatalf("unexpected rows after unmuting: %+v", rows)
+	}
+}
+
+func TestImageSurvivesRestart(t *testing.T) {
+	h := newHarness(t)
+	alert := embeds.MakeAlert(1, nil, 0, &discordgo.MessageEmbed{Image: &discordgo.MessageEmbedImage{URL: "attachment://matches.png"}})
+	alert.ImagePNG = []byte("image data")
+	h.save(alert)
+	h.restart()
+	h.mustFlush(true)
+	msg := h.discord.Sent()[0].Message
+	if len(msg.Files) != 1 || msg.Embeds[0].Image.URL != "attachment://"+msg.Files[0].Name {
+		t.Fatal("missing attachment")
+	}
+	data, err := io.ReadAll(msg.Files[0].Reader)
+	if err != nil || string(data) != "image data" {
+		t.Fatalf("attachment %q: %v", data, err)
 	}
 }

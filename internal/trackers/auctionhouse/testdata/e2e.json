@@ -41,31 +41,18 @@
      "footer": {
       "text": "/viewauction 2af1e9053e01ad23716994e0897d25d4"
      },
-     "thumbnail": {
-      "url": "https://sky.shiiyu.moe/api/item/VELVET_TOP_HAT"
-     },
      "author": {
       "name": "Seller",
       "url": "https://sky.shiiyu.moe/stats/4871ca52a67ee5098045ce12d54732bc",
       "icon_url": "https://cravatar.eu/helmavatar/4871ca52a67ee5098045ce12d54732bc/600.png"
      },
-     "fields": [
-      {
-       "inline": true,
-       "name": "Price",
-       "value": "893.84M"
-      },
-      {
-       "inline": true,
-       "name": "Hex Code",
-       "value": "#330066"
-      }
-     ],
      "color": 3342438,
      "type": "rich",
-     "description": "```ansi\n\u001b[38;2;148;155;164mMatch                 Dist\u001b[0m\n\u001b[38;2;109;111;120m──────────────────────────\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;51;0;102mFairy #330066\u001b[0m         \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;51;0;102mOG Fairy #330066\u001b[0m      \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;70;8;94mCrystal #46085E\u001b[0m      \u001b[38;2;170;170;170m11.52\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;89;0;101mGreat Spook #590065\u001b[0m  \u001b[38;2;170;170;170m14.47\u001b[0m```",
      "url": "https://sky.coflnet.com/auction/2af1e9053e01ad23716994e0897d25d4",
-     "title": "Velvet Top Hat"
+     "title": "Velvet Top Hat · 893.84M",
+     "image": {
+      "url": "attachment://matches.png"
+     }
     }
    ]
   },
@@ -138,31 +125,18 @@
      "footer": {
       "text": "/viewauction c081dd4e428117a4dd8844ac3f5ec5ef"
      },
-     "thumbnail": {
-      "url": "https://sky.shiiyu.moe/api/item/VELVET_TOP_HAT"
-     },
      "author": {
       "name": "Seller",
       "url": "https://sky.shiiyu.moe/stats/cccccccccccccccccccccccccccccccc",
       "icon_url": "https://cravatar.eu/helmavatar/cccccccccccccccccccccccccccccccc/600.png"
      },
-     "fields": [
-      {
-       "inline": true,
-       "name": "Price",
-       "value": "1.77B"
-      },
-      {
-       "inline": true,
-       "name": "Hex Code",
-       "value": "#010203"
-      }
-     ],
      "color": 66051,
      "type": "rich",
-     "description": "```ansi\n\u001b[38;2;148;155;164mMatch                Dist\u001b[0m\n\u001b[38;2;109;111;120m─────────────────────────\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;1;2;3mTest Helmet\u001b[0m          \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m           \u001b[38;2;255;85;255m0.70\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mGreat Spook #000000\u001b[0m  \u001b[38;2;255;85;255m0.70\u001b[0m```",
      "url": "https://sky.coflnet.com/auction/c081dd4e428117a4dd8844ac3f5ec5ef",
-     "title": "Velvet Top Hat"
+     "title": "Velvet Top Hat · 1.77B",
+     "image": {
+      "url": "attachment://matches.png"
+     }
     }
    ]
   },
@@ -497,31 +471,18 @@
      "footer": {
       "text": "/viewauction 41556f9f87ad02bc0ec54dd644036556"
      },
-     "thumbnail": {
-      "url": "https://sky.shiiyu.moe/api/item/VELVET_TOP_HAT"
-     },
      "author": {
       "name": "Seller",
       "url": "https://sky.shiiyu.moe/stats/df2e3410c0ab0392bb79f84c9308aa08",
       "icon_url": "https://cravatar.eu/helmavatar/df2e3410c0ab0392bb79f84c9308aa08/600.png"
      },
-     "fields": [
-      {
-       "inline": true,
-       "name": "Price",
-       "value": "1.77B"
-      },
-      {
-       "inline": true,
-       "name": "Hex Code",
-       "value": "#010203"
-      }
-     ],
      "color": 66051,
      "type": "rich",
-     "description": "```ansi\n\u001b[38;2;148;155;164mMatch                Dist\u001b[0m\n\u001b[38;2;109;111;120m─────────────────────────\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;1;2;3mTest Helmet\u001b[0m          \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m           \u001b[38;2;255;85;255m0.70\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mGreat Spook #000000\u001b[0m  \u001b[38;2;255;85;255m0.70\u001b[0m```",
      "url": "https://sky.coflnet.com/auction/41556f9f87ad02bc0ec54dd644036556",
-     "title": "Velvet Top Hat"
+     "title": "Velvet Top Hat · 1.77B",
+     "image": {
+      "url": "attachment://matches.png"
+     }
     }
    ]
   },
@@ -646,31 +607,18 @@
      "footer": {
       "text": "/viewauction 0f01df64e54572bb12d5975c5d53f074"
      },
-     "thumbnail": {
-      "url": "https://sky.shiiyu.moe/api/item/VELVET_TOP_HAT"
-     },
      "author": {
       "name": "Seller",
       "url": "https://sky.shiiyu.moe/stats/aae917eef8bb9e13d2693a3d982944b7",
       "icon_url": "https://cravatar.eu/helmavatar/aae917eef8bb9e13d2693a3d982944b7/600.png"
      },
-     "fields": [
-      {
-       "inline": true,
-       "name": "Price",
-       "value": "407.6M"
-      },
-      {
-       "inline": true,
-       "name": "Hex Code",
-       "value": "#010203"
-      }
-     ],
      "color": 66051,
      "type": "rich",
-     "description": "```ansi\n\u001b[38;2;148;155;164mMatch                Dist\u001b[0m\n\u001b[38;2;109;111;120m─────────────────────────\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;1;2;3mTest Helmet\u001b[0m          \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m           \u001b[38;2;255;85;255m0.70\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mGreat Spook #000000\u001b[0m  \u001b[38;2;255;85;255m0.70\u001b[0m```",
      "url": "https://sky.coflnet.com/auction/0f01df64e54572bb12d5975c5d53f074",
-     "title": "Velvet Top Hat"
+     "title": "Velvet Top Hat · 407.6M",
+     "image": {
+      "url": "attachment://matches.png"
+     }
     }
    ]
   },
@@ -924,31 +872,18 @@
      "footer": {
       "text": "/viewauction c92d5a61df7bd0aa007e2af4eac12c05"
      },
-     "thumbnail": {
-      "url": "https://sky.shiiyu.moe/api/item/VELVET_TOP_HAT"
-     },
      "author": {
       "name": "Seller",
       "url": "https://sky.shiiyu.moe/stats/f41c68f9fb109181c697c9c94de75ff4",
       "icon_url": "https://cravatar.eu/helmavatar/f41c68f9fb109181c697c9c94de75ff4/600.png"
      },
-     "fields": [
-      {
-       "inline": true,
-       "name": "Price",
-       "value": "365.41M"
-      },
-      {
-       "inline": true,
-       "name": "Hex Code",
-       "value": "#010203"
-      }
-     ],
      "color": 66051,
      "type": "rich",
-     "description": "```ansi\n\u001b[38;2;148;155;164mMatch                Dist\u001b[0m\n\u001b[38;2;109;111;120m─────────────────────────\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;1;2;3mTest Helmet\u001b[0m          \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m           \u001b[38;2;255;85;255m0.70\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mGreat Spook #000000\u001b[0m  \u001b[38;2;255;85;255m0.70\u001b[0m```",
      "url": "https://sky.coflnet.com/auction/c92d5a61df7bd0aa007e2af4eac12c05",
-     "title": "Velvet Top Hat"
+     "title": "Velvet Top Hat · 365.41M",
+     "image": {
+      "url": "attachment://matches.png"
+     }
     }
    ]
   },
@@ -1745,31 +1680,18 @@
      "footer": {
       "text": "/viewauction 409c7ca68ed9e5c8929dc2dedb8fb4b1"
      },
-     "thumbnail": {
-      "url": "https://sky.shiiyu.moe/api/item/VELVET_TOP_HAT"
-     },
      "author": {
       "name": "Seller",
       "url": "https://sky.shiiyu.moe/stats/fcab6783845cafaac833ec3cd33188de",
       "icon_url": "https://cravatar.eu/helmavatar/fcab6783845cafaac833ec3cd33188de/600.png"
      },
-     "fields": [
-      {
-       "inline": true,
-       "name": "Price",
-       "value": "100.76M"
-      },
-      {
-       "inline": true,
-       "name": "Hex Code",
-       "value": "#010203"
-      }
-     ],
      "color": 66051,
      "type": "rich",
-     "description": "```ansi\n\u001b[38;2;148;155;164mMatch                Dist\u001b[0m\n\u001b[38;2;109;111;120m─────────────────────────\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;1;2;3mTest Helmet\u001b[0m          \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m           \u001b[38;2;255;85;255m0.70\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mGreat Spook #000000\u001b[0m  \u001b[38;2;255;85;255m0.70\u001b[0m```",
      "url": "https://sky.coflnet.com/auction/409c7ca68ed9e5c8929dc2dedb8fb4b1",
-     "title": "Velvet Top Hat"
+     "title": "Velvet Top Hat · 100.76M",
+     "image": {
+      "url": "attachment://matches.png"
+     }
     }
    ]
   },
@@ -2497,31 +2419,18 @@
      "footer": {
       "text": "/viewauction edbfcea6c5df2d24591b4ce368b77770"
      },
-     "thumbnail": {
-      "url": "https://sky.shiiyu.moe/api/item/VELVET_TOP_HAT"
-     },
      "author": {
       "name": "Seller",
       "url": "https://sky.shiiyu.moe/stats/555e2dac426c77981374154707a04642",
       "icon_url": "https://cravatar.eu/helmavatar/555e2dac426c77981374154707a04642/600.png"
      },
-     "fields": [
-      {
-       "inline": true,
-       "name": "Price",
-       "value": "1.53B"
-      },
-      {
-       "inline": true,
-       "name": "Hex Code",
-       "value": "#010203"
-      }
-     ],
      "color": 66051,
      "type": "rich",
-     "description": "```ansi\n\u001b[38;2;148;155;164mMatch                Dist\u001b[0m\n\u001b[38;2;109;111;120m─────────────────────────\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;1;2;3mTest Helmet\u001b[0m          \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m           \u001b[38;2;255;85;255m0.70\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mGreat Spook #000000\u001b[0m  \u001b[38;2;255;85;255m0.70\u001b[0m```",
      "url": "https://sky.coflnet.com/auction/edbfcea6c5df2d24591b4ce368b77770",
-     "title": "Velvet Top Hat"
+     "title": "Velvet Top Hat · 1.53B",
+     "image": {
+      "url": "attachment://matches.png"
+     }
     }
    ]
   },
@@ -2534,31 +2443,18 @@
      "footer": {
       "text": "/viewauction 4fe78b20351676e4f7563786e4f33f59"
      },
-     "thumbnail": {
-      "url": "https://sky.shiiyu.moe/api/item/VELVET_TOP_HAT"
-     },
      "author": {
       "name": "Seller",
       "url": "https://sky.shiiyu.moe/stats/780ae99456190df41cd496f6e14dfe8b",
       "icon_url": "https://cravatar.eu/helmavatar/780ae99456190df41cd496f6e14dfe8b/600.png"
      },
-     "fields": [
-      {
-       "inline": true,
-       "name": "Price",
-       "value": "1.17B"
-      },
-      {
-       "inline": true,
-       "name": "Hex Code",
-       "value": "#010203"
-      }
-     ],
      "color": 66051,
      "type": "rich",
-     "description": "```ansi\n\u001b[38;2;148;155;164mMatch                Dist\u001b[0m\n\u001b[38;2;109;111;120m─────────────────────────\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;1;2;3mTest Helmet\u001b[0m          \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m           \u001b[38;2;255;85;255m0.70\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mGreat Spook #000000\u001b[0m  \u001b[38;2;255;85;255m0.70\u001b[0m```",
      "url": "https://sky.coflnet.com/auction/4fe78b20351676e4f7563786e4f33f59",
-     "title": "Velvet Top Hat"
+     "title": "Velvet Top Hat · 1.17B",
+     "image": {
+      "url": "attachment://matches.png"
+     }
     }
    ]
   },
@@ -2571,31 +2467,18 @@
      "footer": {
       "text": "/viewauction 68132a787e9e18061d589d4f5bd85387"
      },
-     "thumbnail": {
-      "url": "https://sky.shiiyu.moe/api/item/VELVET_TOP_HAT"
-     },
      "author": {
       "name": "Seller",
       "url": "https://sky.shiiyu.moe/stats/c490e85c3ab09bdfe44c096d1b68f188",
       "icon_url": "https://cravatar.eu/helmavatar/c490e85c3ab09bdfe44c096d1b68f188/600.png"
      },
-     "fields": [
-      {
-       "inline": true,
-       "name": "Price",
-       "value": "1.09B"
-      },
-      {
-       "inline": true,
-       "name": "Hex Code",
-       "value": "#010203"
-      }
-     ],
      "color": 66051,
      "type": "rich",
-     "description": "```ansi\n\u001b[38;2;148;155;164mMatch                Dist\u001b[0m\n\u001b[38;2;109;111;120m─────────────────────────\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;1;2;3mTest Helmet\u001b[0m          \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m           \u001b[38;2;255;85;255m0.70\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mGreat Spook #000000\u001b[0m  \u001b[38;2;255;85;255m0.70\u001b[0m```",
      "url": "https://sky.coflnet.com/auction/68132a787e9e18061d589d4f5bd85387",
-     "title": "Velvet Top Hat"
+     "title": "Velvet Top Hat · 1.09B",
+     "image": {
+      "url": "attachment://matches.png"
+     }
     }
    ]
   },
@@ -2690,36 +2573,25 @@
      "footer": {
       "text": "/viewauction 85dc3bab229ef99e1f220b940d24e6df"
      },
-     "thumbnail": {
-      "url": "https://sky.shiiyu.moe/api/item/VELVET_TOP_HAT"
-     },
      "author": {
       "name": "Seller",
       "url": "https://sky.shiiyu.moe/stats/f918a36b1f7bcdeb92dbef596ea0e9d1",
       "icon_url": "https://cravatar.eu/helmavatar/f918a36b1f7bcdeb92dbef596ea0e9d1/600.png"
      },
+     "color": 0,
+     "type": "rich",
+     "url": "https://sky.coflnet.com/auction/85dc3bab229ef99e1f220b940d24e6df",
+     "title": "Velvet Top Hat · 49.9M starting bid",
      "fields": [
-      {
-       "inline": true,
-       "name": "Starting Bid",
-       "value": "49.9M"
-      },
       {
        "inline": true,
        "name": "Auction End",
        "value": "<t:1765486371:R>"
-      },
-      {
-       "inline": true,
-       "name": "Hex Code",
-       "value": "#000000"
       }
      ],
-     "color": 0,
-     "type": "rich",
-     "description": "```ansi\n\u001b[38;2;148;155;164mMatch                Dist\u001b[0m\n\u001b[38;2;109;111;120m─────────────────────────\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m           \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mGreat Spook #000000\u001b[0m  \u001b[38;2;255;85;255m0.00\u001b[0m\n\u001b[48;2;240;240;240m\u001b[38;2;1;2;3mTest Helmet\u001b[0m          \u001b[38;2;255;85;255m0.70\u001b[0m```",
-     "url": "https://sky.coflnet.com/auction/85dc3bab229ef99e1f220b940d24e6df",
-     "title": "Velvet Top Hat"
+     "image": {
+      "url": "attachment://matches.png"
+     }
     }
    ]
   },

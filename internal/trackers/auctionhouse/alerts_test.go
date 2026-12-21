@@ -1,7 +1,9 @@
 package auctionhouse
 
 import (
+	"bytes"
 	"context"
+	"image/png"
 	"slices"
 	"testing"
 
@@ -12,33 +14,25 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/nbt"
 )
 
-func TestFormatSeymourMatches(t *testing.T) {
-	matches := []colors.Match{
-		{Name: "Café Noir", Distance: 1.999},
-		{Name: "Black", Distance: 2},
-		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 4.999},
-		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 5},
-		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 9.999},
-		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 10},
-		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 20},
-	}
-	want := "```ansi\n" +
-		"\x1b[38;2;148;155;164mMatch       Dist\x1b[0m\n" +
-		"\x1b[38;2;109;111;120m────────────────\x1b[0m\n" +
-		"\x1b[48;2;240;240;240m\x1b[38;2;0;0;0mCafé Noir\x1b[0m   \x1b[38;2;255;85;255m2.00\x1b[0m\n" +
-		"\x1b[48;2;240;240;240m\x1b[38;2;0;0;0mBlack\x1b[0m       \x1b[38;2;255;170;0m2.00\x1b[0m\n" +
-		"\x1b[38;2;255;255;255mWhite\x1b[0m       \x1b[38;2;255;170;0m5.00\x1b[0m\n" +
-		"\x1b[38;2;255;255;255mWhite\x1b[0m       \x1b[38;2;255;255;255m5.00\x1b[0m\n" +
-		"\x1b[38;2;255;255;255mWhite\x1b[0m      \x1b[38;2;255;255;255m10.00\x1b[0m\n" +
-		"\x1b[38;2;255;255;255mWhite\x1b[0m      \x1b[38;2;170;170;170m10.00\x1b[0m\n" +
-		"\x1b[38;2;255;255;255mWhite\x1b[0m      \x1b[38;2;170;170;170m20.00\x1b[0m```"
-	if got := formatSeymourMatches(matches); got != want {
-		t.Errorf("formatSeymourMatches = %q, want %q", got, want)
-	}
-
-	for _, empty := range [][]colors.Match{nil, {{Distance: 20.001}}} {
-		if got := formatSeymourMatches(selectSeymourMatches(empty)); got != "" {
-			t.Errorf("expected no table for %v, got %q", empty, got)
+func TestSeymourGraphic(t *testing.T) {
+	matches := []colors.Match{{Name: "Canopy Shirt", RGB: [3]int{0, 102, 51}, Distance: 10.52}, {Name: "Kuudra Follower Chestplate", RGB: [3]int{53, 83, 10}, Distance: 18.59}, {Name: "Squash Chestplate", RGB: [3]int{3, 67, 14}, Distance: 18.89}}
+	for n, h := range []int{94, 94, 124, 183} {
+		data, err := renderSeymour("chestplate", "396F3F", matches[:n])
+		if err != nil {
+			t.Fatal(err)
+		}
+		img, err := png.Decode(bytes.NewReader(data))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if img.Bounds().Dx() != 1260 || img.Bounds().Dy() != h*3 {
+			t.Fatal(img.Bounds())
+		}
+		if _, _, _, alpha := img.At(0, 0).RGBA(); alpha != 0 {
+			t.Error("background should be transparent")
+		}
+		if _, _, _, alpha := img.At(354, 60).RGBA(); alpha == 0 {
+			t.Error("missing divider")
 		}
 	}
 }

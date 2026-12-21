@@ -3,6 +3,7 @@
 package delivery
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -161,6 +162,7 @@ func (d *Deliverer) Muted() bool {
 
 // SendOptions are the optional parts of a channel send.
 type SendOptions struct {
+	ImagePNG []byte
 	// ThreadID is the thread to post in. Zero posts in the channel itself.
 	ThreadID int64
 	// Content is the message text. Empty sends no text.
@@ -244,7 +246,14 @@ func (d *Deliverer) SendToChannel(ctx context.Context, channelID int64, opts Sen
 			return nil, err
 		}
 	}
-	sent, err := d.discord.SendMessage(ctx, targetID, message)
+	send := func() (*discordgo.Message, error) {
+		// A retry must start with a fresh reader.
+		if len(opts.ImagePNG) > 0 {
+			message.Files = []*discordgo.File{{Name: "matches.png", ContentType: "image/png", Reader: bytes.NewReader(opts.ImagePNG)}}
+		}
+		return d.discord.SendMessage(ctx, targetID, message)
+	}
+	sent, err := send()
 	if err == nil {
 		return sent, nil
 	}
@@ -258,7 +267,7 @@ func (d *Deliverer) SendToChannel(ctx context.Context, channelID int64, opts Sen
 			return nil, reopenErr
 		}
 		if reopened {
-			sent, err = d.discord.SendMessage(ctx, targetID, message)
+			sent, err = send()
 			if err == nil {
 				return sent, nil
 			}
