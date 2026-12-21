@@ -231,3 +231,23 @@ func BenchmarkHexToLab(b *testing.B) {
 		}
 	}
 }
+
+func TestTop5HexPreservesRGB(t *testing.T) {
+	table := NewTable(catalog(t), quiet)
+	for _, test := range []struct {
+		hex, name string
+		rgb       [3]int
+	}{
+		{"010203", "Test Helmet", [3]int{1, 2, 3}},
+		{"FFFFFF", "Pure White", [3]int{255, 255, 255}},
+		{"000000", "Pure Black", [3]int{}},
+	} {
+		matches, err := table.Top5Hex(types.Helmet, test.hex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(matches) == 0 || matches[0].Name != test.name || matches[0].RGB != test.rgb {
+			t.Errorf("Top5Hex(%q) = %+v, want first match %s with RGB %v", test.hex, matches, test.name, test.rgb)
+		}
+	}
+}

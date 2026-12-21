@@ -7,8 +7,10 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
+	"strings"
 	"testing"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -18,7 +20,7 @@ import (
 )
 
 // golden is testdata/golden.json, written by testdata/gen_golden.py from the
-// Python tracker.
+// Python tracker. Seymour descriptions incorporate Go ANSI styling.
 type golden struct {
 	doc bson.D
 }
@@ -227,6 +229,7 @@ func TestEachAlertSendsTheRecordedEmbedAndDestination(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	ansiStyle := regexp.MustCompile(`\x1b\[[0-9;]+m`)
 	expected := mustJSON(t, string(data)).(bson.D)
 	g := loadGolden(t)
 	names := map[string]alertCase{}
@@ -258,7 +261,12 @@ func TestEachAlertSendsTheRecordedEmbedAndDestination(t *testing.T) {
 				if len(alert.Embeds) != 1 {
 					t.Fatalf("alert has %d embeds, want 1", len(alert.Embeds))
 				}
-				got = append(got, fixtureAlert(alert, embedJSON(t, alert.Embeds[0])))
+				embed := *alert.Embeds[0]
+				// Compare visible Seymour text against the legacy fixture.
+				if strings.HasPrefix(embed.Description, "```ansi\n") && entry.Key == "seymour" {
+					embed.Description = "```" + ansiStyle.ReplaceAllString(strings.TrimPrefix(embed.Description, "```ansi"), "")
+				}
+				got = append(got, fixtureAlert(alert, embedJSON(t, &embed)))
 			}
 			for _, sent := range want {
 				recorded := unordered(sent).(map[string]any)

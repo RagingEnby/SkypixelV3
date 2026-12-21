@@ -37,10 +37,18 @@ func (e *HexError) Error() string { return e.Text }
 // Like Python, it removes a "0x" prefix and then a "#" prefix, needs six
 // characters, and reads each pair with int(pair, 16).
 func HexToLab(hexCode string) (Lab, error) {
+	rgb, err := hexToRGB(hexCode)
+	if err != nil {
+		return Lab{}, err
+	}
+	return RGBToLab(rgb[0], rgb[1], rgb[2]), nil
+}
+
+func hexToRGB(hexCode string) ([3]int, error) {
 	hexCode = strings.TrimPrefix(hexCode, "0x")
 	hexCode = strings.TrimPrefix(hexCode, "#")
 	if utf8.RuneCountInString(hexCode) != 6 {
-		return Lab{}, &HexError{Text: hexCode}
+		return [3]int{}, &HexError{Text: hexCode}
 	}
 	runes := []rune(hexCode)
 	var rgb [3]int
@@ -48,11 +56,11 @@ func HexToLab(hexCode string) (Lab, error) {
 		pair := string(runes[i*2 : i*2+2])
 		value, ok := parsePyHex(pair)
 		if !ok {
-			return Lab{}, &HexError{Text: "invalid literal for int() with base 16: " + format.PyReprString(pair)}
+			return [3]int{}, &HexError{Text: "invalid literal for int() with base 16: " + format.PyReprString(pair)}
 		}
 		rgb[i] = value
 	}
-	return RGBToLab(rgb[0], rgb[1], rgb[2]), nil
+	return rgb, nil
 }
 
 // parsePyHex parses text as Python's int(text, 16) does for the two-character

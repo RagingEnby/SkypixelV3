@@ -9,6 +9,7 @@ import (
 	"github.com/bwmarrin/discordgo"
 	"go.mongodb.org/mongo-driver/v2/bson"
 
+	"github.com/RagingEnby/SkypixelV3/internal/colors"
 	"github.com/RagingEnby/SkypixelV3/internal/constants"
 	"github.com/RagingEnby/SkypixelV3/internal/embeds"
 	"github.com/RagingEnby/SkypixelV3/internal/format"
@@ -541,19 +542,27 @@ func addSeymourMatches(_ context.Context, t *Tracker, embed *discordgo.MessageEm
 	if err != nil {
 		return nil, err
 	}
+	embed.Description = formatSeymourMatches(matches)
+	return nil, nil
+}
+
+func formatSeymourMatches(matches []colors.Match) string {
 	var description strings.Builder
-	description.WriteString("```\n")
+	description.WriteString("```ansi\n")
 	for i, match := range matches {
 		if i > 0 {
 			description.WriteByte('\n')
 		}
-		description.WriteString(match.Name)
-		description.WriteString(": ")
+		r, g, b := match.RGB[0], match.RGB[1], match.RGB[2]
+		// Give colors below 10% relative luminance a light backing for dark themes.
+		if colors.RGBToXYZ(r, g, b)[1] < 10 {
+			description.WriteString("\x1b[48;2;240;240;240m")
+		}
+		fmt.Fprintf(&description, "\x1b[38;2;%d;%d;%dm%s\x1b[0m: ", r, g, b, match.Name)
 		description.WriteString(format.PyFloat(format.PyRound(match.Distance, 2)))
 	}
 	description.WriteString("```")
-	embed.Description = description.String()
-	return nil, nil
+	return description.String()
 }
 
 func addExoticType(_ context.Context, _ *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) (*string, error) {

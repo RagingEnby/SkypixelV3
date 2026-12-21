@@ -495,7 +495,7 @@
        ],
        "color": 1193046,
        "type": "rich",
-       "description": "```\nGreat Spook #1B001F: 25.67\nCrystal #1F0030: 28.6\nTest Helmet: 31.33\nPure Black: 32.02\nFairy #330066: 48.01```",
+       "description": "```ansi\n\u001b[48;2;240;240;240m\u001b[38;2;27;0;31mGreat Spook #1B001F\u001b[0m: 25.67\n\u001b[48;2;240;240;240m\u001b[38;2;31;0;48mCrystal #1F0030\u001b[0m: 28.6\n\u001b[48;2;240;240;240m\u001b[38;2;1;2;3mTest Helmet\u001b[0m: 31.33\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m: 32.02\n\u001b[48;2;240;240;240m\u001b[38;2;51;0;102mFairy #330066\u001b[0m: 48.01```",
        "url": "https://sky.coflnet.com/auction/auction-uuid",
        "title": "Test Item"
       }
@@ -3575,7 +3575,7 @@
        ],
        "color": 11259375,
        "type": "rich",
-       "description": "```\nCrystal #E5D1ED: 18.81\nFairy #E5CCFF: 22.2\nPure White: 28.12\nPure Cyan: 45.99\nBleached: 65.02```",
+       "description": "```ansi\n\u001b[38;2;229;209;237mCrystal #E5D1ED\u001b[0m: 18.81\n\u001b[38;2;229;204;255mFairy #E5CCFF\u001b[0m: 22.2\n\u001b[38;2;255;255;255mPure White\u001b[0m: 28.12\n\u001b[38;2;0;255;255mPure Cyan\u001b[0m: 45.99\n\u001b[38;2;160;101;64mBleached\u001b[0m: 65.02```",
        "url": "https://sky.coflnet.com/auction/auction-uuid",
        "title": "Test Item"
       }
@@ -3665,7 +3665,7 @@
        ],
        "color": 2031664,
        "type": "rich",
-       "description": "```\nCrystal #1F0030: 0.0\nGreat Spook #29002E: 5.39\nFairy #330066: 30.65\nPure Black: 34.44\nBleached: 70.08```",
+       "description": "```ansi\n\u001b[48;2;240;240;240m\u001b[38;2;31;0;48mCrystal #1F0030\u001b[0m: 0.0\n\u001b[48;2;240;240;240m\u001b[38;2;41;0;46mGreat Spook #29002E\u001b[0m: 5.39\n\u001b[48;2;240;240;240m\u001b[38;2;51;0;102mFairy #330066\u001b[0m: 30.65\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m: 34.44\n\u001b[38;2;160;101;64mBleached\u001b[0m: 70.08```",
        "url": "https://sky.coflnet.com/auction/auction-uuid",
        "title": "Test Item"
       }
@@ -3755,7 +3755,7 @@
        ],
        "color": 3342438,
        "type": "rich",
-       "description": "```\nFairy #330066: 0.0\nCrystal #46085E: 11.52\nGreat Spook #590065: 14.47\nPure Black: 64.75\nPure Blue: 73.63```",
+       "description": "```ansi\n\u001b[48;2;240;240;240m\u001b[38;2;51;0;102mFairy #330066\u001b[0m: 0.0\n\u001b[48;2;240;240;240m\u001b[38;2;70;8;94mCrystal #46085E\u001b[0m: 11.52\n\u001b[48;2;240;240;240m\u001b[38;2;89;0;101mGreat Spook #590065\u001b[0m: 14.47\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;0mPure Black\u001b[0m: 64.75\n\u001b[48;2;240;240;240m\u001b[38;2;0;0;255mPure Blue\u001b[0m: 73.63```",
        "url": "https://sky.coflnet.com/auction/auction-uuid",
        "title": "Test Item"
       }

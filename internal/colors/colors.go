@@ -25,12 +25,14 @@ import (
 type Candidate struct {
 	Name string
 	Lab  Lab
+	RGB  [3]int
 }
 
 // Match is a candidate and its distance from the color searched for.
 type Match struct {
 	Name     string
 	Distance float64
+	RGB      [3]int
 }
 
 // Other names the table of colors shared by every armor slot: the named
@@ -67,13 +69,13 @@ func NewTable(items []types.SkyblockItem, logger *slog.Logger) *Table {
 	for _, armor := range types.ArmorTypes() {
 		table := &orderedLabs{}
 		for _, hexCode := range ogFairy[armor] {
-			table.set("OG Fairy #"+hexCode, mustHexToLab(hexCode))
+			table.set(newCandidate("OG Fairy #"+hexCode, mustHexToRGB(hexCode)))
 		}
 		pieces[string(armor)] = table
 	}
 	other := &orderedLabs{}
 	for _, entry := range miscHexes {
-		other.set(entry.Name, mustHexToLab(entry.Hex))
+		other.set(newCandidate(entry.Name, mustHexToRGB(entry.Hex)))
 	}
 	pieces[Other] = other
 
@@ -87,7 +89,7 @@ func NewTable(items []types.SkyblockItem, logger *slog.Logger) *Table {
 			if rgb, ok := parseRGB(item.Color); ok {
 				t.defaultHexes[item.ID] = RGBToHex(rgb[0], rgb[1], rgb[2])
 				if name, ok := itemName(item); ok {
-					table.set(name, RGBToLab(rgb[0], rgb[1], rgb[2]))
+					table.set(newCandidate(name, rgb))
 				}
 			} else {
 				logger.Warn(fmt.Sprintf("Skipped an invalid default color for %s.", item.ID))
@@ -95,7 +97,7 @@ func NewTable(items []types.SkyblockItem, logger *slog.Logger) *Table {
 		}
 		if hexCode, ok := dyeHex(item.Description); ok && strings.HasPrefix(item.ID, "DYE_") {
 			if name, ok := itemName(item); ok {
-				other.set(name, mustHexToLab(hexCode))
+				other.set(newCandidate(name, mustHexToRGB(hexCode)))
 			}
 		}
 	}
@@ -108,7 +110,7 @@ func NewTable(items []types.SkyblockItem, logger *slog.Logger) *Table {
 		t.pieces[armor] = piece.list
 		merged := &orderedLabs{list: slices.Clone(piece.list)}
 		for _, candidate := range other.list {
-			merged.set(candidate.Name, candidate.Lab)
+			merged.set(candidate)
 		}
 		t.candidates[armor] = merged.list
 	}
@@ -192,12 +194,16 @@ func dyeHex(description types.OptionalText) (string, bool) {
 	return hexCode, true
 }
 
-func mustHexToLab(hexCode string) Lab {
-	lab, err := HexToLab(hexCode)
+func mustHexToRGB(hexCode string) [3]int {
+	rgb, err := hexToRGB(hexCode)
 	if err != nil {
 		panic(err)
 	}
-	return lab
+	return rgb
+}
+
+func newCandidate(name string, rgb [3]int) Candidate {
+	return Candidate{Name: name, Lab: RGBToLab(rgb[0], rgb[1], rgb[2]), RGB: rgb}
 }
 
 // orderedLabs is a name-to-color map that keeps the order names were first
@@ -207,19 +213,19 @@ type orderedLabs struct {
 	index map[string]int
 }
 
-func (o *orderedLabs) set(name string, lab Lab) {
+func (o *orderedLabs) set(candidate Candidate) {
 	if o.index == nil {
 		o.index = make(map[string]int, len(o.list))
 		for i, candidate := range o.list {
 			o.index[candidate.Name] = i
 		}
 	}
-	if at, ok := o.index[name]; ok {
-		o.list[at].Lab = lab
+	if at, ok := o.index[candidate.Name]; ok {
+		o.list[at] = candidate
 		return
 	}
-	o.index[name] = len(o.list)
-	o.list = append(o.list, Candidate{Name: name, Lab: lab})
+	o.index[candidate.Name] = len(o.list)
+	o.list = append(o.list, candidate)
 }
 
 // Category returns the catalog category of an item.
@@ -374,7 +380,8 @@ func (t *Table) ClosestPieces(armor types.ArmorType, color Lab) ([]Match, error)
 	})
 	matches := make([]Match, len(order))
 	for i, entry := range order {
-		matches[i] = Match{Name: candidates[entry.index].Name, Distance: entry.distance}
+		candidate := candidates[entry.index]
+		matches[i] = Match{Name: candidate.Name, Distance: entry.distance, RGB: candidate.RGB}
 	}
 	return matches, nil
 }
