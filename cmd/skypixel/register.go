@@ -142,6 +142,7 @@ func addAuction(ctx context.Context, w *wiring) error {
 	active := b.Services.Mongo.UploadQueue(uri, auctionhouse.UploadDatabase, auctionhouse.ActiveCollection)
 	ended := b.Services.Mongo.UploadQueue(uri, auctionhouse.UploadDatabase, auctionhouse.EndedCollection)
 	tracker, err := auctionhouse.New(ctx, auctionhouse.Deps{
+		ItemDB:        b.Services.Items,
 		DB:            b.DB,
 		HTTP:          b.Services.HTTP,
 		Catalog:       b.Services.Catalog,

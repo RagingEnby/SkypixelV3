@@ -225,7 +225,7 @@ func (t *Tracker) readInfo(record bson.D, item nbt.Compound) (*auctionInfo, erro
 // text, such as role pings. thread returns an extra destination for the
 // same message.
 type rule struct {
-	graphic  func(*Tracker, *discordgo.MessageEmbed, *auctionInfo) ([]byte, error)
+	graphic  func(context.Context, *Tracker, *discordgo.MessageEmbed, *auctionInfo) ([]byte, error)
 	name     string
 	matches  func(t *Tracker, info *auctionInfo) (bool, error)
 	channel  int64
@@ -537,7 +537,7 @@ func addCreatedAt(_ context.Context, _ *Tracker, embed *discordgo.MessageEmbed, 
 	return nil, nil
 }
 
-func addSeymourMatches(t *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) ([]byte, error) {
+func addSeymourMatches(ctx context.Context, t *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) ([]byte, error) {
 	lab, err := colors.HexToLab(info.hexCode)
 	if err != nil {
 		return nil, err
@@ -545,6 +545,15 @@ func addSeymourMatches(t *Tracker, embed *discordgo.MessageEmbed, info *auctionI
 	matches, err := t.catalog.Colors().ClosestPieces(constants.SeymourIDs[info.itemID], lab)
 	if err != nil {
 		return nil, err
+	}
+	// A missing or slow item database must not suppress the auction alert.
+	if id, _ := itemText(info.attributes, "uuid"); t.itemDB != nil && id != "" {
+		pieces, lookupErr := t.itemDB.SeymourDuplicates(ctx, id, info.hexCode)
+		if lookupErr != nil {
+			t.logger.Warn("Seymour duplicate lookup failed", "error", lookupErr)
+		} else if len(pieces) > 0 {
+			t.logger.Info("Found other Seymour pieces with the same hex", "item_uuid", id, "hex", info.hexCode, "duplicates", pieces)
+		}
 	}
 	// makeAuctionEmbed puts price first and the optional auction end second.
 	price := embed.Fields[0]
@@ -664,7 +673,7 @@ func (t *Tracker) buildAlerts(ctx context.Context, r *rule, info *auctionInfo) (
 	var content *string
 	var graphic []byte
 	if r.graphic != nil {
-		graphic, err = r.graphic(t, embed, info)
+		graphic, err = r.graphic(ctx, t, embed, info)
 	} else {
 		content, err = r.decorate(ctx, t, embed, info)
 	}

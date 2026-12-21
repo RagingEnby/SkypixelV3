@@ -91,6 +91,7 @@ type Uploads interface {
 
 // Deps is what the tracker needs.
 type Deps struct {
+	ItemDB  *mongostore.ItemRepository
 	DB      *store.DB
 	HTTP    *httpx.Client
 	Catalog *catalog.Catalog
@@ -118,6 +119,7 @@ type Deps struct {
 
 // Tracker scans the auction house. It is safe for one Poll at a time.
 type Tracker struct {
+	itemDB  *mongostore.ItemRepository
 	cursors *store.State[json.RawMessage]
 	catalog *catalog.Catalog
 	players Players
@@ -198,6 +200,7 @@ func New(ctx context.Context, deps Deps) (*Tracker, error) {
 	t := &Tracker{
 		cursors:         cursors,
 		catalog:         deps.Catalog,
+		itemDB:          deps.ItemDB,
 		players:         deps.Players,
 		ranks:           deps.Ranks,
 		poi:             deps.POI,
