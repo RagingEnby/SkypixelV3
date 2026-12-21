@@ -27,7 +27,7 @@ const (
 	// cheapRedSoulPrice is the highest BIN price that pings for a red soul.
 	cheapRedSoulPrice int64 = 7_500_000
 	// cheapSoulPrice is the highest BIN price that pings for any cake soul.
-	cheapSoulPrice int64 = 5_000_000
+	cheapSoulPrice int64 = 2_500_000
 )
 
 // compound returns the NBT compound at key, as Python's compound does.

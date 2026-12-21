@@ -20,7 +20,7 @@ import (
 )
 
 // golden is testdata/golden.json, written by testdata/gen_golden.py from the
-// Python tracker. Seymour descriptions incorporate Go ANSI styling.
+// Python tracker, with Go expectations for Seymour styling and cheap Soul pings.
 type golden struct {
 	doc bson.D
 }
@@ -270,6 +270,10 @@ func TestEachAlertSendsTheRecordedEmbedAndDestination(t *testing.T) {
 			}
 			for _, sent := range want {
 				recorded := unordered(sent).(map[string]any)
+				// Go lowered cheapSoulPrice to 2.5M. The frozen Python fixture still uses 5M.
+				if entry.Key == "cake_soul_cheap_red" {
+					recorded["content"] = "<@&1366215277834014721>"
+				}
 				kwargs := recorded["kwargs"].(map[string]any)
 				kwargs["embed"] = pythonEmbed(get(get(sent.(bson.D), "kwargs").(bson.D), "embed"))
 				wantAlerts = append(wantAlerts, recorded)
