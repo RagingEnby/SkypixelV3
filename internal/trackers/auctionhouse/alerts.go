@@ -539,23 +539,45 @@ func addCreatedAt(_ context.Context, _ *Tracker, embed *discordgo.MessageEmbed, 
 
 func addSeymourMatches(_ context.Context, t *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) (*string, error) {
 	addField(embed, "Hex Code", "#"+info.hexCode)
-	matches, err := t.catalog.Colors().Top5Hex(constants.SeymourIDs[info.itemID], info.hexCode)
+	lab, err := colors.HexToLab(info.hexCode)
 	if err != nil {
 		return nil, err
 	}
-	embed.Description = formatSeymourMatches(matches)
+	matches, err := t.catalog.Colors().ClosestPieces(constants.SeymourIDs[info.itemID], lab)
+	if err != nil {
+		return nil, err
+	}
+	embed.Description = formatSeymourMatches(selectSeymourMatches(matches))
 	return nil, nil
 }
 
-func formatSeymourMatches(matches []colors.Match) string {
+// selectSeymourMatches takes nearest-first candidates so skipped colors
+// leave room for another match within the unrounded distance cutoff.
+func selectSeymourMatches(matches []colors.Match) []colors.Match {
 	const maxDistance = 20
-	// Top5Hex returns matches nearest first. Filter before rounding for display.
-	for i, match := range matches {
-		if match.Distance > maxDistance {
-			matches = matches[:i]
+	const limit = 5
+	top := make([]colors.Match, 0, limit)
+	seen := make(map[string]bool)
+	for _, match := range matches {
+		if match.Distance > maxDistance || len(top) == limit {
 			break
 		}
+		family, _, hasHex := strings.Cut(match.Name, " #")
+		if hasHex {
+			switch family {
+			case "Fairy", "OG Fairy", "Crystal", "Great Spook":
+				if seen[family] {
+					continue
+				}
+				seen[family] = true
+			}
+		}
+		top = append(top, match)
 	}
+	return top
+}
+
+func formatSeymourMatches(matches []colors.Match) string {
 	if len(matches) == 0 {
 		return ""
 	}

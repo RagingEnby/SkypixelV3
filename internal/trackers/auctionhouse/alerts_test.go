@@ -2,6 +2,7 @@ package auctionhouse
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/bwmarrin/discordgo"
@@ -20,7 +21,6 @@ func TestFormatSeymourMatches(t *testing.T) {
 		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 9.999},
 		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 10},
 		{Name: "White", RGB: [3]int{255, 255, 255}, Distance: 20},
-		{Name: "Outside cutoff", Distance: 20.001},
 	}
 	want := "```ansi\n" +
 		"\x1b[38;2;148;155;164mMatch       Dist\x1b[0m\n" +
@@ -37,7 +37,7 @@ func TestFormatSeymourMatches(t *testing.T) {
 	}
 
 	for _, empty := range [][]colors.Match{nil, {{Distance: 20.001}}} {
-		if got := formatSeymourMatches(empty); got != "" {
+		if got := formatSeymourMatches(selectSeymourMatches(empty)); got != "" {
 			t.Errorf("expected no table for %v, got %q", empty, got)
 		}
 	}
@@ -76,5 +76,27 @@ func TestCakeSoulPingThresholds(t *testing.T) {
 				t.Errorf("pings = %q, want %q", *got, tc.want)
 			}
 		})
+	}
+}
+
+func TestSelectSeymourMatches(t *testing.T) {
+	names := []string{
+		"OG Fairy #FFCCE5", "OG Fairy #FF99FF",
+		"Fairy #330066", "Fairy #660033",
+		"Crystal #1F0030", "Crystal #46085E",
+		"Great Spook #000000", "Great Spook #29002E",
+		"Fairy Armor", "Pure Black",
+	}
+	var matches []colors.Match
+	for i, name := range names {
+		matches = append(matches, colors.Match{Name: name, Distance: float64(i)})
+	}
+	want := []colors.Match{matches[0], matches[2], matches[4], matches[6], matches[8]}
+	if got := selectSeymourMatches(matches); !slices.Equal(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+	boundary := []colors.Match{{Distance: 20}, {Distance: 20.001}}
+	if got := selectSeymourMatches(boundary); !slices.Equal(got, boundary[:1]) {
+		t.Fatalf("expected only the match at 20, got %v", got)
 	}
 }
