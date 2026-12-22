@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"image/png"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -18,7 +19,11 @@ import (
 )
 
 func TestSeymourGraphic(t *testing.T) {
-	matches := []colors.Match{{Name: "Canopy Shirt", RGB: [3]int{0, 102, 51}, Distance: 10.52}, {Name: "Kuudra Follower Chestplate", RGB: [3]int{53, 83, 10}, Distance: 18.59}, {Name: "Squash Chestplate", RGB: [3]int{3, 67, 14}, Distance: 18.89}}
+	matches := []seymourRow{
+		{Match: colors.Match{Name: "Canopy Shirt", RGB: [3]int{0, 102, 51}, Distance: 10.52}, same: []string{"Other Shirt"}},
+		{Match: colors.Match{Name: "Kuudra Follower Chestplate", RGB: [3]int{53, 83, 10}, Distance: 18.59}},
+		{Match: colors.Match{Name: "Squash Chestplate", RGB: [3]int{3, 67, 14}, Distance: 18.89}},
+	}
 	for n, h := range []int{94, 94, 124, 183} {
 		data, err := renderSeymour("chestplate", "396F3F", matches[:n])
 		if err != nil {
@@ -159,14 +164,74 @@ func TestSelectSeymourMatches(t *testing.T) {
 	}
 	var matches []colors.Match
 	for i, name := range names {
-		matches = append(matches, colors.Match{Name: name, Distance: float64(i)})
+		matches = append(matches, colors.Match{Name: name, Distance: float64(i), RGB: [3]int{i, 0, 0}})
 	}
-	want := []colors.Match{matches[0], matches[2], matches[4], matches[6], matches[8]}
-	if got := selectSeymourMatches(matches); !slices.Equal(got, want) {
+	want := []seymourRow{{Match: matches[0]}, {Match: matches[2]}, {Match: matches[4]}}
+	want[0].Name, want[1].Name, want[2].Name = "OG Fairy", "Fairy", "Crystal"
+	if got := selectSeymourMatches(matches); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
-	boundary := []colors.Match{{Distance: 20}, {Distance: 20.001}}
-	if got := selectSeymourMatches(boundary); !slices.Equal(got, boundary[:1]) {
+	boundary := []colors.Match{{Distance: 20}, {Distance: 20.001, RGB: [3]int{1, 0, 0}}}
+	if got := selectSeymourMatches(boundary); !reflect.DeepEqual(got, []seymourRow{{Match: boundary[0]}}) {
 		t.Fatalf("expected only the match at 20, got %v", got)
+	}
+}
+
+// The matches are those of auction f304b7bb7c024c6980780f0ab0f917da.
+func TestSeymourMatchesWithTheSameHexShareARow(t *testing.T) {
+	fervor := [3]int{7, 166, 116}
+	got := selectSeymourMatches([]colors.Match{
+		{Name: "Fig Striders", Distance: 11.12, RGB: [3]int{28, 151, 89}},
+		{Name: "Infernal Fervor Boots", Distance: 12.46, RGB: fervor},
+		{Name: "Fervor Boots", Distance: 12.46, RGB: fervor},
+		{Name: "Burning Fervor Boots", Distance: 12.46, RGB: fervor},
+		{Name: "Hot Fervor Boots", Distance: 12.46, RGB: fervor},
+		{Name: "Fiery Fervor Boots", Distance: 12.46, RGB: fervor},
+		{Name: "Backwater Boots", Distance: 18.89, RGB: [3]int{1, 125, 49}},
+		// A full list still groups, and still rejects new colors.
+		{Name: "Other Boots", Distance: 18.89, RGB: [3]int{1, 125, 49}},
+		{Name: "Fourth Boots", Distance: 19, RGB: [3]int{1, 1, 1}},
+	})
+	want := []seymourRow{
+		{Match: colors.Match{Name: "Fig Striders", Distance: 11.12, RGB: [3]int{28, 151, 89}}},
+		{Match: colors.Match{Name: "Fervor Boots", Distance: 12.46, RGB: fervor}, same: []string{"Burning", "Fiery", "Hot", "Infernal"}},
+		{Match: colors.Match{Name: "Other Boots", Distance: 18.89, RGB: [3]int{1, 125, 49}}, same: []string{"Backwater Boots"}},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+}
+
+func TestFairyAndOGFairyShareARow(t *testing.T) {
+	purple := [3]int{76, 0, 153}
+	got := selectSeymourMatches([]colors.Match{
+		{Name: "OG Fairy #4C0099", Distance: 11.4, RGB: purple},
+		{Name: "Fairy #4C0099", Distance: 11.4, RGB: purple},
+		// The shared row uses the one row of both families.
+		{Name: "Fairy #6600CC", Distance: 12, RGB: [3]int{102, 0, 204}},
+		{Name: "OG Fairy #6600CC", Distance: 12, RGB: [3]int{102, 0, 204}},
+		{Name: "Shark Scale Boots", Distance: 13.64, RGB: [3]int{0, 44, 166}},
+	})
+	want := []seymourRow{
+		{Match: colors.Match{Name: "Fairy", Distance: 11.4, RGB: purple}, same: []string{"OG Fairy"}},
+		{Match: colors.Match{Name: "Shark Scale Boots", Distance: 13.64, RGB: [3]int{0, 44, 166}}},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+}
+
+func TestSameHexText(t *testing.T) {
+	for _, tc := range []struct {
+		names []string
+		want  string
+	}{
+		{[]string{"Burning", "Fiery", "Hot", "Infernal"}, "+ Burning, Fiery, Hot, Infernal"},
+		{[]string{"Bat Person Boots", "Squid Boots", "Tarantula Boots", "Wither Boots"}, "+ Bat Person Boots, +3 more"},
+		{[]string{"A Single Name That Is Longer Than The Line"}, "+ A Single Name That Is Longer Than The Line"},
+	} {
+		if got := sameHexText(tc.names); got != tc.want {
+			t.Errorf("got %q, want %q", got, tc.want)
+		}
 	}
 }

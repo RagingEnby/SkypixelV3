@@ -3,6 +3,7 @@ package auctionhouse
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -569,28 +570,60 @@ func addSeymourMatches(ctx context.Context, t *Tracker, embed *discordgo.Message
 	return extra, nil
 }
 
-// selectSeymourMatches takes nearest-first candidates so skipped colors
-// leave room for another match within the unrounded distance cutoff.
-func selectSeymourMatches(matches []colors.Match) []colors.Match {
+// seymourRow is one color in the comparison graphic.
+type seymourRow struct {
+	colors.Match
+	// same names the other pieces with this exact hex.
+	same []string
+}
+
+// leadWithShortest puts the plainest name first and drops it from the end of
+// the others, so Hot Fervor Boots under Fervor Boots reads as Hot. A one-word
+// name stays, so OG Fairy under Fairy does not read as OG.
+func (r *seymourRow) leadWithShortest() {
+	for i, name := range r.same {
+		if len(name) < len(r.Name) {
+			r.Name, r.same[i] = name, r.Name
+		}
+	}
+	if strings.Contains(r.Name, " ") {
+		for i, name := range r.same {
+			r.same[i] = strings.TrimSuffix(name, " "+r.Name)
+		}
+	}
+	slices.Sort(r.same)
+}
+
+// selectSeymourMatches takes nearest-first candidates within the unrounded
+// distance cutoff. Pieces with the same hex share one row, so they do not use
+// up the limit.
+func selectSeymourMatches(matches []colors.Match) []seymourRow {
 	const maxDistance = 20
-	const limit = 5
-	top := make([]colors.Match, 0, limit)
+	const limit = 3
+	top := make([]seymourRow, 0, limit)
 	seen := make(map[string]bool)
 	for _, match := range matches {
-		if match.Distance > maxDistance || len(top) == limit {
+		if match.Distance > maxDistance {
 			break
 		}
-		family, _, hasHex := strings.Cut(match.Name, " #")
-		if hasHex {
+		used := false
+		if family, _, hasHex := strings.Cut(match.Name, " #"); hasHex {
 			switch family {
 			case "Fairy", "OG Fairy", "Crystal", "Great Spook":
-				if seen[family] {
-					continue
-				}
+				used = seen[family]
 				seen[family] = true
+				// The row already shows the hex.
+				match.Name = family
 			}
 		}
-		top = append(top, match)
+		if i := slices.IndexFunc(top, func(row seymourRow) bool { return row.RGB == match.RGB }); i >= 0 {
+			top[i].same = append(top[i].same, match.Name)
+		} else if !used && len(top) < limit {
+			top = append(top, seymourRow{Match: match})
+		}
+	}
+	for i := range top {
+		top[i].leadWithShortest()
 	}
 	return top
 }

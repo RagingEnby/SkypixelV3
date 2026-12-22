@@ -9,7 +9,9 @@ import (
 	"image/color"
 	"image/draw"
 	"image/png"
+	"strings"
 	"sync"
+	"unicode/utf8"
 
 	"github.com/RagingEnby/SkypixelV3/internal/colors"
 	xdraw "golang.org/x/image/draw"
@@ -110,7 +112,18 @@ func (g *graphic) text(x, y, size int, center bool, s string, ink color.RGBA) {
 	draw.DrawMask(g.RGBA, rect, image.NewUniform(ink), image.Point{}, mask, image.Point{}, draw.Over)
 }
 
-func renderSeymour(slot, code string, matches []colors.Match) ([]byte, error) {
+// sameHexText lists the names that fit on one line and counts the rest. It
+// always shows the first name.
+func sameHexText(names []string) string {
+	const maxLength = 36
+	text := "+ " + strings.Join(names, ", ")
+	for shown := len(names) - 1; shown > 0 && utf8.RuneCountInString(text) > maxLength; shown-- {
+		text = fmt.Sprintf("+ %s, +%d more", strings.Join(names[:shown], ", "), len(names)-shown)
+	}
+	return text
+}
+
+func renderSeymour(slot, code string, matches []seymourRow) ([]byte, error) {
 	rgb, err := hex.DecodeString(code)
 	if err != nil || len(rgb) != 3 {
 		return nil, fmt.Errorf("invalid Seymour hex %q", code)
@@ -140,13 +153,18 @@ func renderSeymour(slot, code string, matches []colors.Match) ([]byte, error) {
 			draw.Draw(g.RGBA, image.Rect(128*scale, (y-30)*scale, 409*scale, (y-29)*scale), rule, image.Point{}, draw.Src)
 		}
 		g.armor(153, y, 57, m.RGB)
-		g.text(189, y-10, 14, false, m.Name, white)
+		nameY, valueY := y-10, y+11
+		if len(m.same) > 0 {
+			nameY, valueY = y-18, y+1
+			g.text(189, y+18, 11, false, sameHexText(m.same), color.RGBA{214, 218, 227, 255})
+		}
+		g.text(189, nameY, 14, false, m.Name, white)
 		ink := white
 		if i == 0 {
 			ink = color.RGBA{123, 228, 189, 255}
 		}
-		g.text(189, y+11, 15, false, fmt.Sprintf("%.2f", m.Distance), ink)
-		g.text(253, y+11, 14, false, "#"+colors.RGBToHex(m.RGB[0], m.RGB[1], m.RGB[2]), color.RGBA{214, 218, 227, 255})
+		g.text(189, valueY, 15, false, fmt.Sprintf("%.2f", m.Distance), ink)
+		g.text(253, valueY, 14, false, "#"+colors.RGBToHex(m.RGB[0], m.RGB[1], m.RGB[2]), color.RGBA{214, 218, 227, 255})
 	}
 	if g.err != nil {
 		return nil, g.err
