@@ -40,4 +40,7 @@ const (
 	CheapRedSoulRole            int64 = 1366215277834014721
 	CheapSoulRole               int64 = 1366217072346136688
 	ExoticAuctionsThreadsParent int64 = 1425548644362354859
+	// SeymourTwinRole is pinged when a listed Seymour piece shares its exact
+	// hex with another piece. 0 sends the alert without a ping.
+	SeymourTwinRole int64 = 0
 )

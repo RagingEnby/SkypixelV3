@@ -225,7 +225,9 @@ func (t *Tracker) readInfo(record bson.D, item nbt.Compound) (*auctionInfo, erro
 // text, such as role pings. thread returns an extra destination for the
 // same message.
 type rule struct {
-	graphic  func(context.Context, *Tracker, *discordgo.MessageEmbed, *auctionInfo) ([]byte, error)
+	// graphic replaces decorate. It returns the image, the ping, and the
+	// embeds to send under the auction embed.
+	graphic  func(context.Context, *Tracker, *discordgo.MessageEmbed, *auctionInfo) (*store.Alert, error)
 	name     string
 	matches  func(t *Tracker, info *auctionInfo) (bool, error)
 	channel  int64
@@ -537,7 +539,7 @@ func addCreatedAt(_ context.Context, _ *Tracker, embed *discordgo.MessageEmbed, 
 	return nil, nil
 }
 
-func addSeymourMatches(ctx context.Context, t *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) ([]byte, error) {
+func addSeymourMatches(ctx context.Context, t *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) (*store.Alert, error) {
 	lab, err := colors.HexToLab(info.hexCode)
 	if err != nil {
 		return nil, err
@@ -545,15 +547,6 @@ func addSeymourMatches(ctx context.Context, t *Tracker, embed *discordgo.Message
 	matches, err := t.catalog.Colors().ClosestPieces(constants.SeymourIDs[info.itemID], lab)
 	if err != nil {
 		return nil, err
-	}
-	// A missing or slow item database must not suppress the auction alert.
-	if id, _ := itemText(info.attributes, "uuid"); t.itemDB != nil && id != "" {
-		pieces, lookupErr := t.itemDB.SeymourDuplicates(ctx, id, info.hexCode)
-		if lookupErr != nil {
-			t.logger.Warn("Seymour duplicate lookup failed", "error", lookupErr)
-		} else if len(pieces) > 0 {
-			t.logger.Info("Found other Seymour pieces with the same hex", "item_uuid", id, "hex", info.hexCode, "duplicates", pieces)
-		}
 	}
 	// makeAuctionEmbed puts price first and the optional auction end second.
 	price := embed.Fields[0]
@@ -564,7 +557,16 @@ func addSeymourMatches(ctx context.Context, t *Tracker, embed *discordgo.Message
 	embed.Fields = embed.Fields[1:]
 	embed.Thumbnail = nil
 	embed.Image = &discordgo.MessageEmbedImage{URL: "attachment://matches.png"}
-	return renderSeymour(string(constants.SeymourIDs[info.itemID]), info.hexCode, selectSeymourMatches(matches))
+	graphic, err := renderSeymour(string(constants.SeymourIDs[info.itemID]), info.hexCode, selectSeymourMatches(matches))
+	if err != nil {
+		return nil, err
+	}
+	extra := &store.Alert{ImagePNG: graphic}
+	if twins := t.seymourTwins(ctx, info); len(twins) > 0 {
+		extra.Content = twinPing(constants.SeymourTwinRole)
+		extra.Embeds = t.twinEmbeds(ctx, twins, info.hexCode, embed.Color)
+	}
+	return extra, nil
 }
 
 // selectSeymourMatches takes nearest-first candidates so skipped colors
@@ -671,16 +673,19 @@ func (t *Tracker) buildAlerts(ctx context.Context, r *rule, info *auctionInfo) (
 		return nil, err
 	}
 	var content *string
+	batch := []*discordgo.MessageEmbed{embed}
 	var graphic []byte
 	if r.graphic != nil {
-		graphic, err = r.graphic(ctx, t, embed, info)
-	} else {
-		content, err = r.decorate(ctx, t, embed, info)
-	}
-	if err != nil {
+		extra, err := r.graphic(ctx, t, embed, info)
+		if err != nil {
+			return nil, err
+		}
+		content, graphic = extra.Content, extra.ImagePNG
+		batch = append(batch, extra.Embeds...)
+	} else if content, err = r.decorate(ctx, t, embed, info); err != nil {
 		return nil, err
 	}
-	alerts := []store.Alert{embeds.MakeAlert(r.channel, content, 0, embed)}
+	alerts := []store.Alert{embeds.MakeAlert(r.channel, content, 0, batch...)}
 	alerts[0].ImagePNG = graphic
 	if r.thread != nil {
 		if parent, thread, ok := r.thread(info); ok {

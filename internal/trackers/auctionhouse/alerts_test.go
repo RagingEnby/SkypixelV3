@@ -3,6 +3,7 @@ package auctionhouse
 import (
 	"bytes"
 	"context"
+	"errors"
 	"image/png"
 	"slices"
 	"testing"
@@ -11,6 +12,8 @@ import (
 	"go.mongodb.org/mongo-driver/v2/bson"
 
 	"github.com/RagingEnby/SkypixelV3/internal/colors"
+	"github.com/RagingEnby/SkypixelV3/internal/constants"
+	"github.com/RagingEnby/SkypixelV3/internal/mongostore"
 	"github.com/RagingEnby/SkypixelV3/internal/nbt"
 )
 
@@ -70,6 +73,79 @@ func TestCakeSoulPingThresholds(t *testing.T) {
 				t.Errorf("pings = %q, want %q", *got, tc.want)
 			}
 		})
+	}
+}
+
+func TestSeymourTwinAlert(t *testing.T) {
+	const owner = "fa70bc4530b94f2983b027f65286f827"
+	piece := mongostore.SeymourPiece{
+		UUID: "7db0140c-2fde-4473-bc33-1a745f792724", ItemID: "SATIN_TROUSERS", OwnerUUID: owner,
+		Since: 1690306063200, LastSeen: 1690332931800,
+	}
+	for _, tc := range []struct {
+		name  string
+		twins []mongostore.SeymourPiece
+		err   error
+		// extra is how many embeds follow the auction embed.
+		extra int
+	}{
+		{name: "no twin"},
+		{name: "failed lookup", err: errors.New("database down")},
+		{name: "one twin", twins: []mongostore.SeymourPiece{piece}, extra: 1},
+		{name: "more twins than a message holds", twins: slices.Repeat([]mongostore.SeymourPiece{piece}, 12), extra: 9},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFixture(t, fixtureOptions{})
+			f.players.name = "Inferno_Meow"
+			f.tracker.twins = func(_ context.Context, uuid, code string) ([]mongostore.SeymourPiece, error) {
+				if uuid != "item-uuid" || code != "34F5AE" {
+					t.Errorf("looked up %s %s", uuid, code)
+				}
+				return tc.twins, tc.err
+			}
+			auction := bson.D{
+				{Key: "uuid", Value: "auction"}, {Key: "item_name", Value: "Oxford Shoes"}, {Key: "auctioneer", Value: "seller"},
+				{Key: "bin", Value: true}, {Key: "starting_bid", Value: 600_000},
+			}
+			item := nbt.Compound{{Key: "tag", Value: nbt.Compound{
+				{Key: "display", Value: nbt.Compound{{Key: "color", Value: 0x34F5AE}}},
+				{Key: "ExtraAttributes", Value: nbt.Compound{{Key: "id", Value: "OXFORD_SHOES"}, {Key: "uuid", Value: "item-uuid"}}},
+			}}}
+			alerts, err := f.tracker.onAuction(t.Context(), auction, item, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(alerts) != 1 || len(alerts[0].ImagePNG) == 0 || len(alerts[0].Embeds) != tc.extra+1 {
+				t.Fatalf("got %+v", alerts)
+			}
+			got := alerts[0]
+			if tc.extra == 0 {
+				if got.Content != nil {
+					t.Errorf("pinged %q without a twin", *got.Content)
+				}
+				return
+			}
+			want := twinPing(constants.SeymourTwinRole)
+			if (got.Content == nil) != (want == nil) || want != nil && *got.Content != *want {
+				t.Errorf("content = %v, want %v", got.Content, want)
+			}
+			record := got.Embeds[1]
+			if record.Title != "Duplicate · Satin Trousers" || record.Color != 0x34F5AE ||
+				record.Footer.Text != "Item ID · "+piece.UUID ||
+				record.Thumbnail.URL != "https://api.ragingenby.dev/render/leather/leggings/34F5AE.png" ||
+				record.Description != "Last known owner [Inferno\\_Meow](https://sky.shiiyu.moe/stats/"+owner+")\nRecorded since Jul 25, 2023\nLast seen **Jul 26, 2023**" {
+				t.Errorf("record = %+v", record)
+			}
+		})
+	}
+}
+
+func TestTwinPing(t *testing.T) {
+	if got := twinPing(0); got != nil {
+		t.Errorf("no role gave %q", *got)
+	}
+	if got := twinPing(123); got == nil || *got != "<@&123>" {
+		t.Errorf("got %v", got)
 	}
 }
 
