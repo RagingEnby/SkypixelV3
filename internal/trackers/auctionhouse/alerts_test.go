@@ -130,7 +130,7 @@ func TestSeymourTwinAlert(t *testing.T) {
 				t.Errorf("content = %v, want %v", got.Content, want)
 			}
 			record := got.Embeds[1]
-			if record.Title != "Seymour Twin · Satin Trousers" || record.Color != 0x34F5AE ||
+			if record.Title != "Twins · Satin Trousers" || record.Color != 0x34F5AE ||
 				record.Footer.Text != "Item ID · "+piece.UUID ||
 				record.Thumbnail.URL != "https://api.ragingenby.dev/render/leather/leggings/34F5AE.png" ||
 				record.Description != "Last known owner [Inferno\\_Meow](https://sky.shiiyu.moe/stats/"+owner+")\nRecorded since Jul 25, 2023\nLast seen **Jul 26, 2023**" {

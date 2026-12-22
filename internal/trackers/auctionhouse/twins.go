@@ -70,7 +70,7 @@ func (t *Tracker) twinEmbeds(ctx context.Context, twins []mongostore.SeymourPiec
 		}
 		records = append(records, &discordgo.MessageEmbed{
 			Type:        discordgo.EmbedTypeRich,
-			Title:       "Seymour Twin · " + pyTitle(strings.ReplaceAll(twin.ItemID, "_", " ")),
+			Title:       "Twins · " + pyTitle(strings.ReplaceAll(twin.ItemID, "_", " ")),
 			Color:       color,
 			Description: strings.Join(lines, "\n"),
 			Thumbnail: &discordgo.MessageEmbedThumbnail{
