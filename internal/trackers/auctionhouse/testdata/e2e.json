@@ -49,7 +49,14 @@
      "color": 3342438,
      "type": "rich",
      "url": "https://sky.coflnet.com/auction/2af1e9053e01ad23716994e0897d25d4",
-     "title": "Velvet Top Hat · 893.84M",
+     "title": "Velvet Top Hat",
+     "fields": [
+      {
+       "inline": true,
+       "name": "Price",
+       "value": "893.84M"
+      }
+     ],
      "image": {
       "url": "attachment://matches.png"
      }
@@ -133,7 +140,14 @@
      "color": 66051,
      "type": "rich",
      "url": "https://sky.coflnet.com/auction/c081dd4e428117a4dd8844ac3f5ec5ef",
-     "title": "Velvet Top Hat · 1.77B",
+     "title": "Velvet Top Hat",
+     "fields": [
+      {
+       "inline": true,
+       "name": "Price",
+       "value": "1.77B"
+      }
+     ],
      "image": {
       "url": "attachment://matches.png"
      }
@@ -479,7 +493,14 @@
      "color": 66051,
      "type": "rich",
      "url": "https://sky.coflnet.com/auction/41556f9f87ad02bc0ec54dd644036556",
-     "title": "Velvet Top Hat · 1.77B",
+     "title": "Velvet Top Hat",
+     "fields": [
+      {
+       "inline": true,
+       "name": "Price",
+       "value": "1.77B"
+      }
+     ],
      "image": {
       "url": "attachment://matches.png"
      }
@@ -615,7 +636,14 @@
      "color": 66051,
      "type": "rich",
      "url": "https://sky.coflnet.com/auction/0f01df64e54572bb12d5975c5d53f074",
-     "title": "Velvet Top Hat · 407.6M",
+     "title": "Velvet Top Hat",
+     "fields": [
+      {
+       "inline": true,
+       "name": "Price",
+       "value": "407.6M"
+      }
+     ],
      "image": {
       "url": "attachment://matches.png"
      }
@@ -880,7 +908,14 @@
      "color": 66051,
      "type": "rich",
      "url": "https://sky.coflnet.com/auction/c92d5a61df7bd0aa007e2af4eac12c05",
-     "title": "Velvet Top Hat · 365.41M",
+     "title": "Velvet Top Hat",
+     "fields": [
+      {
+       "inline": true,
+       "name": "Price",
+       "value": "365.41M"
+      }
+     ],
      "image": {
       "url": "attachment://matches.png"
      }
@@ -1688,7 +1723,14 @@
      "color": 66051,
      "type": "rich",
      "url": "https://sky.coflnet.com/auction/409c7ca68ed9e5c8929dc2dedb8fb4b1",
-     "title": "Velvet Top Hat · 100.76M",
+     "title": "Velvet Top Hat",
+     "fields": [
+      {
+       "inline": true,
+       "name": "Price",
+       "value": "100.76M"
+      }
+     ],
      "image": {
       "url": "attachment://matches.png"
      }
@@ -2427,7 +2469,14 @@
      "color": 66051,
      "type": "rich",
      "url": "https://sky.coflnet.com/auction/edbfcea6c5df2d24591b4ce368b77770",
-     "title": "Velvet Top Hat · 1.53B",
+     "title": "Velvet Top Hat",
+     "fields": [
+      {
+       "inline": true,
+       "name": "Price",
+       "value": "1.53B"
+      }
+     ],
      "image": {
       "url": "attachment://matches.png"
      }
@@ -2451,7 +2500,14 @@
      "color": 66051,
      "type": "rich",
      "url": "https://sky.coflnet.com/auction/4fe78b20351676e4f7563786e4f33f59",
-     "title": "Velvet Top Hat · 1.17B",
+     "title": "Velvet Top Hat",
+     "fields": [
+      {
+       "inline": true,
+       "name": "Price",
+       "value": "1.17B"
+      }
+     ],
      "image": {
       "url": "attachment://matches.png"
      }
@@ -2475,7 +2531,14 @@
      "color": 66051,
      "type": "rich",
      "url": "https://sky.coflnet.com/auction/68132a787e9e18061d589d4f5bd85387",
-     "title": "Velvet Top Hat · 1.09B",
+     "title": "Velvet Top Hat",
+     "fields": [
+      {
+       "inline": true,
+       "name": "Price",
+       "value": "1.09B"
+      }
+     ],
      "image": {
       "url": "attachment://matches.png"
      }
@@ -2581,8 +2644,13 @@
      "color": 0,
      "type": "rich",
      "url": "https://sky.coflnet.com/auction/85dc3bab229ef99e1f220b940d24e6df",
-     "title": "Velvet Top Hat · 49.9M starting bid",
+     "title": "Velvet Top Hat",
      "fields": [
+      {
+       "inline": true,
+       "name": "Starting Bid",
+       "value": "49.9M"
+      },
       {
        "inline": true,
        "name": "Auction End",

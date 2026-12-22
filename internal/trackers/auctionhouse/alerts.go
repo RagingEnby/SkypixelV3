@@ -549,13 +549,6 @@ func addSeymourMatches(ctx context.Context, t *Tracker, embed *discordgo.Message
 	if err != nil {
 		return nil, err
 	}
-	// makeAuctionEmbed puts price first and the optional auction end second.
-	price := embed.Fields[0]
-	embed.Title += " · " + price.Value
-	if price.Name == "Starting Bid" {
-		embed.Title += " starting bid"
-	}
-	embed.Fields = embed.Fields[1:]
 	embed.Thumbnail = nil
 	embed.Image = &discordgo.MessageEmbedImage{URL: "attachment://matches.png"}
 	graphic, err := renderSeymour(string(constants.SeymourIDs[info.itemID]), info.hexCode, selectSeymourMatches(matches))

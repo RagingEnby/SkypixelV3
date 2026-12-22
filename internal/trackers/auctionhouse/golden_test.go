@@ -268,12 +268,12 @@ func TestEachAlertSendsTheRecordedEmbedAndDestination(t *testing.T) {
 				}
 				kwargs := recorded["kwargs"].(map[string]any)
 				embed := pythonEmbed(get(get(sent.(bson.D), "kwargs").(bson.D), "embed")).(map[string]any)
-				// The Go Seymour alert moves the price into the title and attaches the comparison.
+				// The Go Seymour alert attaches the comparison graphic.
 				if entry.Key == "seymour" {
-					embed["title"] = "Test Item · 1K"
 					delete(embed, "description")
 					delete(embed, "thumbnail")
-					delete(embed, "fields")
+					// The comparison graphic includes the hex code.
+					embed["fields"] = embed["fields"].([]any)[:1]
 					embed["image"] = map[string]any{"url": "attachment://matches.png"}
 				}
 				kwargs["embed"] = embed

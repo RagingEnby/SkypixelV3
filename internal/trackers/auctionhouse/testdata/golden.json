@@ -481,7 +481,14 @@
        "color": 1193046,
        "type": "rich",
        "url": "https://sky.coflnet.com/auction/auction-uuid",
-       "title": "Test Item · 1K",
+       "title": "Test Item",
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        }
+       ],
        "image": {
         "url": "attachment://matches.png"
        }
@@ -3548,7 +3555,14 @@
        "color": 11259375,
        "type": "rich",
        "url": "https://sky.coflnet.com/auction/auction-uuid",
-       "title": "Test Item · 1K",
+       "title": "Test Item",
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        }
+       ],
        "image": {
         "url": "attachment://matches.png"
        }
@@ -3625,7 +3639,14 @@
        "color": 2031664,
        "type": "rich",
        "url": "https://sky.coflnet.com/auction/auction-uuid",
-       "title": "Test Item · 1K",
+       "title": "Test Item",
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        }
+       ],
        "image": {
         "url": "attachment://matches.png"
        }
@@ -3702,7 +3723,14 @@
        "color": 3342438,
        "type": "rich",
        "url": "https://sky.coflnet.com/auction/auction-uuid",
-       "title": "Test Item · 1K",
+       "title": "Test Item",
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        }
+       ],
        "image": {
         "url": "attachment://matches.png"
        }
