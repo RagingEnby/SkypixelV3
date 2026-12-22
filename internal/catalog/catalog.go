@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"log/slog"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -133,24 +134,47 @@ func ValidateItems(data []byte) ([]types.SkyblockItem, error) {
 }
 
 // Initialize replaces the catalog with items, as Python's initialize does.
-// The items are kept as given; do not change them afterwards.
 func (c *Catalog) Initialize(items []types.SkyblockItem) error {
 	if len(items) == 0 {
 		return ErrNoItems
 	}
 	next := &snapshot{
-		items: items,
+		items: slices.Clone(items),
 		byID:  make(map[string]int, len(items)),
 	}
-	for i, item := range items {
+	for i, item := range next.items {
+		item = normalizeLeatherSlot(item)
+		next.items[i] = item
 		next.byID[item.ID] = i
 		if item.Category.IsText() && item.Category.Text == "MEMENTO" {
 			next.mementos = append(next.mementos, item.ID)
 		}
 	}
-	next.colors = colors.NewTable(items, c.colorLogger)
+	next.colors = colors.NewTable(next.items, c.colorLogger)
 	c.current.Store(next)
 	return nil
+}
+
+// Hypixel sometimes reports the same material and category for different
+// pieces of a set. Use an explicit armor slot at the end of a leather item's ID.
+func normalizeLeatherSlot(item types.SkyblockItem) types.SkyblockItem {
+	if !item.Material.IsText() {
+		return item
+	}
+	switch item.Material.Text {
+	case "LEATHER_HELMET", "LEATHER_CHESTPLATE", "LEATHER_LEGGINGS", "LEATHER_BOOTS":
+		_, slot, _ := strings.Cut(item.Material.Text, "_")
+		if i := strings.LastIndexByte(item.ID, '_'); i >= 0 {
+			switch idSlot := item.ID[i+1:]; idSlot {
+			case "HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS":
+				if slot != idSlot {
+					item.Material.Text = "LEATHER_" + idSlot
+					item.Category = types.OptionalText{Text: idSlot, State: types.TextSet}
+				}
+			}
+		}
+	}
+	return item
 }
 
 // Load fetches the catalog from the RagingEnby API, then from the Hypixel

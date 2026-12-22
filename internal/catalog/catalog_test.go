@@ -15,10 +15,51 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/RagingEnby/SkypixelV3/internal/colors"
 	"github.com/RagingEnby/SkypixelV3/internal/httpx"
 	"github.com/RagingEnby/SkypixelV3/internal/store"
 	"github.com/RagingEnby/SkypixelV3/internal/types"
 )
+
+func TestLeatherSlotCorrection(t *testing.T) {
+	items, err := ValidateItems([]byte(`{"items":[
+		{"id":"FALLEN_STAR_CHESTPLATE","name":"Fallen Star Chestplate","material":"LEATHER_CHESTPLATE","category":"CHESTPLATE","color":"88,97,88"},
+		{"id":"FALLEN_STAR_BOOTS","name":"Fallen Star Boots","material":"LEATHER_CHESTPLATE","category":"CHESTPLATE","color":"88,97,88"},
+		{"id":"FALLEN_STAR_LEGGINGS","name":"Fallen Star Leggings","material":"LEATHER_CHESTPLATE","category":"CHESTPLATE","color":"88,97,88"}
+	]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, _ := newCatalog(t, newServer(t))
+	if err := c.Initialize(items); err != nil {
+		t.Fatal(err)
+	}
+	for i, slot := range []types.ArmorType{types.Chestplate, types.Boots, types.Leggings} {
+		item := items[i]
+		if got := c.ItemImage(item.ID, "586158", nil); !strings.Contains(got, "/"+string(slot)+"/") {
+			t.Errorf("%s image = %s, want %s", item.ID, got, slot)
+		}
+		if got, _ := c.Colors().Category(item.ID); got != strings.ToUpper(string(slot)) {
+			t.Errorf("%s category = %s, want %s", item.ID, got, slot)
+		}
+		matches, err := c.Colors().ClosestPieces(slot, colors.IntToLab(0x4F6963))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var names []string
+		for _, match := range matches {
+			if strings.HasPrefix(match.Name, "Fallen Star ") {
+				names = append(names, match.Name)
+			}
+		}
+		if len(names) != 1 || names[0] != item.Name.Text {
+			t.Errorf("%s Fallen Star matches = %v, want %s", slot, names, item.Name.Text)
+		}
+		if item.Material.Text != "LEATHER_CHESTPLATE" {
+			t.Errorf("input material was changed for %s", item.ID)
+		}
+	}
+}
 
 // supportItems is tests/support.py ITEMS.
 const supportItems string = `[
