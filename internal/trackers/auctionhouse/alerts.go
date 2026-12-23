@@ -708,7 +708,7 @@ func addEdition(ctx context.Context, t *Tracker, embed *discordgo.MessageEmbed, 
 		addField(embed, "Recipient Name", format.EscapeMarkdown(format.RemoveColorCodes(recipient)))
 	}
 	if info.timestamp != 0 {
-		return addCreatedAt(ctx, t, embed, info)
+		addField(embed, "Creation Date", "<t:"+strconv.FormatInt(info.timestamp, 10)+":R>")
 	}
 	return nil, nil
 }
