@@ -18,24 +18,36 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/delivery"
 	"github.com/RagingEnby/SkypixelV3/internal/delivery/deliverytest"
 	"github.com/RagingEnby/SkypixelV3/internal/embeds"
+	"github.com/RagingEnby/SkypixelV3/internal/mojang"
 	"github.com/RagingEnby/SkypixelV3/internal/store"
 )
 
 // bidHarness adds a bid editor with a fixed clock to the outbox harness.
 type bidHarness struct {
 	*harness
-	editor *BidEditor
-	now    float64
+	editor  *BidEditor
+	players *bidPlayers
+	now     float64
+}
+
+// bidPlayers names each player after their UUID, or fails with err.
+type bidPlayers struct{ err error }
+
+func (p *bidPlayers) Get(_ context.Context, uuid string) (*mojang.Player, error) {
+	if p.err != nil {
+		return nil, p.err
+	}
+	return &mojang.Player{Name: "name_" + uuid, ID: uuid}, nil
 }
 
 func newBidHarness(t *testing.T) *bidHarness {
-	h := &bidHarness{harness: newHarness(t), now: 1000}
+	h := &bidHarness{harness: newHarness(t), players: &bidPlayers{}, now: 1000}
 	h.open()
 	return h
 }
 
 func (h *bidHarness) open() {
-	h.editor = NewBidEditor(h.db, delivery.New(h.discord, h.dir, h.logger), h.logger)
+	h.editor = NewBidEditor(h.db, delivery.New(h.discord, h.dir, h.logger), h.players, h.logger)
 	h.editor.Now = func() float64 { return h.now }
 }
 
@@ -45,7 +57,7 @@ func auctionAlert(id string, bid int64) store.Alert {
 	alert := embeds.MakeAlert(1, &content, 0,
 		&discordgo.MessageEmbed{Title: id, Fields: []*discordgo.MessageEmbedField{
 			{Name: "Starting Bid", Value: "10", Inline: true},
-			{Name: embeds.CurrentBidField, Value: embeds.CurrentBid(bid), Inline: true},
+			{Name: embeds.CurrentBidField, Value: embeds.CurrentBid(bid, "", 0), Inline: true},
 			{Name: "Auction End", Value: "soon", Inline: true},
 		}},
 		&discordgo.MessageEmbed{Title: "twins"})
@@ -176,13 +188,34 @@ func TestLowerAndUnfollowedBidsAreIgnored(t *testing.T) {
 	}
 }
 
-func TestBidWithTheSameShortTextIsNotEdited(t *testing.T) {
+func TestEditShowsTheBidderAndTheTime(t *testing.T) {
+	h := newBidHarness(t)
+	h.save(auctionAlert("a", 0))
+	h.mustFlush(true)
+	save := func(bid store.AuctionBid) {
+		bid.AuctionID = "a"
+		if err := h.db.SaveBids(context.Background(), []store.AuctionBid{bid}); err != nil {
+			t.Fatal(err)
+		}
+		h.edit()
+	}
+	save(store.AuctionBid{Bid: 50, Bidder: "uuid1", BidAt: 7_999})
+	// The same or a lower bid changes neither, even with a newer end time.
+	save(store.AuctionBid{Bid: 50, Bidder: "uuid2", BidAt: 9_000, EndsAt: 3_000_000})
+	save(store.AuctionBid{Bid: 40, Bidder: "uuid2", BidAt: 9_000})
+	h.players.err = errors.New("lookup failed")
+	save(store.AuctionBid{Bid: 60, Bidder: "uuid3", BidAt: 10_000})
+	h.wantShown("1=50\n-# by name\\_uuid1\n-# <t:7:R>", "1=60\n-# by uuid3\n-# <t:10:R>")
+}
+
+func TestBidWithTheSameShortTextIsStillEdited(t *testing.T) {
 	h := newBidHarness(t)
 	h.save(auctionAlert("a", 46_120_000))
 	h.mustFlush(true)
 	h.bid("a", 46_121_000)
 	h.edit()
-	h.wantShown()
+	// The bidder and the time are new.
+	h.wantShown("1=46.12M")
 	if due, err := h.db.DueBidEdits(context.Background(), h.now); err != nil || len(due) != 0 {
 		t.Errorf("due edits = %v, %v", due, err)
 	}

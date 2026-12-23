@@ -116,11 +116,12 @@ func TestAuctionAlertsShowAndFollowTheBid(t *testing.T) {
 		followed     *store.AuctionBid
 	}{
 		{"no bids", `"bin":false,"highest_bid_amount":0`, []string{"Starting Bid=1.5M", "Current Bid=No bids", "Auction End=<t:2:R>"}, &store.AuctionBid{AuctionID: "a", EndsAt: 2000}},
-		{"bids", `"bin":false,"highest_bid_amount":46123456`, []string{"Starting Bid=1.5M", "Current Bid=46.12M", "Auction End=<t:2:R>"}, &store.AuctionBid{AuctionID: "a", Bid: 46123456, EndsAt: 2000}},
+		{"bids", `"bin":false,"highest_bid_amount":46123456,"bids":[{"amount":5,"bidder":"low","timestamp":1},{"amount":46123456,"bidder":"top","timestamp":1700999}]`, []string{"Starting Bid=1.5M", "Current Bid=46.12M\n-# by Some\\_Name\n-# <t:1700:R>", "Auction End=<t:2:R>"}, &store.AuctionBid{AuctionID: "a", Bid: 46123456, Bidder: "top", BidAt: 1700999, EndsAt: 2000}},
 		{"bin", `"bin":true,"highest_bid_amount":0`, []string{"Price=1.5M", "Edition=#5"}, nil},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			f := newFixture(t, fixtureOptions{})
+			f.players.name = "Some_Name"
 			record := mustJSON(t, `{"uuid":"a","item_name":"Memento","auctioneer":"seller","starting_bid":1500000,"end":2000,`+c.fields+`}`)
 			alerts, err := f.tracker.onAuction(context.Background(), record.(bson.D), item, true)
 			if err != nil || len(alerts) != 1 {
@@ -214,12 +215,16 @@ func TestFinalPriceOfAnEndedAuctionIsSaved(t *testing.T) {
 	f.source.addActive(0, response{page: bidPage(t, bidSnapshot1, 1)})
 	at := bidSnapshot1 + 1
 	f.source.ended = []response{{page: endedPage(t, bidSnapshot2,
-		fmt.Sprintf(`{"auction_id":"a","timestamp":%d,"price":8000,"bin":false,"item_bytes":""}`, at),
+		fmt.Sprintf(`{"auction_id":"a","timestamp":%d,"price":8000,"buyer":"winner","bin":false,"item_bytes":""}`, at),
 		fmt.Sprintf(`{"auction_id":"bin","timestamp":%d,"price":9000,"bin":true,"item_bytes":""}`, at),
 		// This sale was missing from the snapshot before.
 		fmt.Sprintf(`{"auction_id":"late","timestamp":%d,"price":7000,"bin":false,"item_bytes":""}`, bidSnapshot1-5000),
 	)}}
 	f.poll(t)
+	edits, err := f.db.DueBidEdits(context.Background(), math.Inf(1))
+	if err != nil || len(edits) == 0 || edits[0].Bidder != "winner" || edits[0].BidAt != at {
+		t.Errorf("edits = %+v, %v", edits, err)
+	}
 	if got := f.newBids(t); !slices.Equal(got, []int64{8000, 7000}) {
 		t.Errorf("new bids = %v", got)
 	}

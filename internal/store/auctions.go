@@ -19,6 +19,8 @@ const auctionSchema string = `
 CREATE TABLE IF NOT EXISTS auction_bids (
     auction_id TEXT PRIMARY KEY,
     bid INTEGER NOT NULL,
+    bidder TEXT NOT NULL DEFAULT '',
+    bid_at INTEGER NOT NULL DEFAULT 0,
     ends_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS auction_messages (
@@ -38,6 +40,10 @@ type AuctionBid struct {
 	AuctionID string `json:"id"`
 	// Bid is 0 when nobody has bid.
 	Bid int64 `json:"bid"`
+	// Bidder is the UUID of the player who made the bid. Empty means unknown.
+	Bidder string `json:"bidder,omitempty"`
+	// BidAt is the time of the bid in milliseconds. 0 means unknown.
+	BidAt int64 `json:"bid_at,omitempty"`
 	// EndsAt is the end time in milliseconds. A late bid moves it. 0 means
 	// unknown.
 	EndsAt int64 `json:"ends_at"`
@@ -60,6 +66,8 @@ type BidEdit struct {
 	ChannelID int64
 	Shown     int64
 	Bid       int64
+	Bidder    string
+	BidAt     int64
 	Attempts  int
 	// Embeds is the message's embed list as JSON.
 	Embeds []byte
@@ -76,9 +84,11 @@ func createAuctionTables(ctx context.Context, tx *sql.Tx) error {
 // its alert.
 func followAuction(ctx context.Context, tx *sql.Tx, auction AuctionBid) error {
 	_, err := tx.ExecContext(ctx,
-		"INSERT INTO auction_bids (auction_id, bid, ends_at) VALUES (?, ?, ?) "+
-			"ON CONFLICT (auction_id) DO UPDATE SET bid = max(bid, excluded.bid), ends_at = max(ends_at, excluded.ends_at)",
-		auction.AuctionID, auction.Bid, auction.EndsAt)
+		"INSERT INTO auction_bids (auction_id, bid, bidder, bid_at, ends_at) VALUES (?, ?, ?, ?, ?) "+
+			"ON CONFLICT (auction_id) DO UPDATE SET bid = max(bid, excluded.bid), "+
+			"bidder = iif(bid < excluded.bid, excluded.bidder, bidder), bid_at = iif(bid < excluded.bid, excluded.bid_at, bid_at), "+
+			"ends_at = max(ends_at, excluded.ends_at)",
+		auction.AuctionID, auction.Bid, auction.Bidder, auction.BidAt, auction.EndsAt)
 	if err != nil {
 		return fmt.Errorf("follow auction %s: %w", auction.AuctionID, err)
 	}
@@ -129,9 +139,10 @@ func (db *DB) SaveBids(ctx context.Context, bids []AuctionBid) error {
 	err := db.write(ctx, func(ctx context.Context, tx *sql.Tx) error {
 		for _, bid := range bids {
 			result, err := tx.ExecContext(ctx,
-				"UPDATE auction_bids SET bid = max(bid, ?1), ends_at = max(ends_at, ?2) "+
+				"UPDATE auction_bids SET bid = max(bid, ?1), ends_at = max(ends_at, ?2), "+
+					"bidder = iif(bid < ?1, ?4, bidder), bid_at = iif(bid < ?1, ?5, bid_at) "+
 					"WHERE auction_id = ?3 AND (bid < ?1 OR ends_at < ?2)",
-				bid.Bid, bid.EndsAt, bid.AuctionID)
+				bid.Bid, bid.EndsAt, bid.AuctionID, bid.Bidder, bid.BidAt)
 			if err != nil {
 				return err
 			}
@@ -183,7 +194,7 @@ func (db *DB) MarkAuctionSent(ctx context.Context, id int64, now float64, messag
 // is at or before now, oldest message first.
 func (db *DB) DueBidEdits(ctx context.Context, now float64) ([]BidEdit, error) {
 	rows, err := db.sql.QueryContext(ctx,
-		"SELECT m.message_id, m.channel_id, m.shown, b.bid, m.attempts, m.embeds "+
+		"SELECT m.message_id, m.channel_id, m.shown, b.bid, b.bidder, b.bid_at, m.attempts, m.embeds "+
 			"FROM auction_messages m JOIN auction_bids b ON b.auction_id = m.auction_id "+
 			"WHERE m.shown < b.bid AND m.next_try <= ? ORDER BY m.message_id", now)
 	if err != nil {
@@ -193,7 +204,7 @@ func (db *DB) DueBidEdits(ctx context.Context, now float64) ([]BidEdit, error) {
 	var edits []BidEdit
 	for rows.Next() {
 		var edit BidEdit
-		if err := rows.Scan(&edit.MessageID, &edit.ChannelID, &edit.Shown, &edit.Bid, &edit.Attempts, &edit.Embeds); err != nil {
+		if err := rows.Scan(&edit.MessageID, &edit.ChannelID, &edit.Shown, &edit.Bid, &edit.Bidder, &edit.BidAt, &edit.Attempts, &edit.Embeds); err != nil {
 			return nil, fmt.Errorf("read due bid edits: %w", err)
 		}
 		edits = append(edits, edit)

@@ -40,13 +40,22 @@ const ErrorColor int = 0xFF5555
 // in.
 const CurrentBidField string = "Current Bid"
 
-// CurrentBid returns the text of the Current Bid field. 0 means nobody has
-// bid.
-func CurrentBid(bid int64) string {
+// CurrentBid returns the text of the Current Bid field: the bid, then the
+// bidder's name and the bid's age in small text. A bid of 0 means nobody has
+// bid. An empty name or a time of 0 leaves that line out. at is in
+// milliseconds.
+func CurrentBid(bid int64, bidder string, at int64) string {
 	if bid <= 0 {
 		return "No bids"
 	}
-	return format.Numerize(bid)
+	text := format.Numerize(bid)
+	if bidder != "" {
+		text += "\n-# by " + format.EscapeMarkdown(bidder)
+	}
+	if at > 0 {
+		text += fmt.Sprintf("\n-# <t:%d:R>", at/1000)
+	}
+	return text
 }
 
 // MakeError returns a red error embed with a credit footer. The arguments

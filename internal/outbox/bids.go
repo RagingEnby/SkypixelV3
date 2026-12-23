@@ -15,6 +15,7 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/delivery"
 	"github.com/RagingEnby/SkypixelV3/internal/embeds"
 	"github.com/RagingEnby/SkypixelV3/internal/logging"
+	"github.com/RagingEnby/SkypixelV3/internal/mojang"
 	"github.com/RagingEnby/SkypixelV3/internal/safego"
 	"github.com/RagingEnby/SkypixelV3/internal/store"
 )
@@ -39,6 +40,15 @@ type MessageEditor interface {
 	EditEmbeds(ctx context.Context, channelID, messageID int64, embeds []*discordgo.MessageEmbed) error
 }
 
+// Players looks up a player by UUID. *mojang.Client implements it.
+type Players interface {
+	Get(ctx context.Context, identifier string) (*mojang.Player, error)
+}
+
+// nameTimeout limits the lookup of a bidder's name, so a slow lookup does not
+// hold back the edits of a channel for long.
+const nameTimeout time.Duration = 10 * time.Second
+
 // BidEditor edits posted auction alerts when their auction gets a higher
 // bid. It runs beside the Outbox, so edits never hold back a new alert.
 //
@@ -59,9 +69,10 @@ type BidEditor struct {
 	// Now returns the Unix time in seconds. Tests replace it.
 	Now func() float64
 
-	db     *store.DB
-	editor MessageEditor
-	logger *slog.Logger
+	db      *store.DB
+	editor  MessageEditor
+	players Players
+	logger  *slog.Logger
 	// mu guards limited.
 	mu sync.Mutex
 	// limited holds the time until which Discord takes no edits.
@@ -86,7 +97,7 @@ func (e *BidEditor) limitOf(edit store.BidEdit) editLimit {
 }
 
 // NewBidEditor returns a BidEditor with the outbox's timings.
-func NewBidEditor(db *store.DB, editor MessageEditor, logger *slog.Logger) *BidEditor {
+func NewBidEditor(db *store.DB, editor MessageEditor, players Players, logger *slog.Logger) *BidEditor {
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -99,6 +110,7 @@ func NewBidEditor(db *store.DB, editor MessageEditor, logger *slog.Logger) *BidE
 		Now:           store.Now,
 		db:            db,
 		editor:        editor,
+		players:       players,
 		logger:        logging.Named(logger, LoggerName),
 		limited:       map[editLimit]float64{},
 	}
@@ -180,11 +192,11 @@ func (e *BidEditor) Flush(ctx context.Context) error {
 
 // apply edits one message and saves the result.
 func (e *BidEditor) apply(ctx context.Context, edit store.BidEdit) error {
-	if embeds.CurrentBid(edit.Shown) == embeds.CurrentBid(edit.Bid) {
-		// The short form hides the difference, such as 46.12M and 46.123M.
-		return e.db.MarkBidShown(ctx, edit.MessageID, edit.Bid)
+	text := embeds.CurrentBid(edit.Bid, e.bidderName(ctx, edit.Bidder), edit.BidAt)
+	if ctx.Err() != nil {
+		return ctx.Err()
 	}
-	list, err := withBid(edit.Embeds, edit.Bid)
+	list, err := withBid(edit.Embeds, text)
 	if err != nil {
 		e.logger.Error(fmt.Sprintf("Cannot show new bids in message %d.", edit.MessageID), "error", err)
 		return e.db.DeleteAuctionMessage(ctx, edit.MessageID)
@@ -220,9 +232,38 @@ func (e *BidEditor) apply(ctx context.Context, edit store.BidEdit) error {
 	return e.db.MarkBidEditFailed(ctx, edit.MessageID, edit.Attempts+1, e.Now()+delay)
 }
 
+// bidderName returns the bidder's username, or their UUID when the lookup
+// fails, because the bid matters more than the name. It is empty for an empty
+// UUID.
+func (e *BidEditor) bidderName(ctx context.Context, uuid string) string {
+	if uuid == "" {
+		return ""
+	}
+	lookupCtx, cancel := context.WithTimeout(ctx, nameTimeout)
+	defer cancel()
+	var name string
+	err := safego.Call(func() error {
+		player, err := e.players.Get(lookupCtx, uuid)
+		if err == nil && player == nil {
+			err = errors.New("the player lookup returned no player")
+		}
+		if err == nil {
+			name = player.Name
+		}
+		return err
+	})
+	if err != nil {
+		if ctx.Err() == nil {
+			e.logger.Warn(fmt.Sprintf("Cannot find the name of bidder %s.", uuid), "error", err)
+		}
+		return uuid
+	}
+	return name
+}
+
 // withBid decodes a message's saved embeds and sets the Current Bid field,
 // which is always in the first one.
-func withBid(saved []byte, bid int64) ([]*discordgo.MessageEmbed, error) {
+func withBid(saved []byte, text string) ([]*discordgo.MessageEmbed, error) {
 	var list []*discordgo.MessageEmbed
 	if err := json.Unmarshal(saved, &list); err != nil {
 		return nil, fmt.Errorf("decode the saved embeds: %w", err)
@@ -230,7 +271,7 @@ func withBid(saved []byte, bid int64) ([]*discordgo.MessageEmbed, error) {
 	if len(list) > 0 && list[0] != nil {
 		for _, field := range list[0].Fields {
 			if field.Name == embeds.CurrentBidField {
-				field.Value = embeds.CurrentBid(bid)
+				field.Value = text
 				return list, nil
 			}
 		}

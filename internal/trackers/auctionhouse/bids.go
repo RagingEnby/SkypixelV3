@@ -56,7 +56,24 @@ func auctionBid(record bson.D) (bid store.AuctionBid, ok bool) {
 	bid.AuctionID, ok = id.(string)
 	bid.Bid = wholeField(record, "highest_bid_amount")
 	bid.EndsAt = wholeField(record, "end")
+	bid.Bidder, bid.BidAt = topBidder(record, bid.Bid)
 	return bid, ok
+}
+
+// topBidder returns who made the auction's bid of the given amount, and when.
+func topBidder(record bson.D, amount int64) (bidder string, at int64) {
+	value, _ := lookup(record, "bids")
+	bids, _ := value.(bson.A)
+	for _, value := range bids {
+		bid, _ := value.(bson.D)
+		if wholeField(bid, "amount") != amount {
+			continue
+		}
+		id, _ := lookup(bid, "bidder")
+		bidder, _ = id.(string)
+		at = wholeField(bid, "timestamp")
+	}
+	return bidder, at
 }
 
 // wholeField returns an integer auction field, or 0 when it is missing or
@@ -78,7 +95,7 @@ func (a *auction) bidFields() (bson.D, error) {
 	p := jsonParser{data: a.raw}
 	err := p.each(func(key []byte) error {
 		switch string(key) {
-		case "uuid", "auction_id", "bin", "highest_bid_amount", "price", "end":
+		case "uuid", "auction_id", "bin", "highest_bid_amount", "bids", "price", "buyer", "timestamp", "end":
 			name := string(key)
 			value, err := p.value()
 			record = append(record, bson.E{Key: name, Value: value})
@@ -104,7 +121,11 @@ func finalBids(records []*auction) ([]store.AuctionBid, error) {
 		id, _ := lookup(fields, "auction_id")
 		price := wholeField(fields, "price")
 		if text, ok := id.(string); ok && price > 0 {
-			bids = append(bids, store.AuctionBid{AuctionID: text, Bid: price})
+			buyer, _ := lookup(fields, "buyer")
+			bidder, _ := buyer.(string)
+			// The page has no bid times. A bid that is only seen here came in
+			// after the last snapshot, so shortly before the sale.
+			bids = append(bids, store.AuctionBid{AuctionID: text, Bid: price, Bidder: bidder, BidAt: wholeField(fields, "timestamp")})
 		}
 	}
 	return bids, nil

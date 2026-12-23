@@ -17,7 +17,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 
-	"github.com/RagingEnby/SkypixelV3/internal/format"
+	"github.com/RagingEnby/SkypixelV3/internal/embeds"
 	"github.com/RagingEnby/SkypixelV3/internal/nbt"
 )
 
@@ -233,7 +233,8 @@ func TestScanMatchesPythonOnRealisticPage(t *testing.T) {
 		if bid, ok := auctionBid(fields); ok {
 			shownBids[bid.AuctionID] = "No bids"
 			if bid.Bid > 0 {
-				shownBids[bid.AuctionID] = format.Numerize(bid.Bid)
+				// The recorded page does not say who made the bids.
+				shownBids[bid.AuctionID] = embeds.CurrentBid(bid.Bid, "", 0)
 			}
 		}
 	}

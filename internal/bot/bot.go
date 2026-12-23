@@ -313,7 +313,7 @@ func New(ctx context.Context, opts Options) (*Bot, error) {
 		Session:        session,
 		DB:             db,
 		Outbox:         outbox.New(db, deliverer, root),
-		BidEditor:      outbox.NewBidEditor(db, deliverer, root),
+		BidEditor:      outbox.NewBidEditor(db, deliverer, services.Mojang, root),
 		Delivery:       deliverer,
 		Services:       services,
 		Settings:       opts.Settings,

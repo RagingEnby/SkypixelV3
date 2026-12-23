@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/bwmarrin/discordgo"
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -15,6 +16,7 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/embeds"
 	"github.com/RagingEnby/SkypixelV3/internal/format"
 	"github.com/RagingEnby/SkypixelV3/internal/nbt"
+	"github.com/RagingEnby/SkypixelV3/internal/safego"
 	"github.com/RagingEnby/SkypixelV3/internal/store"
 	"github.com/RagingEnby/SkypixelV3/internal/types"
 )
@@ -431,7 +433,14 @@ func (t *Tracker) makeAuctionEmbed(ctx context.Context, record bson.D, item nbt.
 	}
 	addField(embed, fieldName, shown)
 	if !truthy(bin) {
-		addField(embed, embeds.CurrentBidField, embeds.CurrentBid(wholeField(record, "highest_bid_amount")))
+		bid, _ := auctionBid(record)
+		// Look the bidder up beside the seller, so the alert waits for the
+		// slower one and not for both.
+		field := inlineField(embeds.CurrentBidField, "")
+		embed.Fields = append(embed.Fields, field)
+		var wg sync.WaitGroup
+		wg.Go(func() { field.Value = embeds.CurrentBid(bid.Bid, t.bidderName(ctx, bid.Bidder), bid.BidAt) })
+		defer wg.Wait()
 		end, err := auctionNumber(record, "end")
 		if err != nil {
 			return nil, err
@@ -470,6 +479,26 @@ func (t *Tracker) sellerName(ctx context.Context, record bson.D, seller any) (st
 	}
 	t.logger.Warn(fmt.Sprintf("Cannot find the name of auctioneer %s.", pyStr(seller)), "error", err)
 	return pyStr(seller), nil
+}
+
+// bidderName returns the bidder's username, or their UUID when the lookup
+// fails. It is empty for an empty UUID.
+func (t *Tracker) bidderName(ctx context.Context, uuid string) string {
+	if uuid == "" {
+		return ""
+	}
+	var name string
+	err := safego.Call(func() (err error) {
+		name, err = t.playerName(ctx, uuid)
+		return err
+	})
+	if err != nil {
+		if ctx.Err() == nil {
+			t.logger.Warn(fmt.Sprintf("Cannot find the name of bidder %s.", uuid), "error", err)
+		}
+		return uuid
+	}
+	return name
 }
 
 func (t *Tracker) playerName(ctx context.Context, identifier string) (string, error) {
