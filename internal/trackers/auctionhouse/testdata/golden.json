@@ -1,0 +1,6884 @@
+{
+ "seller": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "poi": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+ "fixture_cases": [
+  "admin_spawned",
+  "og_reforge",
+  "semi_og_reforge",
+  "poi",
+  "old_item",
+  "seymour",
+  "exotic_with_thread",
+  "exotic_bleached",
+  "cake_soul_cheap_red",
+  "cake_soul_auction_no_dye",
+  "editioned",
+  "basket_edition",
+  "several_rules"
+ ],
+ "cases": {
+  "admin_spawned": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "og_reforge": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "modifier": "forceful"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359367040091295854,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Reforge",
+         "value": "forceful"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "modifier": "forceful"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "semi_og_reforge": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000,
+    "category": "accessories"
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "modifier": "rich"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359367058009358536,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Reforge",
+         "value": "rich"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "category": "accessories",
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "modifier": "rich"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "poi": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359374618946699504,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "[ADMIN] Special",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "old_item": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 50000000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "timestamp": "1/1/19 12:00 PM"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359377036111511732,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "50M"
+        },
+        {
+         "inline": true,
+         "name": "Created At",
+         "value": "<t:1546362000>\n-# <t:1546362000:R>"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 50000000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "timestamp": "1/1/19 12:00 PM"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "seymour": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "VELVET_TOP_HAT"
+     },
+     "display": {
+      "color": 1193046
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1360000687668334792,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "color": 1193046,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item",
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        }
+       ],
+       "image": {
+        "url": "attachment://matches.png"
+       }
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "VELVET_TOP_HAT"
+       },
+       "display": {
+        "color": 1193046
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "exotic_with_thread": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     },
+     "display": {
+      "color": 0
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1362226845696917555,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/000000.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#000000"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Spook"
+        }
+       ],
+       "color": 0,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1425548644362354859,
+     "thread_id": 1425548968695435425,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/000000.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#000000"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Spook"
+        }
+       ],
+       "color": 0,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       },
+       "display": {
+        "color": 0
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "exotic_bleached": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     },
+     "display": {
+      "color": 16777215
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1362226845696917555,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/FFFFFF.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#FFFFFF"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Exotic"
+        }
+       ],
+       "color": 16777215,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1425548644362354859,
+     "thread_id": 1425549071636107346,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/FFFFFF.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#FFFFFF"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Exotic"
+        }
+       ],
+       "color": 16777215,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       },
+       "display": {
+        "color": 16777215
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "cake_soul_cheap_red": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 4000000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "CAKE_SOUL",
+      "cake_owner": "§bOwner"
+     }
+    },
+    "Damage": 1
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1365795200235999413,
+     "thread_id": null,
+     "content": "<@&1366215277834014721>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/red.png?raw=true"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "4M"
+        },
+        {
+         "inline": true,
+         "name": "Cake Owner",
+         "value": "Owner"
+        }
+       ],
+       "color": 11546150,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Red Cake Soul"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 4000000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "CAKE_SOUL",
+        "cake_owner": "§bOwner"
+       }
+      },
+      "Damage": 1
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "cake_soul_auction_no_dye": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1,
+    "bin": false,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "CAKE_SOUL"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1365795200235999413,
+     "thread_id": null,
+     "content": "",
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/CAKE_SOUL"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Starting Bid",
+         "value": "1"
+        },
+        {
+         "inline": true,
+         "name": "Auction End",
+         "value": "<t:1700000000:R>"
+        },
+        {
+         "inline": true,
+         "name": "Cake Owner",
+         "value": "None"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1,
+     "bin": false,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "CAKE_SOUL"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "editioned": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "edition": 1234,
+      "recipient_name": "§aSome_Player",
+      "timestamp": 1600000000000
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1366804475628486757,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Edition",
+         "value": "#1,234"
+        },
+        {
+         "inline": true,
+         "name": "Recipient Name",
+         "value": "Some\\_Player"
+        },
+        {
+         "inline": true,
+         "name": "Created At",
+         "value": "<t:1600000000>\n-# <t:1600000000:R>"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "edition": 1234,
+        "recipient_name": "§aSome_Player",
+        "timestamp": 1600000000000
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "basket_edition": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "basket_edition": 7
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1366804475628486757,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Edition",
+         "value": "#7"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "basket_edition": 7
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "several_rules": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "item_name": "Test Item",
+    "starting_bid": 10,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000,
+    "category": "accessories"
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_COMMAND",
+      "modifier": "odd",
+      "timestamp": 1500000000,
+      "edition": 2
+     },
+     "display": {
+      "color": 0
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/000000.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "10"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_COMMAND"
+        }
+       ],
+       "color": 0,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1359367058009358536,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/000000.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "10"
+        },
+        {
+         "inline": true,
+         "name": "Reforge",
+         "value": "odd"
+        }
+       ],
+       "color": 0,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1359374618946699504,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/000000.png"
+       },
+       "author": {
+        "name": "[ADMIN] Special",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "10"
+        }
+       ],
+       "color": 0,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1359377036111511732,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/000000.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "10"
+        },
+        {
+         "inline": true,
+         "name": "Created At",
+         "value": "<t:1500000000>\n-# <t:1500000000:R>"
+        }
+       ],
+       "color": 0,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1362226845696917555,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/000000.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "10"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#000000"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Spook"
+        }
+       ],
+       "color": 0,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1425548644362354859,
+     "thread_id": 1425548968695435425,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/000000.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "10"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#000000"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Spook"
+        }
+       ],
+       "color": 0,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1366804475628486757,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/000000.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "10"
+        },
+        {
+         "inline": true,
+         "name": "Edition",
+         "value": "#2"
+        },
+        {
+         "inline": true,
+         "name": "Created At",
+         "value": "<t:1500000000>\n-# <t:1500000000:R>"
+        }
+       ],
+       "color": 0,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "item_name": "Test Item",
+     "starting_bid": 10,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "category": "accessories",
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_COMMAND",
+        "modifier": "odd",
+        "timestamp": 1500000000,
+        "edition": 2
+       },
+       "display": {
+        "color": 0
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "leather_low_24_bits": {
+   "auction": {
+    "uuid": "a",
+    "item_name": "Boots",
+    "bin": true,
+    "starting_bid": 1,
+    "auctioneer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   },
+   "item": {
+    "tag": {
+     "display": {
+      "color": 17970262
+     },
+     "ExtraAttributes": {
+      "uuid": "i",
+      "id": "TEST_HELMET"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359374618946699504,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction a"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/123456.png"
+       },
+       "author": {
+        "name": "[ADMIN] Special",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1"
+        }
+       ],
+       "color": 1193046,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/a",
+       "title": "Boots"
+      }
+     ]
+    },
+    {
+     "channel_id": 1362226845696917555,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction a"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/123456.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#123456"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Exotic"
+        }
+       ],
+       "color": 1193046,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/a",
+       "title": "Boots"
+      }
+     ]
+    },
+    {
+     "channel_id": 1425548644362354859,
+     "thread_id": 1425549071636107346,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction a"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/123456.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#123456"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Exotic"
+        }
+       ],
+       "color": 1193046,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/a",
+       "title": "Boots"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "item_name": "Boots",
+     "bin": true,
+     "starting_bid": 1,
+     "auctioneer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "item_data": {
+      "tag": {
+       "display": {
+        "color": 17970262
+       },
+       "ExtraAttributes": {
+        "uuid": "i",
+        "id": "TEST_HELMET"
+       }
+      }
+     },
+     "_id": "a"
+    }
+   ],
+   "logs": []
+  },
+  "name_lookup_fails": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "modifier": "strong"
+     }
+    }
+   },
+   "player": null,
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359367040091295854,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Reforge",
+         "value": "strong"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "modifier": "strong"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "WARNING",
+     "Cannot find the name of auctioneer aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."
+    ]
+   ]
+  },
+  "rank_fails_username_ok": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": null,
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359374618946699504,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "WARNING",
+     "Cannot load the rank name of bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb. Using the username."
+    ]
+   ]
+  },
+  "rank_and_username_fail": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     }
+    }
+   },
+   "player": null,
+   "rankname": null,
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359374618946699504,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "icon_url": "https://cravatar.eu/helmavatar/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "WARNING",
+     "Cannot find the name of auctioneer bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb."
+    ],
+    [
+     "WARNING",
+     "Cannot load the rank name of bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb. Using the username."
+    ],
+    [
+     "WARNING",
+     "Cannot load the username of bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb. Using the UUID."
+    ]
+   ]
+  },
+  "float_prices_and_end": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1234.5,
+    "bin": false,
+    "tier": "EPIC",
+    "end": 1700000000123.0
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Starting Bid",
+         "value": "1.23K"
+        },
+        {
+         "inline": true,
+         "name": "Auction End",
+         "value": "<t:1700000000.0:R>"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1234.5,
+     "bin": false,
+     "tier": "EPIC",
+     "end": 1700000000123.0,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "small_float_price": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 5.0,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "5.0"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 5.0,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "big_int_price": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 999999999,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1B"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 999999999,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "negative_end": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": false,
+    "tier": "EPIC",
+    "end": -1
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Starting Bid",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Auction End",
+         "value": "<t:-1:R>"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": false,
+     "tier": "EPIC",
+     "end": -1,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "infinite_end": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": false,
+    "tier": "EPIC",
+    "end": Infinity
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Starting Bid",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Auction End",
+         "value": "<t:nan:R>"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": false,
+     "tier": "EPIC",
+     "end": Infinity,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "nan_price": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": NaN,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": NaN,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "int_item_name": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": 12345,
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "12345"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": 12345,
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "null_item_name": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": null,
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": null,
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "empty_item_name": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "missing_tier": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 16777215,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "unknown_tier": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "WEIRD",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "WEIRD",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "number_tier": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": 5,
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": 5,
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "number_auctioneer": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": 123,
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "123",
+        "url": "https://sky.shiiyu.moe/stats/123",
+        "icon_url": "https://cravatar.eu/helmavatar/123/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": 123,
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "WARNING",
+     "Cannot find the name of auctioneer 123."
+    ]
+   ]
+  },
+  "missing_uuid": {
+   "auction": {
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "number_uuid": {
+   "auction": {
+    "uuid": 77,
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": 77
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "item_without_uuid": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "id": "X",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "id": "X",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "not_new": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": false,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "missing_bin": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "semi_og_number_modifier": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000,
+    "category": "accessories"
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "modifier": 5
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359367058009358536,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Reforge",
+         "value": "5"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "category": "accessories",
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "modifier": 5
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "semi_og_none_modifier": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000,
+    "category": "accessories"
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "modifier": "none"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "category": "accessories",
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "modifier": "none"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "og_reforge_compound_modifier": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "modifier": {
+       "a": 1
+      }
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "modifier": {
+         "a": 1
+        }
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "origin_tag_number": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": 5
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": 5
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "dyed_exotic": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "dye_item": "DYE_JADE"
+     },
+     "display": {
+      "color": 0
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "dye_item": "DYE_JADE"
+       },
+       "display": {
+        "color": 0
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "seymour_jacket": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "CASHMERE_JACKET"
+     },
+     "display": {
+      "color": 11259375
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1360000687668334792,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "color": 11259375,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item",
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        }
+       ],
+       "image": {
+        "url": "attachment://matches.png"
+       }
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "CASHMERE_JACKET"
+       },
+       "display": {
+        "color": 11259375
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "seymour_trousers": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "SATIN_TROUSERS"
+     },
+     "display": {
+      "color": 2031664
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1360000687668334792,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "color": 2031664,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item",
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        }
+       ],
+       "image": {
+        "url": "attachment://matches.png"
+       }
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "SATIN_TROUSERS"
+       },
+       "display": {
+        "color": 2031664
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "seymour_shoes": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "OXFORD_SHOES"
+     },
+     "display": {
+      "color": 3342438
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1360000687668334792,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "color": 3342438,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item",
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        }
+       ],
+       "image": {
+        "url": "attachment://matches.png"
+       }
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "OXFORD_SHOES"
+       },
+       "display": {
+        "color": 3342438
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "exotic_crystal": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     },
+     "display": {
+      "color": 2031664
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1362226845696917555,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/1F0030.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#1F0030"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Crystal"
+        }
+       ],
+       "color": 2031664,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1425548644362354859,
+     "thread_id": 1425548847895019592,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/1F0030.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#1F0030"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Crystal"
+        }
+       ],
+       "color": 2031664,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       },
+       "display": {
+        "color": 2031664
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "exotic_fairy": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     },
+     "display": {
+      "color": 3342438
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1362226845696917555,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/330066.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#330066"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Og Fairy"
+        }
+       ],
+       "color": 3342438,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1425548644362354859,
+     "thread_id": 1425548888030318793,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/330066.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#330066"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Og Fairy"
+        }
+       ],
+       "color": 3342438,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       },
+       "display": {
+        "color": 3342438
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "exotic_other": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     },
+     "display": {
+      "color": 11259375
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1362226845696917555,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/ABCDEF.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#ABCDEF"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Exotic"
+        }
+       ],
+       "color": 11259375,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1425548644362354859,
+     "thread_id": 1425549071636107346,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/ABCDEF.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#ABCDEF"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Exotic"
+        }
+       ],
+       "color": 11259375,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       },
+       "display": {
+        "color": 11259375
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "exotic_default_color": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     },
+     "display": {
+      "color": 66051
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       },
+       "display": {
+        "color": 66051
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "exotic_negative_color": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     },
+     "display": {
+      "color": -1
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1362226845696917555,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/FFFFFF.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#FFFFFF"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Exotic"
+        }
+       ],
+       "color": 16777215,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    },
+    {
+     "channel_id": 1425548644362354859,
+     "thread_id": 1425549071636107346,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://api.ragingenby.dev/render/leather/helmet/FFFFFF.png"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Hex Code",
+         "value": "#FFFFFF"
+        },
+        {
+         "inline": true,
+         "name": "Exotic Type",
+         "value": "Exotic"
+        }
+       ],
+       "color": 16777215,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       },
+       "display": {
+        "color": -1
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "cake_soul_blue_no_ping": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 6000000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "CAKE_SOUL"
+     }
+    },
+    "Damage": 4
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1365795200235999413,
+     "thread_id": null,
+     "content": "",
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/blue.png?raw=true"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "6M"
+        },
+        {
+         "inline": true,
+         "name": "Cake Owner",
+         "value": "None"
+        }
+       ],
+       "color": 3949738,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Dark Blue Cake Soul"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 6000000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "CAKE_SOUL"
+       }
+      },
+      "Damage": 4
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "cake_soul_red_only_red_ping": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 7000000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "CAKE_SOUL",
+      "cake_owner": "§cRed§r"
+     }
+    },
+    "Damage": 1
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1365795200235999413,
+     "thread_id": null,
+     "content": "<@&1366215277834014721>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/red.png?raw=true"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "7M"
+        },
+        {
+         "inline": true,
+         "name": "Cake Owner",
+         "value": "Red"
+        }
+       ],
+       "color": 11546150,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Red Cake Soul"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 7000000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "CAKE_SOUL",
+        "cake_owner": "§cRed§r"
+       }
+      },
+      "Damage": 1
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "cake_soul_owner_number": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "CAKE_SOUL",
+      "cake_owner": 5
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "CAKE_SOUL",
+        "cake_owner": 5
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "cake_soul_bad_damage": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "CAKE_SOUL"
+     }
+    },
+    "Damage": 99
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1365795200235999413,
+     "thread_id": null,
+     "content": "<@&1366217072346136688>",
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/CAKE_SOUL"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Cake Owner",
+         "value": "None"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "CAKE_SOUL"
+       }
+      },
+      "Damage": 99
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "cake_soul_auction_with_dye": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 10,
+    "bin": false,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "CAKE_SOUL"
+     }
+    },
+    "Damage": 15
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1365795200235999413,
+     "thread_id": null,
+     "content": "",
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/white.png?raw=true"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Starting Bid",
+         "value": "10"
+        },
+        {
+         "inline": true,
+         "name": "Auction End",
+         "value": "<t:1700000000:R>"
+        },
+        {
+         "inline": true,
+         "name": "Cake Owner",
+         "value": "None"
+        }
+       ],
+       "color": 16383998,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "White Cake Soul"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 10,
+     "bin": false,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "CAKE_SOUL"
+       }
+      },
+      "Damage": 15
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "edition_text_timestamp": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "edition": 5000000,
+      "recipient_name": "§a_Under*score",
+      "timestamp": "12/25/20 3:04 PM"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1366804475628486757,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Edition",
+         "value": "#5,000,000"
+        },
+        {
+         "inline": true,
+         "name": "Recipient Name",
+         "value": "\\_Under\\*score"
+        },
+        {
+         "inline": true,
+         "name": "Created At",
+         "value": "<t:1608926640>\n-# <t:1608926640:R>"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "edition": 5000000,
+        "recipient_name": "§a_Under*score",
+        "timestamp": "12/25/20 3:04 PM"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "edition_zero": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "edition": 0,
+      "basket_edition": 9
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "edition": 0,
+        "basket_edition": 9
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "edition_negative": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "edition": -3
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "edition": -3
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "edition_float": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "edition": 2.5
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "edition": 2.5
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "edition_empty_text": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "edition": ""
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "edition": ""
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "recipient_number": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "edition": 3,
+      "recipient_name": 7
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "edition": 3,
+        "recipient_name": 7
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "old_item_milliseconds": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 100000000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "timestamp": 1500000000000
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359377036111511732,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "100M"
+        },
+        {
+         "inline": true,
+         "name": "Created At",
+         "value": "<t:1500000000>\n-# <t:1500000000:R>"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 100000000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "timestamp": 1500000000000
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "old_item_too_expensive": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 100000001,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "timestamp": 1500000000
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 100000001,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "timestamp": 1500000000
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "old_item_negative_timestamp": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "timestamp": -5
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359377036111511732,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Created At",
+         "value": "<t:-5>\n-# <t:-5:R>"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "timestamp": -5
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "old_item_missing_price": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "timestamp": 1500000000
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "timestamp": 1500000000
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "old_item_text_price": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": "cheap",
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "timestamp": 1500000000
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": "cheap",
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "timestamp": 1500000000
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "bad_timestamp_text": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "timestamp": "yesterday"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "timestamp": "yesterday"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "float_timestamp": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "timestamp": 1500000000.0
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "timestamp": 1500000000.0
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "categories_mixed": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000,
+    "categories": [
+     1,
+     {
+      "a": 1
+     },
+     "accessories"
+    ]
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "modifier": "rich"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359367058009358536,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Reforge",
+         "value": "rich"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "categories": [
+      1,
+      {
+       "a": 1
+      },
+      "accessories"
+     ],
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "modifier": "rich"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "categories_not_list": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000,
+    "categories": "accessories"
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "modifier": "rich"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359367040091295854,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Reforge",
+         "value": "rich"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "categories": "accessories",
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "modifier": "rich"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "tag_not_compound": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": "x"
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": "x"
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "display_not_compound": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "display": 5,
+     "ExtraAttributes": {
+      "uuid": "i",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "display": 5,
+       "ExtraAttributes": {
+        "uuid": "i",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "color_not_number": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_MENU"
+     },
+     "display": {
+      "color": "red"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_MENU"
+       },
+       "display": {
+        "color": "red"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "missing_auctioneer": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "list_auctioneer": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": [
+     "x"
+    ],
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [],
+   "uploads": [
+    {
+     "auctioneer": [
+      "x"
+     ],
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": [
+    [
+     "ERROR",
+     "Cannot process auction record."
+    ]
+   ]
+  },
+  "no_item_id": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "i",
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/DIRT"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "i",
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "number_item_id": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": 42,
+      "originTag": "ITEM_MENU"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/42"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_MENU"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": 42,
+        "originTag": "ITEM_MENU"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  },
+  "auction_has_item_data_and_id": {
+   "auction": {
+    "_id": "old",
+    "item_data": "old",
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "Test Item",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000,
+    "item_bytes": "raw"
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "originTag": "ITEM_COMMAND"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359366355819823334,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Origin Tag",
+         "value": "ITEM_COMMAND"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "Test Item"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "_id": "auction-uuid",
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "originTag": "ITEM_COMMAND"
+       }
+      }
+     },
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "Test Item",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000
+    }
+   ],
+   "logs": []
+  },
+  "unicode_name": {
+   "auction": {
+    "uuid": "auction-uuid",
+    "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item_name": "§6✪ Hyperion ✪",
+    "starting_bid": 1000,
+    "bin": true,
+    "tier": "EPIC",
+    "end": 1700000000000
+   },
+   "item": {
+    "tag": {
+     "ExtraAttributes": {
+      "uuid": "item-uuid",
+      "id": "TEST_HELMET",
+      "modifier": "hurtful"
+     }
+    }
+   },
+   "player": "Seller",
+   "rankname": "§c[ADMIN] Special",
+   "poi": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "new": true,
+   "alerts": [
+    {
+     "channel_id": 1359367040091295854,
+     "thread_id": null,
+     "content": null,
+     "embeds": [
+      {
+       "footer": {
+        "text": "/viewauction auction-uuid"
+       },
+       "thumbnail": {
+        "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+       },
+       "author": {
+        "name": "Seller",
+        "url": "https://sky.shiiyu.moe/stats/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "icon_url": "https://cravatar.eu/helmavatar/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/600.png"
+       },
+       "fields": [
+        {
+         "inline": true,
+         "name": "Price",
+         "value": "1K"
+        },
+        {
+         "inline": true,
+         "name": "Reforge",
+         "value": "hurtful"
+        }
+       ],
+       "color": 11141290,
+       "type": "rich",
+       "url": "https://sky.coflnet.com/auction/auction-uuid",
+       "title": "§6✪ Hyperion ✪"
+      }
+     ]
+    }
+   ],
+   "uploads": [
+    {
+     "auctioneer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "item_name": "§6✪ Hyperion ✪",
+     "starting_bid": 1000,
+     "bin": true,
+     "tier": "EPIC",
+     "end": 1700000000000,
+     "item_data": {
+      "tag": {
+       "ExtraAttributes": {
+        "uuid": "item-uuid",
+        "id": "TEST_HELMET",
+        "modifier": "hurtful"
+       }
+      }
+     },
+     "_id": "auction-uuid"
+    }
+   ],
+   "logs": []
+  }
+ },
+ "pages": [
+  [
+   "{\"lastUpdated\": 5, \"auctions\": []}",
+   {
+    "lastUpdated": 5,
+    "totalPages": null,
+    "count": 0
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"totalPages\": 3, \"auctions\": [{\"start\": 1}, {\"start\": 2.5}]}",
+   {
+    "lastUpdated": 5,
+    "totalPages": 3,
+    "count": 2
+   }
+  ],
+  [
+   "{\"lastUpdated\": true, \"auctions\": []}",
+   {
+    "lastUpdated": true,
+    "totalPages": null,
+    "count": 0
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5.0, \"auctions\": []}",
+   {
+    "error": "The auction API did not return a timestamp and auctions list."
+   }
+  ],
+  [
+   "{\"lastUpdated\": \"5\", \"auctions\": []}",
+   {
+    "error": "The auction API did not return a timestamp and auctions list."
+   }
+  ],
+  [
+   "{\"auctions\": []}",
+   {
+    "error": "The auction API did not return a timestamp and auctions list."
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5}",
+   {
+    "error": "The auction API did not return a timestamp and auctions list."
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": {}}",
+   {
+    "error": "The auction API did not return a timestamp and auctions list."
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": [1]}",
+   {
+    "error": "Each auction must be a JSON object."
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": [{}, []]}",
+   {
+    "error": "Each auction must be a JSON object."
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": [], \"totalPages\": \"3\"}",
+   {
+    "error": "The auction API page count is not a number."
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": [], \"totalPages\": 3.0}",
+   {
+    "error": "The auction API page count is not a number."
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": [], \"totalPages\": null}",
+   {
+    "error": "The auction API page count is not a number."
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": [{\"a\": 1}], \"auctions\": []}",
+   {
+    "lastUpdated": 5,
+    "totalPages": null,
+    "count": 0
+   }
+  ],
+  [
+   "{\"lastUpdated\": 1, \"lastUpdated\": 7, \"auctions\": []}",
+   {
+    "lastUpdated": 7,
+    "totalPages": null,
+    "count": 0
+   }
+  ],
+  [
+   "{\"success\": false}",
+   {
+    "error": "The auction API did not return a timestamp and auctions list."
+   }
+  ],
+  [
+   "[]",
+   {
+    "error": "The auction API did not return a timestamp and auctions list."
+   }
+  ],
+  [
+   "5",
+   {
+    "error": "The auction API did not return a timestamp and auctions list."
+   }
+  ],
+  [
+   "\"text\"",
+   {
+    "error": "The auction API did not return a timestamp and auctions list."
+   }
+  ],
+  [
+   "null",
+   {
+    "error": "The auction API did not return a timestamp and auctions list."
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": [{\"start\": NaN, \"x\": [Infinity, -Infinity]}]}",
+   {
+    "lastUpdated": 5,
+    "totalPages": null,
+    "count": 1
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": []",
+   {
+    "error": "json"
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": [],}",
+   {
+    "error": "json"
+   }
+  ],
+  [
+   "{\"lastUpdated\": 05, \"auctions\": []}",
+   {
+    "error": "json"
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": [\"\\ud83d\\ude00\"]}",
+   {
+    "error": "Each auction must be a JSON object."
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": [{\"k\": \"\\x\"}]}",
+   {
+    "error": "json"
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": [{\"k\": \"a\tb\"}]}",
+   {
+    "error": "json"
+   }
+  ],
+  [
+   "  {\"lastUpdated\": 5, \"auctions\": []}  \n",
+   {
+    "lastUpdated": 5,
+    "totalPages": null,
+    "count": 0
+   }
+  ],
+  [
+   "{\"lastUpdated\": 5, \"auctions\": []} x",
+   {
+    "error": "json"
+   }
+  ],
+  [
+   "{\"lastUpdated\": -0, \"auctions\": [{\"start\": 1e2, \"last_updated\": -1.5E-3}]}",
+   {
+    "lastUpdated": 0,
+    "totalPages": null,
+    "count": 1
+   }
+  ]
+ ],
+ "values": [
+  [
+   null,
+   "None",
+   "None"
+  ],
+  [
+   true,
+   "True",
+   "True"
+  ],
+  [
+   false,
+   "False",
+   "False"
+  ],
+  [
+   0,
+   "0",
+   "0"
+  ],
+  [
+   -12,
+   "-12",
+   "-12"
+  ],
+  [
+   9223372036854775807,
+   "9223372036854775807",
+   "9223372036854775807"
+  ],
+  [
+   1.0,
+   "1.0",
+   "1.0"
+  ],
+  [
+   1.5e+300,
+   "1.5e+300",
+   "1.5e+300"
+  ],
+  [
+   1e-07,
+   "1e-07",
+   "1e-07"
+  ],
+  [
+   -0.0,
+   "-0.0",
+   "-0.0"
+  ],
+  [
+   "text",
+   "text",
+   "'text'"
+  ],
+  [
+   "it's",
+   "it's",
+   "\"it's\""
+  ],
+  [
+   "say \"hi\"",
+   "say \"hi\"",
+   "'say \"hi\"'"
+  ],
+  [
+   "both ' and \"",
+   "both ' and \"",
+   "'both \\' and \"'"
+  ],
+  [
+   "tab\tnewline\n",
+   "tab\tnewline\n",
+   "'tab\\tnewline\\n'"
+  ],
+  [
+   "\u0000\u001f",
+   "\u0000\u001f",
+   "'\\x00\\x1f\\x7f'"
+  ],
+  [
+   "é漢😀",
+   "é漢😀",
+   "'é漢😀'"
+  ],
+  [
+   [],
+   "[]",
+   "[]"
+  ],
+  [
+   [
+    1,
+    "a",
+    null,
+    2.5,
+    [
+     true
+    ]
+   ],
+   "[1, 'a', None, 2.5, [True]]",
+   "[1, 'a', None, 2.5, [True]]"
+  ],
+  [
+   {},
+   "{}",
+   "{}"
+  ],
+  [
+   {
+    "a": 1,
+    "b": [
+     {
+      "c": "d"
+     }
+    ],
+    "e's": null
+   },
+   "{'a': 1, 'b': [{'c': 'd'}], \"e's\": None}",
+   "{'a': 1, 'b': [{'c': 'd'}], \"e's\": None}"
+  ]
+ ],
+ "floor_div": [
+  [
+   0.0,
+   "0.0"
+  ],
+  [
+   -0.0,
+   "-0.0"
+  ],
+  [
+   1.0,
+   "0.0"
+  ],
+  [
+   999.0,
+   "0.0"
+  ],
+  [
+   1000.0,
+   "1.0"
+  ],
+  [
+   1999.5,
+   "1.0"
+  ],
+  [
+   -1.0,
+   "-1.0"
+  ],
+  [
+   -999.0,
+   "-1.0"
+  ],
+  [
+   -1000.5,
+   "-2.0"
+  ],
+  [
+   1700000000123.0,
+   "1700000000.0"
+  ],
+  [
+   1700000000000.0,
+   "1700000000.0"
+  ],
+  [
+   1e+300,
+   "1e+297"
+  ],
+  [
+   -1e+300,
+   "-1e+297"
+  ],
+  [
+   5e-324,
+   "0.0"
+  ],
+  [
+   -5e-324,
+   "-1.0"
+  ],
+  [
+   0.1,
+   "0.0"
+  ],
+  [
+   2500000000000000.5,
+   "2500000000000.0"
+  ],
+  [
+   Infinity,
+   "nan"
+  ],
+  [
+   -Infinity,
+   "nan"
+  ],
+  [
+   NaN,
+   "nan"
+  ]
+ ],
+ "numerize": [
+  [
+   0,
+   {
+    "text": "0"
+   }
+  ],
+  [
+   999,
+   {
+    "text": "999"
+   }
+  ],
+  [
+   1000,
+   {
+    "text": "1K"
+   }
+  ],
+  [
+   -1000,
+   {
+    "text": "-1K"
+   }
+  ],
+  [
+   999999,
+   {
+    "text": "1M"
+   }
+  ],
+  [
+   1234567,
+   {
+    "text": "1.23M"
+   }
+  ],
+  [
+   1000000000000000,
+   {
+    "text": "1000T"
+   }
+  ],
+  [
+   0.5,
+   {
+    "text": "0.5"
+   }
+  ],
+  [
+   5.0,
+   {
+    "text": "5.0"
+   }
+  ],
+  [
+   999.9,
+   {
+    "text": "999.9"
+   }
+  ],
+  [
+   999.99999,
+   {
+    "text": "999.99999"
+   }
+  ],
+  [
+   1000.0,
+   {
+    "text": "1K"
+   }
+  ],
+  [
+   1234.5,
+   {
+    "text": "1.23K"
+   }
+  ],
+  [
+   999999.5,
+   {
+    "text": "1M"
+   }
+  ],
+  [
+   1e+18,
+   {
+    "text": "1000000T"
+   }
+  ],
+  [
+   -2500.0,
+   {
+    "text": "-2.5K"
+   }
+  ],
+  [
+   Infinity,
+   {
+    "error": "OverflowError"
+   }
+  ],
+  [
+   -Infinity,
+   {
+    "error": "OverflowError"
+   }
+  ],
+  [
+   NaN,
+   {
+    "error": "ValueError"
+   }
+  ]
+ ],
+ "titles": [
+  [
+   "og fairy",
+   "Og Fairy"
+  ],
+  [
+   "dark green",
+   "Dark Green"
+  ],
+  [
+   "light_blue",
+   "Light_Blue"
+  ],
+  [
+   "SPOOK",
+   "Spook"
+  ],
+  [
+   "mIxEd cAsE",
+   "Mixed Case"
+  ],
+  [
+   "a1b2 c3",
+   "A1B2 C3"
+  ],
+  [
+   "o'neil",
+   "O'Neil"
+  ],
+  [
+   "élan vital",
+   "Élan Vital"
+  ],
+  [
+   "",
+   ""
+  ],
+  [
+   "  spaced  out ",
+   "  Spaced  Out "
+  ]
+ ]
+}

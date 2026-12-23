@@ -1,0 +1,94 @@
+[
+  {
+    "name": "one zone",
+    "zones": [
+      "galatea"
+    ],
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "New areas/zones have been added to SkyBlock's API.\n```\ngalatea\n```",
+              "title": "New SkyBlock Zone Added!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "New areas/zones have been added to SkyBlock's API.\n```\ngalatea\n```",
+              "title": "New SkyBlock Zone Added!"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "unicode zone",
+    "zones": [
+      "Zone ü `1`"
+    ],
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "New areas/zones have been added to SkyBlock's API.\n```\nZone ü `1`\n```",
+              "title": "New SkyBlock Zone Added!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "New areas/zones have been added to SkyBlock's API.\n```\nZone ü `1`\n```",
+              "title": "New SkyBlock Zone Added!"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

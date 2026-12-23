@@ -85,3 +85,12 @@ storage/
 
 # Host-local error reporting hook, copied in by ~/error-inbox sync.
 skypixel/error_inbox_client.py
+# The Go build's host-local hook. It defines hostErrorInbox under the
+# errorinbox build tag (see cmd/skypixel/errorinbox.go).
+cmd/skypixel/error_inbox_client.go
+
+# The Go binary. Build it with `go build -o bin/skypixel ./cmd/skypixel`.
+# `-o skypixel` at the repo root writes into the skypixel/ Python package
+# instead, as skypixel/skypixel.
+/bin/
+/skypixel/skypixel
