@@ -3,6 +3,7 @@ import asyncio
 import os
 import shutil
 import socket
+import sqlite3
 import subprocess
 import tempfile
 import time
@@ -222,6 +223,127 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(queue.spool.count(), 1)
         with self.assertRaises(RuntimeError):
             await queue.schedule_flush()
+
+    async def test_server_trouble_keeps_the_batch(self) -> None:
+        for code in (112, 371, 14031):
+            with self.subTest(code=code):
+                queue = make_queue(self.directory / str(code))
+                queue.append({"_id": "a"})
+                error = BulkWriteError(
+                    {"writeErrors": [{"index": 0, "code": code, "errmsg": "busy"}]}
+                )
+                with patch.object(queue.collection, "update_many", side_effect=error):
+                    with self.assertRaises(BulkWriteError):
+                        await queue.flush()
+                assert queue.spool is not None
+                self.assertEqual(queue.spool.count(), 1)
+
+    async def test_a_broken_spool_uploads_older_rows_then_memory(self) -> None:
+        queue = make_queue(self.directory)
+        queue.append({"_id": "a", "price": 1})
+        await queue.persist()
+        queue.append({"_id": "a", "price": 2})
+        uploaded: list[Document] = []
+
+        async def update(docs: list[Document]) -> None:
+            uploaded.extend(docs)
+
+        assert queue.spool is not None
+        with (
+            patch.object(queue.spool, "add", side_effect=sqlite3.OperationalError),
+            patch.object(queue.collection, "update_many", side_effect=update),
+            self.assertLogs("skypixel.storage.mongo", level="ERROR") as logs,
+        ):
+            await queue.schedule_flush()
+            assert queue._sender is not None
+            await queue._sender
+        self.assertEqual(uploaded, [{"_id": "a", "price": 1}, {"_id": "a", "price": 2}])
+        self.assertEqual(queue.docs, [])
+        # The poll and the sender both failed to save, but only one logs it.
+        self.assertEqual(len(logs.records), 1)
+
+    async def test_an_unusable_spool_folder_still_uploads_and_closes(self) -> None:
+        blocker = self.directory / "file"
+        blocker.write_text("not a folder")
+        queue = make_queue(blocker)
+        queue.append({"_id": "a"})
+        with (
+            patch.object(
+                queue.collection, "update_many", new_callable=AsyncMock
+            ) as write,
+            patch.object(queue.collection, "close", new_callable=AsyncMock) as close,
+            self.assertLogs("skypixel.storage.mongo", level="ERROR"),
+        ):
+            await queue.close()
+        write.assert_awaited_once()
+        close.assert_awaited_once()
+        self.assertEqual(queue.docs, [])
+
+    async def test_a_save_during_a_memory_upload_loses_nothing(self) -> None:
+        queue = make_queue(self.directory)
+        queue.append({"_id": "first"})
+        started, release = asyncio.Event(), asyncio.Event()
+
+        async def update(docs: list[Document]) -> None:
+            started.set()
+            await release.wait()
+
+        assert queue.spool is not None
+        with patch.object(queue.collection, "update_many", side_effect=update):
+            with (
+                patch.object(queue.spool, "add", side_effect=OSError),
+                self.assertLogs("skypixel.storage.mongo", level="ERROR"),
+            ):
+                flush = asyncio.create_task(queue.flush())
+                await asyncio.wait_for(started.wait(), timeout=1)
+            # The disk works again while the first upload is still running.
+            queue.append({"_id": "second"})
+            queue.append({"_id": "third"})
+            self.assertFalse(await queue.persist())
+            release.set()
+            await flush
+        self.assertEqual(queue.docs, [])
+        self.assertEqual(queue.spool.count(), 0)
+
+    async def test_close_reports_documents_nobody_took(self) -> None:
+        queue = make_queue(self.directory)
+        queue.append({"_id": "a"})
+        assert queue.spool is not None
+        with (
+            patch.object(queue.spool, "add", side_effect=OSError),
+            patch.object(
+                queue.collection,
+                "update_many",
+                side_effect=ServerSelectionTimeoutError("down"),
+            ),
+            patch.object(queue.collection, "close", new_callable=AsyncMock) as close,
+            self.assertLogs("skypixel.storage.mongo", level="ERROR") as logs,
+        ):
+            await queue.close()
+        close.assert_awaited_once()
+        self.assertIn("Lost 1 documents", logs.output[-1])
+
+    async def test_close_limits_the_whole_upload_not_each_batch(self) -> None:
+        queue = make_queue(self.directory)
+        for index in range(10):
+            queue.append({"_id": index})
+
+        async def slow(docs: list[Document]) -> None:
+            await asyncio.sleep(0.15)
+
+        started = time.monotonic()
+        with (
+            patch.object(mongo, "BATCH_SIZE", 1),
+            patch.object(mongo, "CLOSE_TIMEOUT", 0.3),
+            patch.object(queue.collection, "update_many", side_effect=slow),
+            patch.object(queue.collection, "close", new_callable=AsyncMock),
+            self.assertLogs("skypixel.storage.mongo", level="WARNING"),
+        ):
+            await queue.close()
+        self.assertLess(time.monotonic() - started, 1)
+        reopened = make_queue(self.directory)
+        assert reopened.spool is not None
+        self.assertGreater(reopened.spool.count(), 0)
 
 
 def _free_port() -> int:

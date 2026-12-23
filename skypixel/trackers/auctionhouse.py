@@ -503,12 +503,23 @@ class AuctionTrackerCog(PollingCog):
         return cursor if isinstance(cursor, int) and cursor >= fresh else 0
 
     async def save_cursors(self, alerts: list[Alert] | None = None) -> None:
-        """Save the scan cursors, and in the same transaction any new alerts."""
+        """Save the scan cursors, and in the same transaction any new alerts.
+
+        The auction records go to disk first. The cursors skip auctions that
+        were already scanned, so a crash in between would lose their records.
+        """
+        # Read the cursors before saving the records. The other scanner may
+        # add records and move its cursor during the save.
         cursors: dict[str, int] = {
             "active": self.last_scanned_active,
             "ended": self.last_scanned_ended,
         }
         if alerts or cursors != self.cursors.to_dict():
+            # A failed save keeps the records in memory. Go on anyway, because
+            # a broken spool file must not stop the alerts.
+            await finish_tasks(
+                self.active_uploads.persist(), self.ended_uploads.persist()
+            )
             await self.cursors.replace(cursors, alerts or [])
 
     def next_delay(self, scanner: str, last_updated: int, changed: bool) -> float:
@@ -687,9 +698,9 @@ class AuctionTrackerCog(PollingCog):
         try:
             await self.upload_queue()
         except Exception:
-            # Only a failed save to disk lands here. The records stay in
-            # memory and the next poll tries again.
-            logger.exception("Cannot save auction records for upload.")
+            # The queues handle disk and MongoDB errors themselves. The records
+            # stay queued and the next poll tries again.
+            logger.exception("Cannot queue auction records for upload.")
         try:
             await self.save_cursors()
         except OSError, sqlite3.Error:

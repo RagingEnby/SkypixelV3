@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import sqlite3
 from collections.abc import Mapping
 from contextlib import suppress
 from pathlib import Path
@@ -27,8 +28,9 @@ QUERY_TIME_LIMIT_MS: int = 30_000
 # timeout also reaches the server as maxTimeMS, so the abandoned write does
 # not run later. The batch stays queued and the next upload sends it again.
 WRITE_TIMEOUT: float = 60
-# Shutdown should not wait a full minute on a server that is down. Spooled
-# documents stay on disk for the next start.
+# Shutdown should not wait a full minute on a server that is down. This limits
+# the whole last upload, not each batch. Spooled documents stay on disk for the
+# next start.
 CLOSE_TIMEOUT: float = 10
 BATCH_SIZE: int = 1000
 # Write error codes that mean the server did not finish the write, not that
@@ -40,14 +42,17 @@ TRANSIENT_WRITE_ERRORS: frozenset[int] = frozenset(
         50,  # MaxTimeMSExpired
         89,  # NetworkTimeout
         91,  # ShutdownInProgress
+        112,  # WriteConflict
         189,  # PrimarySteppedDown
         262,  # ExceededTimeLimit
+        371,  # UserWritesBlocked
         9001,  # SocketException
         10107,  # NotWritablePrimary
         11600,  # InterruptedAtShutdown
         11602,  # InterruptedDueToReplStateChange
         13435,  # NotPrimaryNoSecondaryOk
         13436,  # NotPrimaryOrSecondary
+        14031,  # OutOfDiskSpace
     }
 )
 
@@ -95,11 +100,14 @@ def _log_rejected(
     )
 
 
-async def flush_queue(collection: Collection, queue: list[Document]) -> None:
+async def flush_queue(
+    collection: Collection, queue: list[Document], timeout: float | None = None
+) -> None:
+    limit: float = WRITE_TIMEOUT if timeout is None else timeout
     while queue:
         batch = queue[:BATCH_SIZE]
         try:
-            with pymongo.timeout(WRITE_TIMEOUT):
+            with pymongo.timeout(limit):
                 await collection.update_many(batch)
         except InvalidDocument, OverflowError, UnicodeEncodeError:
             # PyMongo encodes on the client, so one document it cannot encode
@@ -234,7 +242,8 @@ class UploadQueue:
 
     With a spool path, schedule_flush() saves the documents to disk and
     uploads them in a background task, so a poll never waits on MongoDB and
-    a restart does not lose documents MongoDB has not taken yet.
+    a restart does not lose documents MongoDB has not taken yet. If the disk
+    save fails, the documents stay in memory and are uploaded from there.
     """
 
     # Documents held in memory between saves to the spool.
@@ -257,6 +266,10 @@ class UploadQueue:
         self._spool_lock: asyncio.Lock = asyncio.Lock()
         self._sender: asyncio.Task[None] | None = None
         self._failing: bool = False
+        self._spool_failing: bool = False
+        # True while a flush uploads self.docs directly. persist() must leave
+        # the list alone then, because both remove documents by position.
+        self._uploading_memory: bool = False
         self._closed: bool = False
 
     @property
@@ -285,16 +298,21 @@ class UploadQueue:
             )
             self.dropped = 0
 
-    async def persist(self) -> None:
+    async def persist(self) -> bool:
         """Move the documents in memory to the spool file.
+
+        Return False if they have to stay in memory for now, because the save
+        failed or because a flush is uploading them from memory.
 
         Documents that BSON cannot encode are dropped here, since MongoDB
         could never take them either. Without a spool this does nothing.
         """
         spool = self.spool
         if spool is None or not self.docs:
-            return
+            return True
         async with self._spool_lock:
+            if self._uploading_memory:
+                return False
             # append() only adds at the end, so the first len(docs) entries
             # are still these documents when the save finishes.
             docs: list[Document] = self.docs[:]
@@ -305,8 +323,23 @@ class UploadQueue:
                     encoded.append(bson.encode(doc))
                 except InvalidDocument, OverflowError, UnicodeEncodeError:
                     bad.append(doc.get("_id"))
-            full: int = await asyncio.to_thread(spool.add, encoded, self.max_spooled)
+            try:
+                full: int = await asyncio.to_thread(
+                    spool.add, encoded, self.max_spooled
+                )
+            except OSError, sqlite3.Error:
+                # Log only the first failure, like the uploads do.
+                if not self._spool_failing:
+                    logger.exception(
+                        "Cannot save %s uploads to disk. They stay in memory.",
+                        self.name,
+                    )
+                self._spool_failing = True
+                return False
             del self.docs[: len(docs)]
+        if self._spool_failing:
+            logger.info("Saving %s uploads to disk works again.", self.name)
+            self._spool_failing = False
         if bad:
             logger.error(
                 "Dropped %s documents that MongoDB cannot encode from %s: %s",
@@ -320,6 +353,7 @@ class UploadQueue:
                 self.name,
                 full,
             )
+        return True
 
     async def _peek(self, spool: UploadSpool) -> list[SpooledDoc]:
         async with self._spool_lock:
@@ -343,6 +377,24 @@ class UploadQueue:
                 _log_rejected(self.name, docs, _rejected(error))
             await self._remove(spool, batch)
 
+    async def _send_unsaved(self, spool: UploadSpool, timeout: float) -> None:
+        """Upload when the disk save failed: the spool first, then memory."""
+        try:
+            # The spool holds older documents, so send it first. Otherwise an
+            # old copy of a document could overwrite a newer one.
+            await self._send_spooled(spool, timeout)
+        except TimeoutError:
+            # This is the upload giving up, not a disk error.
+            raise
+        except OSError, sqlite3.Error:
+            logger.debug("Cannot use the %s spool.", self.name, exc_info=True)
+        async with self._spool_lock:
+            self._uploading_memory = True
+        try:
+            await flush_queue(self.collection, self.docs, timeout)
+        finally:
+            self._uploading_memory = False
+
     async def flush(self, timeout: float | None = None) -> None:
         """Save new documents, then upload everything queued. Raise on failure.
 
@@ -352,10 +404,11 @@ class UploadQueue:
             if self.spool is None:
                 await flush_queue(self.collection, self.docs)
             else:
-                await self.persist()
-                await self._send_spooled(
-                    self.spool, WRITE_TIMEOUT if timeout is None else timeout
-                )
+                limit: float = WRITE_TIMEOUT if timeout is None else timeout
+                if await self.persist():
+                    await self._send_spooled(self.spool, limit)
+                else:
+                    await self._send_unsaved(self.spool, limit)
             self._report_dropped()
 
     async def _flush_in_background(self) -> None:
@@ -381,9 +434,9 @@ class UploadQueue:
     async def schedule_flush(self) -> None:
         """Save new documents to disk, then upload in the background.
 
-        Return once the documents are on disk. The upload runs in its own task,
-        so a slow or locked MongoDB server does not hold up the caller. Raise
-        only if the save to disk fails.
+        Return once the save is done. The upload runs in its own task, so a
+        slow or locked MongoDB server does not hold up the caller. If the save
+        fails, the upload sends the documents from memory.
         """
         if self._closed:
             raise RuntimeError("The upload queue has shut down.")
@@ -411,8 +464,17 @@ class UploadQueue:
             # try is enough, and the next start sends whatever is left.
             await self.persist()
             try:
-                await self.flush(CLOSE_TIMEOUT)
+                async with asyncio.timeout(CLOSE_TIMEOUT):
+                    await self.flush(CLOSE_TIMEOUT)
             except Exception:
+                if self.docs:
+                    logger.exception(
+                        "Lost %s documents for %s. Neither the disk nor MongoDB"
+                        " took them before shutdown.",
+                        len(self.docs),
+                        self.name,
+                    )
+                    return
                 logger.warning(
                     "Cannot upload to %s before shutdown. The documents stay in"
                     " %s for the next start.",

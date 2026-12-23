@@ -1,10 +1,13 @@
+import tempfile
 import time
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
 import tests.support as support
 from skypixel.domain.types import Document
 from skypixel.storage.database import Alert
+from skypixel.storage.spool import UploadSpool
 from skypixel.trackers import auctionhouse
 
 
@@ -360,6 +363,39 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(restarted.last_scanned_active, recent)
         # A cursor from before a long outage would alert on every auction.
         self.assertEqual(restarted.last_scanned_ended, 0)
+
+    async def test_records_reach_the_disk_before_the_cursors_move(self) -> None:
+        cog = auctionhouse.AuctionTrackerCog(support.make_bot())
+        # The tests share one storage folder, so give this one its own files.
+        directory = Path(tempfile.mkdtemp(dir=support.TEST_STORAGE.name))
+        cog.active_uploads.spool = UploadSpool(directory / "active.db")
+        cog.ended_uploads.spool = UploadSpool(directory / "ended.db")
+        cog.log_auction({"uuid": "a"}, {}, ended=False)
+        cog.log_auction({"auction_id": "b"}, {}, ended=True)
+        cog.last_scanned_active = cog.last_scanned_ended = 5
+        saved: list[int] = []
+
+        async def replace(cursors: dict[str, int], alerts: list[Alert]) -> None:
+            for queue in (cog.active_uploads, cog.ended_uploads):
+                assert queue.spool is not None
+                saved.append(queue.spool.count())
+
+        with patch.object(cog.cursors, "replace", side_effect=replace):
+            await cog.save_cursors()
+        self.assertEqual(saved, [1, 1])
+
+    async def test_a_broken_spool_does_not_stop_alerts_or_cursors(self) -> None:
+        cog = auctionhouse.AuctionTrackerCog(support.make_bot())
+        cog.log_auction({"uuid": "a"}, {}, ended=False)
+        cog.last_scanned_active = 5
+        assert cog.active_uploads.spool is not None
+        with (
+            patch.object(cog.active_uploads.spool, "add", side_effect=OSError),
+            self.assertLogs("skypixel.storage.mongo", level="ERROR"),
+        ):
+            await cog.save_cursors()
+        self.assertEqual(cog.cursors.get("active"), 5)
+        self.assertEqual(len(cog.active_uploads.docs), 1)
 
     async def test_stored_auctions_keep_the_decoded_item_only(self) -> None:
         cog = auctionhouse.AuctionTrackerCog(support.make_bot())
