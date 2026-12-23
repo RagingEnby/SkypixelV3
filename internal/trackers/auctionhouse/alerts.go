@@ -295,7 +295,7 @@ var rules = [...]rule{
 			return err == nil && price.atMost(oldItemMaxPrice), err
 		},
 		channel:  constants.OldItemAuctionsChannel,
-		decorate: addCreatedAt,
+		decorate: addCreationDate,
 	},
 	{
 		name: "seymour",
@@ -564,9 +564,8 @@ func showRankname(ctx context.Context, t *Tracker, embed *discordgo.MessageEmbed
 	return nil, nil
 }
 
-func addCreatedAt(_ context.Context, _ *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) (*string, error) {
-	timestamp := strconv.FormatInt(info.timestamp, 10)
-	addField(embed, "Creation Date", "<t:"+timestamp+">\n-# <t:"+timestamp+":R>")
+func addCreationDate(_ context.Context, _ *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) (*string, error) {
+	addField(embed, "Creation Date", "<t:"+strconv.FormatInt(info.timestamp, 10)+":R>")
 	return nil, nil
 }
 
@@ -708,7 +707,7 @@ func addEdition(ctx context.Context, t *Tracker, embed *discordgo.MessageEmbed, 
 		addField(embed, "Recipient Name", format.EscapeMarkdown(format.RemoveColorCodes(recipient)))
 	}
 	if info.timestamp != 0 {
-		addField(embed, "Creation Date", "<t:"+strconv.FormatInt(info.timestamp, 10)+":R>")
+		return addCreationDate(ctx, t, embed, info)
 	}
 	return nil, nil
 }
