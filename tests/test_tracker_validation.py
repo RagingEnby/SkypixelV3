@@ -89,7 +89,7 @@ class FireSaleInitializationTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 firesaletracker, "get_fire_sales", side_effect=[{}, {"NEW": sale}]
             ),
-            patch.object(cog.uploads, "flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
             patch.object(
                 cog.data.database, "save", wraps=cog.data.database.save
             ) as save,
@@ -112,7 +112,7 @@ class FireSaleInitializationTests(unittest.IsolatedAsyncioTestCase):
         cog.data.data = {}
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value={}),
-            patch.object(cog.uploads, "flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
             support.fail_saves(cog.bot.database, OSError()),
         ):
             with self.assertRaises(OSError):

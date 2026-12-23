@@ -17,7 +17,7 @@ TEST_STORAGE = tempfile.TemporaryDirectory(prefix="skypixel-tests-")
 atexit.register(TEST_STORAGE.cleanup)
 os.environ["SKYPIXEL_STORAGE_DIR"] = TEST_STORAGE.name
 os.environ["SKYPIXEL_BOT_TOKEN"] = "test-token"
-os.environ["SKYPIXEL_MONGODB_URI"] = "mongodb://localhost:27017"
+os.environ["SKYPIXEL_MONGODB_URI"] = "mongodb://127.0.0.1:9"
 
 ITEMS: list[SkyblockItem] = [
     {

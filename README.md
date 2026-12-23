@@ -17,7 +17,7 @@ Skypixel needs [uv](https://docs.astral.sh/uv/), a Discord bot token, and a Mong
 1. Fill in `.env` as described above.
 2. Run `uv run main.py`.
 
-The bot keeps its state and logs in `storage/`.
+The bot keeps its state and logs in `storage/`. Auction and fire sale records wait in `storage/upload-spool/` until MongoDB accepts them, so they survive a MongoDB outage and a restart. Do not delete that folder while MongoDB is down.
 
 The other channel and role IDs in `skypixel/constants.py` belong to the live bot's servers. Change them before you run your own copy.
 

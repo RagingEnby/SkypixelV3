@@ -584,7 +584,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
                 "_current",
                 subscriptions.Subscriptions(fire_sale={1: "ping"}),
             ),
-            patch.object(cog.uploads, "flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
             support.fail_saves(cog.bot.database, OSError()),
         ):
             with self.assertRaises(OSError):
@@ -665,7 +665,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             patch.object(firesaletracker, "get_fire_sales", return_value=sales),
             patch.object(cog, "make_fire_sale_embed", return_value=Mock()),
             patch.object(firesaletracker, "send", side_effect=[OSError, []]) as send,
-            patch.object(cog.uploads, "flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
         ):
             with self.assertRaises(OSError):
                 await cog.poll()
@@ -677,8 +677,10 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
     async def test_failed_active_upload_does_not_skip_ended_uploads(self) -> None:
         cog = auctionhouse.AuctionTrackerCog(support.make_bot())
         with (
-            patch.object(cog.active_uploads, "flush", side_effect=OSError),
-            patch.object(cog.ended_uploads, "flush", new_callable=AsyncMock) as flush,
+            patch.object(cog.active_uploads, "schedule_flush", side_effect=OSError),
+            patch.object(
+                cog.ended_uploads, "schedule_flush", new_callable=AsyncMock
+            ) as flush,
         ):
             with self.assertRaises(OSError):
                 await cog.upload_queue()
@@ -748,7 +750,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
                 return_value=sales,
             ),
             patch.object(firesaletracker, "send", return_value=[]) as send,
-            patch.object(cog.uploads, "flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
         ):
             await cog.poll()
         send.assert_not_called()
@@ -1077,7 +1079,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value={}),
             patch.object(firesaletracker, "send", return_value=[]),
-            patch.object(cog.uploads, "flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
         ):
             await cog.poll()
             self.assertEqual(set(cog.data), {"LIVE"})

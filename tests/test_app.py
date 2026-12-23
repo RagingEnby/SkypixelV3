@@ -22,7 +22,7 @@ class SettingsTests(unittest.TestCase):
     def test_test_settings_use_temporary_storage_and_fixture_credentials(self) -> None:
         self.assertEqual(support.SETTINGS.storage_dir, Path(support.TEST_STORAGE.name))
         self.assertEqual(support.SETTINGS.bot_token, "test-token")
-        self.assertEqual(support.SETTINGS.mongodb_uri, "mongodb://localhost:27017")
+        self.assertEqual(support.SETTINGS.mongodb_uri, "mongodb://127.0.0.1:9")
 
     def test_settings_load_from_the_environment(self) -> None:
         with patch.dict(

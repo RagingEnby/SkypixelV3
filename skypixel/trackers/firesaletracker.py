@@ -8,7 +8,7 @@ from skypixel import alerts, constants, embed_utils, formatting, subscriptions
 from skypixel.clients import http, hypixel
 from skypixel.domain.types import JSON
 from skypixel.storage.database import Alert, TrackerState
-from skypixel.storage.mongo import UploadQueue
+from skypixel.storage.mongo import UploadQueue, spool_path
 from skypixel.trackers.base import PollingCog
 
 if TYPE_CHECKING:
@@ -64,7 +64,10 @@ class FireSaleTrackerCog(PollingCog):
         super().__init__(bot)
         self.data: TrackerState[FireSale] = TrackerState(bot.database, "firesales")
         self.uploads: UploadQueue = UploadQueue(
-            bot.settings.mongodb_uri, "SkyBlock", "firesales"
+            bot.settings.mongodb_uri,
+            "SkyBlock",
+            "firesales",
+            spool_path(bot.settings.storage_dir, "SkyBlock", "firesales"),
         )
         # Ended sales are pruned, so empty state does not mean the first run.
         # Only missing state does.
@@ -127,7 +130,9 @@ class FireSaleTrackerCog(PollingCog):
         if new_sales or len(kept) != len(self.data) or not self.initialized:
             await self.data.replace({**kept, **new_sales}, alerts)
             self.initialized = True
-        await self.uploads.flush()
+        # Returns once the records are on disk. MongoDB gets them in the
+        # background, so a locked server does not hold up the next poll.
+        await self.uploads.schedule_flush()
 
     async def close_resources(self) -> None:
         await self.uploads.close()
