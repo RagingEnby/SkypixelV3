@@ -201,7 +201,7 @@ func TestScanMatchesPythonOnRealisticPage(t *testing.T) {
 	data := benchPage(benchSize, benchUpdated)
 	sum := sha256.Sum256(data)
 	if hex.EncodeToString(sum[:]) != get(want, "page_sha256") {
-		t.Fatal("benchPage no longer writes the page in testdata/e2e.json; regenerate it as testdata/gen_e2e.py says")
+		t.Fatal("benchPage no longer writes the page in testdata/e2e.json; regenerate it with testdata/gen_e2e.py from commit 3e9309f")
 	}
 	if get(want, "cursor") != int(benchCursor) {
 		t.Fatalf("testdata/e2e.json used cursor %v, want %d", get(want, "cursor"), benchCursor)

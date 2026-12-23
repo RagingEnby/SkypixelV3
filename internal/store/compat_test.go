@@ -9,8 +9,10 @@ package store_test
 // folder: skypixel.db (made with sqlite3 "<src> .backup <dst>"), items.json,
 // and the *.migrated files. Each test copies that folder into a temporary
 // folder first, so the copy is never changed. The Python checks also need
-// SKYPIXEL_COMPAT_PYTHON, the Python bot's interpreter. SKYPIXEL_COMPAT_OUT,
-// when set, is a folder for the report and the documents that differ.
+// SKYPIXEL_COMPAT_PYTHON, the Python bot's interpreter, and
+// SKYPIXEL_COMPAT_REPO, a checkout that still has the Python bot, such as one
+// of commit 3e9309f. SKYPIXEL_COMPAT_OUT, when set, is a folder for the report
+// and the documents that differ.
 
 import (
 	"bytes"
@@ -64,6 +66,7 @@ import (
 const (
 	compatStorageEnv string = "SKYPIXEL_COMPAT_STORAGE"
 	compatPythonEnv  string = "SKYPIXEL_COMPAT_PYTHON"
+	compatRepoEnv    string = "SKYPIXEL_COMPAT_REPO"
 	compatOutEnv     string = "SKYPIXEL_COMPAT_OUT"
 	compatDatabase   string = "skypixel.db"
 	compatItems      string = "items.json"
@@ -73,7 +76,7 @@ const (
 var compatTrackers []string = slices.Clone(store.LegacyStateFiles[:])
 
 // compatPythonScript reads and writes the copy with the Python bot's own
-// storage module. Its first argument is the repository root.
+// storage module. Its first argument is the Python bot's checkout.
 const compatPythonScript string = `
 import datetime
 import json
@@ -232,15 +235,19 @@ type compatPython struct {
 	repo   string
 }
 
-// compatPythonEnvironment returns the Python bot's interpreter and the
-// repository root, or skips the test.
+// compatPythonEnvironment returns the Python bot's interpreter and checkout,
+// or skips the test.
 func compatPythonEnvironment(t *testing.T) compatPython {
 	t.Helper()
 	python := os.Getenv(compatPythonEnv)
 	if python == "" {
 		t.Skipf("set %s to the Python bot's interpreter to run the Python checks", compatPythonEnv)
 	}
-	repo, err := filepath.Abs(filepath.Join("..", ".."))
+	checkout := os.Getenv(compatRepoEnv)
+	if checkout == "" {
+		t.Skipf("set %s to a checkout of the Python bot to run the Python checks", compatRepoEnv)
+	}
+	repo, err := filepath.Abs(checkout)
 	if err != nil {
 		t.Fatal(err)
 	}
