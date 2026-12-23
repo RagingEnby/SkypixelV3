@@ -566,7 +566,7 @@ func showRankname(ctx context.Context, t *Tracker, embed *discordgo.MessageEmbed
 
 func addCreatedAt(_ context.Context, _ *Tracker, embed *discordgo.MessageEmbed, info *auctionInfo) (*string, error) {
 	timestamp := strconv.FormatInt(info.timestamp, 10)
-	addField(embed, "Created At", "<t:"+timestamp+">\n-# <t:"+timestamp+":R>")
+	addField(embed, "Creation Date", "<t:"+timestamp+">\n-# <t:"+timestamp+":R>")
 	return nil, nil
 }
 

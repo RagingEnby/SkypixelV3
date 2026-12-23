@@ -97,9 +97,16 @@ func (c alertCase) run(t *testing.T) (*fixture, []store.Alert) {
 }
 
 // pythonEmbed returns a Python embed dict as Go writes it. disnake writes a
-// color of 0, which discordgo leaves out; Discord shows both the same way.
+// color of 0, which discordgo leaves out; Discord shows both the same way. Go
+// names Python's Created At field Creation Date.
 func pythonEmbed(embed any) any {
 	out := unordered(embed).(map[string]any)
+	fields, _ := out["fields"].([]any)
+	for _, value := range fields {
+		if field := value.(map[string]any); field["name"] == "Created At" {
+			field["name"] = "Creation Date"
+		}
+	}
 	if color, ok := out["color"]; ok && color == 0 {
 		delete(out, "color")
 	}
