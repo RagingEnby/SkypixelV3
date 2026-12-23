@@ -154,6 +154,9 @@ type Tracker struct {
 	// saveMu makes each cursor save compare and write as one step.
 	saveMu sync.Mutex
 
+	// seen are the auctions the active scan has already handled, or nil.
+	// Only the active scan uses it.
+	seen *seenAuctions
 	// sweep is the unfinished check of the newest snapshot for new bids, or
 	// nil. The active scan sets it, and Poll runs it after the scans.
 	sweep *bidSweep
@@ -439,6 +442,10 @@ func (t *Tracker) scanActive(ctx context.Context) (time.Duration, error) {
 		if err := t.scanActivePages(ctx, first, cursor); err != nil {
 			return 0, err
 		}
+	} else if t.seen == nil && first.LastUpdated == cursor {
+		// The first poll after a start found no new snapshot. This is the
+		// one that the next scan continues from.
+		t.seen = t.seen.next([]*Page{first})
 	}
 	active, _ := t.Cursors()
 	return t.nextDelay(activeScanner, active, changed), nil
@@ -449,20 +456,21 @@ func (t *Tracker) scanActivePages(ctx context.Context, first *Page, cursor int64
 	if err != nil {
 		return err
 	}
+	cutoff := t.seen.cutoff(cursor)
 	var kept []*auction
 	var fresh []bool
 	for _, page := range pages {
 		count := 0
 		for _, record := range page.auctions {
-			updated := record.lastUpdated
-			if !updated.present {
-				updated = record.start
-			}
-			changedAt, err := asNumber(updated.or(0), "last_updated")
+			changedAt, err := asNumber(record.changedAt(), "last_updated")
 			if err != nil {
 				return err
 			}
-			if !changedAt.atLeast(cursor) {
+			if !changedAt.atLeast(cutoff) {
+				continue
+			}
+			known, same := t.seen.check(record, changedAt)
+			if same {
 				continue
 			}
 			start, err := asNumber(record.start.or(0), "start")
@@ -470,7 +478,7 @@ func (t *Tracker) scanActivePages(ctx context.Context, first *Page, cursor int64
 				return err
 			}
 			kept = append(kept, record)
-			fresh = append(fresh, start.atLeast(cursor))
+			fresh = append(fresh, !known && start.atLeast(cutoff))
 			count++
 		}
 		t.logger.Debug(fmt.Sprintf("got %d auctions", count))
@@ -496,6 +504,7 @@ func (t *Tracker) scanActivePages(ctx context.Context, first *Page, cursor int64
 		t.mu.Unlock()
 		return err
 	}
+	t.seen = t.seen.next(pages)
 	t.sweep = &bidSweep{snapshot: first.LastUpdated, total: first.pageCount(), pages: pages, next: len(pages)}
 	t.logger.Debug("processed auctions")
 	return nil

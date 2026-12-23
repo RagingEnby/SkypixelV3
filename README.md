@@ -50,6 +50,8 @@ The Go bot saves active and ended auction uploads in SQLite files under `storage
 
 Alerts for auctions, but not for BINs, have a Current Bid field that the Go bot edits as bids come in. It keeps the highest bids and the message IDs in `skypixel.db`, in two tables that the Python bot ignores. Bids come from the pages each scan reads. If those pages do not cover every change since the last check, the bot reads more pages and stops a second before the next scan is due. After a restart it reads until it has found every auction it follows, except those that ended over ten minutes ago. It forgets an auction an hour after the auction ends, or a week after if an edit still fails, for example in an archived thread. It forgets nothing while an alert waits to be sent. If an auction ends while the bot is down for more than a minute, its alert keeps the last bid the bot saw, because the API no longer lists the auction.
 
+Each scan also looks a minute further back than the last snapshot, because the API lists many new auctions a snapshot late. It takes only auctions that it has not handled yet. The Python bot skips these. The first scan after a restart does too.
+
 Checks:
 ```sh
 gofmt -l .

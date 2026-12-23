@@ -73,6 +73,7 @@ func (f field) or(fallback any) any {
 // auctions a scan keeps.
 type auction struct {
 	raw         []byte
+	uuid        field
 	start       field
 	lastUpdated field
 	timestamp   field
@@ -101,6 +102,7 @@ func (a *auction) decode() error {
 // them.
 func newAuction(doc bson.D) *auction {
 	a := &auction{doc: doc}
+	a.uuid.value, a.uuid.present = lookup(doc, "uuid")
 	a.start.value, a.start.present = lookup(doc, "start")
 	a.lastUpdated.value, a.lastUpdated.present = lookup(doc, "last_updated")
 	a.timestamp.value, a.timestamp.present = lookup(doc, "timestamp")
@@ -208,6 +210,8 @@ func (p *jsonParser) skimAuction() (*auction, error) {
 	err := p.each(func(key []byte) error {
 		var target *field
 		switch string(key) {
+		case "uuid":
+			target = &record.uuid
 		case "start":
 			target = &record.start
 		case "last_updated":
