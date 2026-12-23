@@ -144,7 +144,8 @@ func TestAlertsMatchPython(t *testing.T) {
 					t.Fatalf("alert %d has %d embeds, want %d", i, len(alert.Embeds), len(wantEmbeds))
 				}
 				for j, embed := range alert.Embeds {
-					got, expected := embedJSON(t, embed), pythonEmbed(wantEmbeds[j])
+					// No recorded auction has a bid.
+					got, expected := takeCurrentBid(t, embedJSON(t, embed), "No bids"), pythonEmbed(wantEmbeds[j])
 					if !deepEqual(got, expected) {
 						gotJSON, _ := json.Marshal(got)
 						wantJSON, _ := json.Marshal(expected)
@@ -258,7 +259,7 @@ func TestEachAlertSendsTheRecordedEmbedAndDestination(t *testing.T) {
 				if len(alert.Embeds) != 1 {
 					t.Fatalf("alert has %d embeds, want 1", len(alert.Embeds))
 				}
-				got = append(got, fixtureAlert(alert, embedJSON(t, alert.Embeds[0])))
+				got = append(got, fixtureAlert(alert, takeCurrentBid(t, embedJSON(t, alert.Embeds[0]), "No bids")))
 			}
 			for _, sent := range want {
 				recorded := unordered(sent).(map[string]any)

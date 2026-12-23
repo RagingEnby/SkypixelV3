@@ -18,6 +18,7 @@ import (
 	"go.mongodb.org/mongo-driver/v2/bson"
 
 	"github.com/RagingEnby/SkypixelV3/internal/catalog"
+	"github.com/RagingEnby/SkypixelV3/internal/embeds"
 	"github.com/RagingEnby/SkypixelV3/internal/httpx"
 	"github.com/RagingEnby/SkypixelV3/internal/logging/logtest"
 	"github.com/RagingEnby/SkypixelV3/internal/mojang"
@@ -433,6 +434,37 @@ func embedJSON(t testing.TB, embed any) any {
 		t.Fatal(err)
 	}
 	return unordered(mustJSON(t, string(data)))
+}
+
+// takeCurrentBid removes the Current Bid field from an embed, so the rest can
+// be compared with the Python embed, which has no such field. It checks that
+// the field is there for an auction and not for a BIN, and what it shows.
+func takeCurrentBid(t testing.TB, embed any, want string) any {
+	t.Helper()
+	fields, _ := embed.(map[string]any)["fields"].([]any)
+	auction, found := false, false
+	var rest []any
+	for _, value := range fields {
+		field := value.(map[string]any)
+		switch field["name"] {
+		case "Auction End":
+			auction = true
+		case embeds.CurrentBidField:
+			found = true
+			if field["value"] != want || field["inline"] != true {
+				t.Errorf("Current Bid field = %v, want %q", field, want)
+			}
+			continue
+		}
+		rest = append(rest, value)
+	}
+	if auction != found {
+		t.Errorf("auction embed = %v, has a Current Bid field = %v", auction, found)
+	}
+	if found {
+		embed.(map[string]any)["fields"] = rest
+	}
+	return embed
 }
 
 func get(doc bson.D, key string) any {

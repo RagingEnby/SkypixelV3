@@ -35,6 +35,8 @@ type Discord struct {
 	fetch    func(id int64) (*discordgo.Channel, error)
 	edit     func(id int64, edit *discordgo.ChannelEdit) (*discordgo.Channel, error)
 	send     func(channelID int64, message *discordgo.MessageSend) (*discordgo.Message, error)
+	editMsg  func(edit *discordgo.MessageEdit) error
+	edits    []*discordgo.MessageEdit
 	sent     []Sent
 	attempts []Sent
 	fetched  []int64
@@ -245,6 +247,37 @@ func (d *Discord) SendMessage(_ context.Context, channelID int64, message *disco
 	result.ChannelID = strconv.FormatInt(channelID, 10)
 	d.sent = append(d.sent, Sent{ChannelID: channelID, Message: message})
 	return result, nil
+}
+
+// OnEditMessage sets the message edit behavior. By default an edit succeeds.
+func (d *Discord) OnEditMessage(edit func(edit *discordgo.MessageEdit) error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.editMsg = edit
+}
+
+// EditMessage runs the message edit behavior and records the edit when it
+// succeeds.
+func (d *Discord) EditMessage(_ context.Context, edit *discordgo.MessageEdit) (*discordgo.Message, error) {
+	d.mu.Lock()
+	onEdit := d.editMsg
+	d.mu.Unlock()
+	if onEdit != nil {
+		if err := onEdit(edit); err != nil {
+			return nil, err
+		}
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.edits = append(d.edits, edit)
+	return &discordgo.Message{ID: edit.ID, ChannelID: edit.Channel}, nil
+}
+
+// EditedMessages returns the message edits that succeeded.
+func (d *Discord) EditedMessages() []*discordgo.MessageEdit {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return append([]*discordgo.MessageEdit(nil), d.edits...)
 }
 
 // Sent returns the messages that were sent.

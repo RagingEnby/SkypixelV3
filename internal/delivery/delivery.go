@@ -31,6 +31,9 @@ const MutedFile string = "muted"
 // ErrMuted tells the outbox no delivery was attempted.
 var ErrMuted = errors.New("Discord output is muted")
 
+// ErrMessageGone means the message to edit, or its channel, was deleted.
+var ErrMessageGone = errors.New("the Discord message no longer exists")
+
 // Discord is the part of the Discord client that channel sends use.
 // SessionDiscord adapts a discordgo session.
 type Discord interface {
@@ -42,6 +45,9 @@ type Discord interface {
 	EditChannel(ctx context.Context, id int64, edit *discordgo.ChannelEdit) (*discordgo.Channel, error)
 	// SendMessage posts a message in a channel or thread.
 	SendMessage(ctx context.Context, channelID int64, message *discordgo.MessageSend) (*discordgo.Message, error)
+	// EditMessage edits one of the bot's messages. Parts of the message that
+	// edit leaves out, such as its text and files, stay as they are.
+	EditMessage(ctx context.Context, edit *discordgo.MessageEdit) (*discordgo.Message, error)
 }
 
 // SessionDiscord is the Discord interface on top of a discordgo session.
@@ -83,6 +89,27 @@ func (s SessionDiscord) EditChannel(ctx context.Context, id int64, edit *discord
 // SendMessage posts a message over REST.
 func (s SessionDiscord) SendMessage(ctx context.Context, channelID int64, message *discordgo.MessageSend) (*discordgo.Message, error) {
 	return s.Session.ChannelMessageSendComplex(strconv.FormatInt(channelID, 10), message, discordgo.WithContext(ctx))
+}
+
+// EditMessage edits a message over REST. A rate limit comes back as a
+// *discordgo.RateLimitError at once, whether Discord answers with it or
+// discordgo already knows of it. discordgo would sleep it out, even past ctx,
+// and Discord's limit on messages older than an hour can be long.
+func (s SessionDiscord) EditMessage(ctx context.Context, edit *discordgo.MessageEdit) (*discordgo.Message, error) {
+	// ChannelMessageEditComplex uses this bucket. Sends have another one.
+	endpoint := discordgo.EndpointChannelMessage(edit.Channel, "")
+	bucket := s.Session.Ratelimiter.GetBucket(endpoint)
+	bucket.Lock()
+	wait := s.Session.Ratelimiter.GetWaitTime(bucket, 1)
+	bucket.Unlock()
+	if wait > 0 {
+		return nil, &discordgo.RateLimitError{RateLimit: &discordgo.RateLimit{
+			TooManyRequests: &discordgo.TooManyRequests{RetryAfter: wait}, URL: endpoint,
+		}}
+	}
+	// A retry after a 502 could sleep in the bucket too. The caller retries.
+	return s.Session.ChannelMessageEditComplex(edit, discordgo.WithContext(ctx),
+		discordgo.WithRetryOnRatelimit(false), discordgo.WithRestRetries(0))
 }
 
 // PermanentError means Discord permanently rejected a channel send. Python
@@ -295,6 +322,25 @@ func (d *Deliverer) SendToChannel(ctx context.Context, channelID int64, opts Sen
 	}
 	d.logger.Error(fmt.Sprintf("Cannot send to channel %d or thread %s.", channelID, ThreadText(threadID)), "error", err)
 	return nil, nil
+}
+
+// EditEmbeds replaces the embeds of a message the bot sent. channelID is the
+// thread's ID for a message in a thread. Unlike a send, it does not reopen an
+// archived thread; Discord rejects the edit until the thread is open again.
+func (d *Deliverer) EditEmbeds(ctx context.Context, channelID, messageID int64, list []*discordgo.MessageEmbed) error {
+	if d.Muted() {
+		return ErrMuted
+	}
+	edit := discordgo.NewMessageEdit(strconv.FormatInt(channelID, 10), strconv.FormatInt(messageID, 10))
+	_, err := d.discord.EditMessage(ctx, edit.SetEmbeds(embeds.FitAll(list)))
+	var restErr *discordgo.RESTError
+	if errors.As(err, &restErr) {
+		if restErr.Response != nil && restErr.Response.StatusCode == http.StatusNotFound {
+			return ErrMessageGone
+		}
+		return errors.New(HTTPErrorText(restErr))
+	}
+	return err
 }
 
 // cachedThread returns a cached thread anywhere in the parent's server, like

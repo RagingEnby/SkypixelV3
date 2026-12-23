@@ -91,6 +91,9 @@ type Alert struct {
 	// Content is nil for no text. An empty string is saved as "".
 	Content *string
 	Embeds  []*discordgo.MessageEmbed
+	// Auction, when set, keeps the Current Bid field of the sent message up
+	// to date.
+	Auction *AuctionBid
 }
 
 // Payload returns the text saved in the outbox payload column.
@@ -106,20 +109,21 @@ func (a Alert) Payload() ([]byte, error) {
 		trimNewline(&buf)
 		embeds = append(embeds, buf.Bytes())
 	}
-	return encodePayload(a.Content, embeds, a.ImagePNG)
+	return encodePayload(payload{Content: a.Content, Embeds: embeds, ImagePNG: a.ImagePNG, Auction: a.Auction})
 }
 
 type payload struct {
 	ImagePNG []byte            `json:"image_png,omitempty"`
 	Content  *string           `json:"content"`
 	Embeds   []json.RawMessage `json:"embeds"`
+	Auction  *AuctionBid       `json:"auction,omitempty"`
 }
 
-func encodePayload(content *string, embeds []json.RawMessage, png []byte) ([]byte, error) {
-	if embeds == nil {
-		embeds = []json.RawMessage{}
+func encodePayload(message payload) ([]byte, error) {
+	if message.Embeds == nil {
+		message.Embeds = []json.RawMessage{}
 	}
-	return EncodePythonJSON(payload{Content: content, Embeds: embeds, ImagePNG: png}, 0)
+	return EncodePythonJSON(message, 0)
 }
 
 // PendingAlert is an unsent alert read back from the outbox. Embeds stay as
@@ -131,6 +135,7 @@ type PendingAlert struct {
 	ThreadID  int64
 	Content   *string
 	Embeds    []json.RawMessage
+	Auction   *AuctionBid
 	Attempts  int
 	CreatedAt float64
 }
@@ -159,6 +164,7 @@ type DB struct {
 	sql     *sql.DB
 	writeMu sync.Mutex
 	saved   chan struct{}
+	bids    chan struct{}
 	logger  *slog.Logger
 	hook    atomic.Pointer[WriteHook]
 }
@@ -188,6 +194,7 @@ func Open(ctx context.Context, path string, legacyDir string, logger *slog.Logge
 		path:   path,
 		sql:    sqlDB,
 		saved:  make(chan struct{}, 1),
+		bids:   make(chan struct{}, 1),
 		logger: logger,
 	}
 	if err := db.init(ctx, legacyDir); err != nil {
@@ -207,9 +214,11 @@ func (db *DB) init(ctx context.Context, legacyDir string) error {
 		return err
 	}
 	if version == 0 {
-		return db.create(ctx, legacyDir)
+		if err := db.create(ctx, legacyDir); err != nil {
+			return err
+		}
 	}
-	return nil
+	return db.write(ctx, createAuctionTables)
 }
 
 type queryer interface {
@@ -344,7 +353,7 @@ func importLegacy(ctx context.Context, tx *sql.Tx, dir string) ([]string, []stri
 				skipped++
 				continue
 			}
-			body, err := encodePayload(message.content, message.embeds, nil)
+			body, err := encodePayload(payload{Content: message.content, Embeds: message.embeds})
 			if err != nil {
 				return nil, nil, fmt.Errorf("import %s: %w", path, err)
 			}
@@ -592,6 +601,11 @@ func (db *DB) Commit(ctx context.Context, tracker string, state any, alerts []Al
 			if _, err := statement.ExecContext(ctx, tracker, alert.ChannelID, nullableID(alert.ThreadID), payloads[i], now, now); err != nil {
 				return fmt.Errorf("save %s alerts: %w", tracker, err)
 			}
+			if alert.Auction != nil {
+				if err := followAuction(ctx, tx, *alert.Auction); err != nil {
+					return err
+				}
+			}
 		}
 		return nil
 	})
@@ -677,6 +691,7 @@ func (db *DB) readDueAlerts(ctx context.Context, now float64) ([]PendingAlert, [
 		alert.Content = message.Content
 		alert.Embeds = message.Embeds
 		alert.ImagePNG = message.ImagePNG
+		alert.Auction = message.Auction
 		alerts = append(alerts, alert)
 	}
 	if err := rows.Err(); err != nil {

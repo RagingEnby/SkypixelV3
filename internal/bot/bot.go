@@ -191,6 +191,7 @@ type Bot struct {
 	Session       *discordgo.Session
 	DB            *store.DB
 	Outbox        *outbox.Outbox
+	BidEditor     *outbox.BidEditor
 	Delivery      *delivery.Deliverer
 	Services      *Services
 	Settings      config.Settings
@@ -312,6 +313,7 @@ func New(ctx context.Context, opts Options) (*Bot, error) {
 		Session:        session,
 		DB:             db,
 		Outbox:         outbox.New(db, deliverer, root),
+		BidEditor:      outbox.NewBidEditor(db, deliverer, root),
 		Delivery:       deliverer,
 		Services:       services,
 		Settings:       opts.Settings,
@@ -580,8 +582,8 @@ func (b *Bot) dispatchReady() {
 	}
 }
 
-// startOutbox starts the alert sender unless it is running or the bot is
-// closed.
+// startOutbox starts the alert sender and the bid editor unless they are
+// running or the bot is closed.
 func (b *Bot) startOutbox() {
 	b.outboxMu.Lock()
 	defer b.outboxMu.Unlock()
@@ -600,7 +602,10 @@ func (b *Bot) startOutbox() {
 	b.outboxCancel, b.outboxDone = cancel, done
 	go func() {
 		defer close(done)
+		var editor sync.WaitGroup
+		editor.Go(func() { b.BidEditor.Run(ctx) })
 		b.Outbox.Run(ctx)
+		editor.Wait()
 	}()
 }
 

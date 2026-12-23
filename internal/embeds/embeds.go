@@ -15,6 +15,7 @@ import (
 	"github.com/bwmarrin/discordgo"
 
 	"github.com/RagingEnby/SkypixelV3/internal/constants"
+	"github.com/RagingEnby/SkypixelV3/internal/format"
 	"github.com/RagingEnby/SkypixelV3/internal/store"
 	"github.com/RagingEnby/SkypixelV3/internal/subscriptions"
 )
@@ -34,6 +35,19 @@ const (
 
 // ErrorColor is constants.COLOR_CODES["c"], the red of error embeds.
 const ErrorColor int = 0xFF5555
+
+// CurrentBidField names the auction alert field that is edited as bids come
+// in.
+const CurrentBidField string = "Current Bid"
+
+// CurrentBid returns the text of the Current Bid field. 0 means nobody has
+// bid.
+func CurrentBid(bid int64) string {
+	if bid <= 0 {
+		return "No bids"
+	}
+	return format.Numerize(bid)
+}
 
 // MakeError returns a red error embed with a credit footer. The arguments
 // are joined with newlines into the description.

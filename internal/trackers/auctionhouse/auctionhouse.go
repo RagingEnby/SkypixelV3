@@ -123,6 +123,7 @@ type Tracker struct {
 	// without an item database. Tests replace it.
 	twins   func(ctx context.Context, itemUUID, code string) ([]mongostore.SeymourPiece, error)
 	cursors *store.State[json.RawMessage]
+	db      *store.DB
 	catalog *catalog.Catalog
 	players Players
 	ranks   Ranks
@@ -152,6 +153,16 @@ type Tracker struct {
 	lateEnded  int
 	// saveMu makes each cursor save compare and write as one step.
 	saveMu sync.Mutex
+
+	// sweep is the unfinished check of the newest snapshot for new bids, or
+	// nil. The active scan sets it, and Poll runs it after the scans.
+	sweep *bidSweep
+	// finals are the prices of ended auctions that are not saved yet. The
+	// ended scan adds them, and Poll saves them after the scans.
+	finals []store.AuctionBid
+	// bidsChecked is the time, in milliseconds, up to which every bid on a
+	// followed auction is saved. 0 means nothing was checked yet.
+	bidsChecked int64
 }
 
 // New loads the saved scan cursors. A cursor older than MaxCursorAge, or one
@@ -201,6 +212,7 @@ func New(ctx context.Context, deps Deps) (*Tracker, error) {
 	}
 	t := &Tracker{
 		cursors:         cursors,
+		db:              deps.DB,
 		catalog:         deps.Catalog,
 		players:         deps.Players,
 		ranks:           deps.Ranks,
@@ -299,6 +311,12 @@ func (t *Tracker) Poll(ctx context.Context) (time.Duration, error) {
 		endedDelay, endedErr = t.scanEnded(ctx)
 	})
 	wg.Wait()
+	// Save these before the uploads, which can take long while MongoDB is
+	// down. A shutdown then would lose them, because the API lists ended
+	// auctions for only a minute.
+	if err := safego.Call(func() error { return t.saveFinals(ctx) }); err != nil && ctx.Err() == nil {
+		t.logger.Warn("Cannot save the final bids of ended auctions.", "error", err)
+	}
 	if err := t.uploadQueue(ctx); err != nil {
 		if ctx.Err() != nil {
 			return 0, ctx.Err()
@@ -313,15 +331,22 @@ func (t *Tracker) Poll(ctx context.Context) (time.Duration, error) {
 		}
 		t.logger.Error("Cannot save the auction scan cursors.", "error", err)
 	}
-	if activeErr != nil {
-		return 0, activeErr
-	}
-	if endedErr != nil {
+	if activeErr != nil || endedErr != nil {
+		// The runner waits its own interval after an error, so read no pages.
+		t.checkBids(ctx, 0)
+		if activeErr != nil {
+			return 0, activeErr
+		}
 		return 0, endedErr
 	}
+	// The bid check uses the wait before the next scan, and gives back what
+	// is left of it.
+	delay, started := min(activeDelay, endedDelay), t.now()
+	t.checkBids(ctx, delay-sweepHeadroom)
+	delay -= t.now().Sub(started)
 	// The runner waits at least a second, as Python's max(delay, 1.0) did.
 	// Return that here too, because a zero delay means the default interval.
-	return max(min(activeDelay, endedDelay), time.Second), nil
+	return max(delay, time.Second), nil
 }
 
 // saveCursors saves the scan cursors, and in the same transaction any new
@@ -471,6 +496,7 @@ func (t *Tracker) scanActivePages(ctx context.Context, first *Page, cursor int64
 		t.mu.Unlock()
 		return err
 	}
+	t.sweep = &bidSweep{snapshot: first.LastUpdated, total: first.pageCount(), pages: pages, next: len(pages)}
 	t.logger.Debug("processed auctions")
 	return nil
 }
@@ -491,6 +517,13 @@ func (t *Tracker) scanEnded(ctx context.Context) (time.Duration, error) {
 	if err != nil {
 		return 0, err
 	}
+	// Some sales are listed a snapshot late, so take the final bids from the
+	// whole page and not only from the sales after the cursor.
+	final, err := finalBids(data.auctions)
+	if err != nil {
+		return 0, err
+	}
+	t.finals = append(t.finals, final...)
 	t.mu.Lock()
 	if t.lastEnded == 0 {
 		t.lastEnded = data.LastUpdated

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"strconv"
 	"sync"
 	"time"
 
@@ -84,7 +85,14 @@ type Outbox struct {
 	// sentMu guards sent.
 	sentMu sync.Mutex
 	// sent holds messages Discord accepted whose sent mark failed to save.
-	sent map[int64]float64
+	sent map[int64]sentMark
+}
+
+// sentMark is what marking an alert sent saves.
+type sentMark struct {
+	at float64
+	// auction is the posted message of an alert that shows a bid.
+	auction *store.AuctionMessage
 }
 
 // New returns an outbox with the Python timings.
@@ -102,7 +110,7 @@ func New(db *store.DB, sender Sender, logger *slog.Logger) *Outbox {
 		db:            db,
 		sender:        sender,
 		logger:        logging.Named(logger, LoggerName),
-		sent:          map[int64]float64{},
+		sent:          map[int64]sentMark{},
 	}
 }
 
@@ -158,13 +166,41 @@ func (o *Outbox) Flush(ctx context.Context, dueOnly bool) error {
 func (o *Outbox) retrySentMarks(ctx context.Context) error {
 	o.sentMu.Lock()
 	defer o.sentMu.Unlock()
-	for id, sentAt := range o.sent {
-		if err := o.db.MarkSent(ctx, id, sentAt); err != nil {
+	for id, mark := range o.sent {
+		if err := o.markSent(ctx, id, mark); err != nil {
 			return err
 		}
 		delete(o.sent, id)
 	}
 	return nil
+}
+
+func (o *Outbox) markSent(ctx context.Context, id int64, mark sentMark) error {
+	if mark.auction != nil {
+		return o.db.MarkAuctionSent(ctx, id, mark.at, *mark.auction)
+	}
+	return o.db.MarkSent(ctx, id, mark.at)
+}
+
+// auctionMessage returns the record that later bids are edited into, or nil
+// when the alert does not show a bid.
+func (o *Outbox) auctionMessage(row store.PendingAlert, sent *discordgo.Message) *store.AuctionMessage {
+	if row.Auction == nil {
+		return nil
+	}
+	messageID, idErr := strconv.ParseInt(sent.ID, 10, 64)
+	channelID, channelErr := strconv.ParseInt(sent.ChannelID, 10, 64)
+	if err := errors.Join(idErr, channelErr); err != nil {
+		o.logger.Error(fmt.Sprintf("Cannot follow the bids of auction %s.", row.Auction.AuctionID), "error", err)
+		return nil
+	}
+	return &store.AuctionMessage{
+		MessageID: messageID,
+		ChannelID: channelID,
+		AuctionID: row.Auction.AuctionID,
+		Shown:     row.Auction.Bid,
+		Embeds:    row.Embeds,
+	}
 }
 
 func (o *Outbox) deliverAll(ctx context.Context, rows []store.PendingAlert) error {
@@ -203,10 +239,11 @@ func (o *Outbox) deliver(ctx context.Context, row store.PendingAlert) error {
 	attempts := row.Attempts + 1
 	switch {
 	case result != nil:
+		mark := sentMark{at: now, auction: o.auctionMessage(row, result)}
 		o.sentMu.Lock()
-		o.sent[row.ID] = now
+		o.sent[row.ID] = mark
 		o.sentMu.Unlock()
-		if err := o.db.MarkSent(ctx, row.ID, now); err != nil {
+		if err := o.markSent(ctx, row.ID, mark); err != nil {
 			return err
 		}
 		o.sentMu.Lock()

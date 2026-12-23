@@ -431,6 +431,7 @@ func (t *Tracker) makeAuctionEmbed(ctx context.Context, record bson.D, item nbt.
 	}
 	addField(embed, fieldName, shown)
 	if !truthy(bin) {
+		addField(embed, embeds.CurrentBidField, embeds.CurrentBid(wholeField(record, "highest_bid_amount")))
 		end, err := auctionNumber(record, "end")
 		if err != nil {
 			return nil, err
@@ -716,6 +717,11 @@ func (t *Tracker) buildAlerts(ctx context.Context, r *rule, info *auctionInfo) (
 	if r.thread != nil {
 		if parent, thread, ok := r.thread(info); ok {
 			alerts = append(alerts, embeds.MakeAlert(parent, content, thread, embed))
+		}
+	}
+	if bid, ok := auctionBid(info.auction); ok {
+		for i := range alerts {
+			alerts[i].Auction = &bid
 		}
 	}
 	return alerts, nil

@@ -17,6 +17,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 
+	"github.com/RagingEnby/SkypixelV3/internal/format"
 	"github.com/RagingEnby/SkypixelV3/internal/nbt"
 )
 
@@ -218,6 +219,24 @@ func TestScanMatchesPythonOnRealisticPage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Python has no Current Bid field, so its text comes from the page.
+	page, err := ParsePage(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shownBids := map[string]string{}
+	for _, record := range page.auctions {
+		fields, err := record.bidFields()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if bid, ok := auctionBid(fields); ok {
+			shownBids[bid.AuctionID] = "No bids"
+			if bid.Bid > 0 {
+				shownBids[bid.AuctionID] = format.Numerize(bid.Bid)
+			}
+		}
+	}
 	wantAlerts := get(want, "alerts").(bson.A)
 	if len(due) != len(wantAlerts) {
 		t.Fatalf("saved %d alerts, Python saved %d", len(due), len(wantAlerts))
@@ -240,7 +259,11 @@ func TestScanMatchesPythonOnRealisticPage(t *testing.T) {
 			t.Fatalf("alert %d has %d embeds, want %d", i, len(alert.Embeds), len(embeds))
 		}
 		for j, embed := range alert.Embeds {
-			got, wantEmbed := embedJSON(t, embed), pythonEmbed(embeds[j])
+			var bid string
+			if alert.Auction != nil {
+				bid = shownBids[alert.Auction.AuctionID]
+			}
+			got, wantEmbed := takeCurrentBid(t, embedJSON(t, embed), bid), pythonEmbed(embeds[j])
 			if !deepEqual(got, wantEmbed) {
 				gotJSON, _ := json.Marshal(got)
 				wantJSON, _ := json.Marshal(wantEmbed)
