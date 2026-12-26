@@ -179,11 +179,7 @@ class ItemDBCog(commands.Cog):
                     "No Cake Souls were found with this description.",
                 )
             )
-        embed = embed_utils.add_footer(
-            disnake.Embed(
-                title="Soul Search Output", color=constants.DEFAULT_EMBED_COLOR
-            )
-        )
+        embed = embed_utils.make_embed("Soul Search Output")
         embed.set_thumbnail(embed_utils.get_item_image("CAKE_SOUL"))
         # Show the most common rank first.
         for rank, count in sorted(

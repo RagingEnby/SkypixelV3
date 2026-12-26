@@ -1,10 +1,9 @@
 import logging
 from typing import TYPE_CHECKING
 
-import disnake
 from mcstatus.responses import JavaStatusResponse
 
-from skypixel import alerts, constants, embed_utils, formatting, subscriptions
+from skypixel import alerts, embed_utils, formatting, subscriptions
 from skypixel.clients import minecraft
 from skypixel.storage.database import Alert, TrackerState
 from skypixel.trackers.base import PollingCog
@@ -46,11 +45,7 @@ class AlphaTrackerCog(PollingCog):
         self, before: dict[str, AlphaValue], after: dict[str, AlphaValue]
     ) -> list[Alert]:
         diff = [k for k, v in after.items() if v != before.get(k)]
-        embed = embed_utils.add_footer(
-            disnake.Embed(
-                title="Alpha Status Updated!", color=constants.DEFAULT_EMBED_COLOR
-            )
-        )
+        embed = embed_utils.make_embed("Alpha Status Updated!")
         for key in diff:
             old, new = before.get(key), after[key]
             if isinstance(old, str) and isinstance(new, str) and "§" in old + new:

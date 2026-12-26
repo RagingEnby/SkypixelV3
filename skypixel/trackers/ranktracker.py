@@ -244,11 +244,8 @@ def format_rank(rank: str) -> str:
 
 
 def make_embed(uuid: str, name: str, rank: str, title: str) -> disnake.Embed:
-    embed = embed_utils.add_footer(
-        disnake.Embed(
-            title=title,
-            color=constants.RANK_COLORS.get(rank, constants.DEFAULT_EMBED_COLOR),
-        )
+    embed = embed_utils.make_embed(
+        title, color=constants.RANK_COLORS.get(rank, constants.DEFAULT_EMBED_COLOR)
     )
     return embed.set_author(
         name=f"{format_rank(rank)} {name}",
@@ -385,11 +382,9 @@ class RankTrackerCog(PollingCog):
                 f"No player named [{player}](https://namemc.com/search?q={player.lower()}) was found. Please check your spelling and try again.",
             )
         unformatted = formatting.remove_color_codes(rankname)
-        embed = embed_utils.add_footer(
-            disnake.Embed(
-                description=f"Successfully updated `{unformatted}`",
-                color=constants.COLOR_CODES["a"],
-            )
+        embed = embed_utils.make_embed(
+            description=f"Successfully updated `{unformatted}`",
+            color=constants.COLOR_CODES["a"],
         )
         embed.set_image(url=embed_utils.to_mc_text(rankname))
         return await inter.send(embed=embed)
@@ -437,12 +432,9 @@ class RankTrackerCog(PollingCog):
                 "or remove one with /ranks unwatch.",
             )
         await inter.send(
-            embed=embed_utils.add_footer(
-                disnake.Embed(
-                    title="Added To Watchlist",
-                    description=f"Now tracking `{player_obj.name}` for rank changes!",
-                    color=constants.DEFAULT_EMBED_COLOR,
-                )
+            embed=embed_utils.make_embed(
+                "Added To Watchlist",
+                f"Now tracking `{player_obj.name}` for rank changes!",
             )
         )
 
@@ -479,12 +471,8 @@ class RankTrackerCog(PollingCog):
             )
         await self.watch_list.remove_and_save(player_obj.id)
         await inter.send(
-            embed=embed_utils.add_footer(
-                disnake.Embed(
-                    title="Removed From Watchlist",
-                    description=f"No longer tracking `{player_obj.name}`.",
-                    color=constants.DEFAULT_EMBED_COLOR,
-                )
+            embed=embed_utils.make_embed(
+                "Removed From Watchlist", f"No longer tracking `{player_obj.name}`."
             )
         )
 
@@ -499,12 +487,9 @@ class RankTrackerCog(PollingCog):
             else:
                 lines.append(f"`{uuid}`")
         await inter.send(
-            embed=embed_utils.add_footer(
-                disnake.Embed(
-                    title=f"Watchlist ({len(lines)}/{WATCH_LIST_LIMIT})",
-                    description="\n".join(lines) or "Nobody is being watched.",
-                    color=constants.DEFAULT_EMBED_COLOR,
-                )
+            embed=embed_utils.make_embed(
+                f"Watchlist ({len(lines)}/{WATCH_LIST_LIMIT})",
+                "\n".join(lines) or "Nobody is being watched.",
             )
         )
 
@@ -514,17 +499,14 @@ class RankTrackerCog(PollingCog):
     async def counts(self, inter: disnake.AppCmdInter[disnake.Client]) -> None:
         counts = await get_rank_counts()
         counts.pop("normal", None)
-        embed = embed_utils.add_footer(
-            disnake.Embed(
-                title="Rank Counts",
-                description="\n".join(
-                    [
-                        f"**{format_rank(rank)}:** `{count:,}`"
-                        for rank, count in counts.items()
-                    ]
-                ),
-                color=constants.DEFAULT_EMBED_COLOR,
-            )
+        embed = embed_utils.make_embed(
+            "Rank Counts",
+            "\n".join(
+                [
+                    f"**{format_rank(rank)}:** `{count:,}`"
+                    for rank, count in counts.items()
+                ]
+            ),
         )
         return await inter.send(embed=embed)
 

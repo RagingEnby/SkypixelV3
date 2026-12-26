@@ -1,9 +1,7 @@
 import logging
 from typing import TYPE_CHECKING
 
-import disnake
-
-from skypixel import alerts, constants, embed_utils, subscriptions
+from skypixel import alerts, embed_utils, subscriptions
 from skypixel.clients import http
 from skypixel.storage.database import Alert, TrackerState
 from skypixel.trackers.base import PollingCog
@@ -35,12 +33,8 @@ class VersionTrackerCog(PollingCog):
             logger.warning("The saved SkyBlock version is empty.")
 
     def on_version_change(self, before: str, after: str) -> list[Alert]:
-        embed = embed_utils.add_footer(
-            disnake.Embed(
-                title="SkyBlock has updated!",
-                description=f"`{before}` ➡ `{after}`",
-                color=constants.DEFAULT_EMBED_COLOR,
-            )
+        embed = embed_utils.make_embed(
+            "SkyBlock has updated!", f"`{before}` ➡ `{after}`"
         )
         return alerts.broadcast(subscriptions.current().version, embed=embed)
 

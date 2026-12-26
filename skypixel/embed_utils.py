@@ -13,15 +13,25 @@ from skypixel.clients import hypixel
 logger: logging.Logger = logging.getLogger(__name__)
 
 
+def make_embed(
+    title: str | None = None,
+    description: str | None = None,
+    color: int = constants.DEFAULT_EMBED_COLOR,
+) -> disnake.Embed:
+    """Return an embed with one of the bot's credit footers."""
+    return add_footer(disnake.Embed(title=title, description=description, color=color))
+
+
 def make_error(title: str, *args: object) -> disnake.Embed:
     return fit_embed(
-        add_footer(
-            disnake.Embed(
-                title=title,
-                description="\n".join(map(str, args)),
-                color=constants.COLOR_CODES["c"],
-            )
-        )
+        make_embed(title, "\n".join(map(str, args)), constants.COLOR_CODES["c"])
+    )
+
+
+def make_unknown_error() -> disnake.Embed:
+    return make_error(
+        "Unknown Error",
+        "An error occurred while processing your command. Please contact @ragingenby for support.",
     )
 
 
@@ -36,6 +46,13 @@ def truncate(text: str, limit: int) -> str:
     if cut.count("```") % 2:
         return cut + "\u2026```"
     return cut.rstrip("`")
+
+
+def shrink_description(embed: disnake.Embed, max_length: int = 6000) -> None:
+    excess = len(embed) - max_length
+    if excess > 0 and embed.description:
+        limit = max(0, len(embed.description) - excess)
+        embed.description = truncate(embed.description, limit) or None
 
 
 def fit_embed(embed: disnake.Embed, max_length: int = 6000) -> disnake.Embed:
@@ -53,14 +70,6 @@ def fit_embed(embed: disnake.Embed, max_length: int = 6000) -> disnake.Embed:
             value=truncate(field.value or "", 1024),
             inline=bool(field.inline),
         )
-    if embed.author.name:
-        embed.set_author(
-            name=embed.author.name[:256],
-            url=embed.author.url,
-            icon_url=embed.author.icon_url,
-        )
-    if embed.footer.text:
-        embed.set_footer(text=embed.footer.text[:2048], icon_url=embed.footer.icon_url)
     for index in reversed(range(len(embed.fields))):
         excess = len(embed) - max_length
         if excess <= 0:
@@ -76,44 +85,12 @@ def fit_embed(embed: disnake.Embed, max_length: int = 6000) -> disnake.Embed:
             )
         else:
             embed.remove_field(index)
-    if len(embed) > max_length and embed.description:
-        embed.description = (
-            truncate(
-                embed.description,
-                max(0, len(embed.description) - (len(embed) - max_length)),
-            )
-            or None
-        )
-    if len(embed) > max_length and embed.footer.text:
-        text = embed.footer.text[
-            : max(0, len(embed.footer.text) - (len(embed) - max_length))
-        ]
-        if text:
-            embed.set_footer(text=text, icon_url=embed.footer.icon_url)
-        else:
-            embed.remove_footer()
-    if len(embed) > max_length and embed.author.name:
-        name = embed.author.name[
-            : max(0, len(embed.author.name) - (len(embed) - max_length))
-        ]
-        if name:
-            embed.set_author(
-                name=name, url=embed.author.url, icon_url=embed.author.icon_url
-            )
-        else:
-            embed.remove_author()
-    if len(embed) > max_length and embed.title:
-        embed.title = (
-            embed.title[: max(0, len(embed.title) - (len(embed) - max_length))] or None
-        )
+    shrink_description(embed, max_length)
     return embed
 
 
 def fit_embeds(embeds: list[disnake.Embed]) -> list[disnake.Embed]:
-    copies = [
-        fit_embed(disnake.Embed.from_dict(deepcopy(embed.to_dict())))
-        for embed in embeds[:10]
-    ]
+    copies = [fit_embed(deepcopy(embed)) for embed in embeds[:10]]
     total = sum(map(len, copies))
     if total > 6000:
         for embed in copies:

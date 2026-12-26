@@ -2,12 +2,11 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
-import disnake
 from curl_cffi.requests.exceptions import RequestException
 from dns.exception import DNSException
 from mcstatus.responses import JavaStatusResponse
 
-from skypixel import alerts, constants, embed_utils, formatting, subscriptions
+from skypixel import alerts, embed_utils, formatting, subscriptions
 from skypixel.clients import http, minecraft
 from skypixel.storage.database import Alert, TrackerState
 from skypixel.trackers.base import PollingCog
@@ -59,11 +58,7 @@ class MotdTrackerCog(PollingCog):
         self._last_ping: datetime | None = None
 
     def on_motd_update(self, before: list[str], after: list[str]) -> list[Alert]:
-        embed = embed_utils.add_footer(
-            disnake.Embed(
-                title="Hypixel MOTD update!", color=constants.DEFAULT_EMBED_COLOR
-            )
-        )
+        embed = embed_utils.make_embed("Hypixel MOTD update!")
         embed.add_field(
             name="Before", value=formatting.ansi_block(before), inline=False
         )

@@ -1,9 +1,7 @@
 import logging
 from typing import TYPE_CHECKING
 
-import disnake
-
-from skypixel import alerts, constants, embed_utils, subscriptions
+from skypixel import alerts, embed_utils, subscriptions
 from skypixel.clients import http
 from skypixel.storage.database import Alert, TrackerState
 from skypixel.trackers.base import PollingCog
@@ -36,14 +34,11 @@ class ZoneTrackerCog(PollingCog):
 
     def on_new_zone(self, zones: set[str]) -> list[Alert]:
         logger.debug("new zones detected: %s", zones)
-        embed = embed_utils.add_footer(
-            disnake.Embed(
-                title="New SkyBlock Zone Added!",
-                description="New areas/zones have been added to SkyBlock's API.\n```\n{}\n```".format(
-                    "\n".join(zones)
-                ),
-                color=constants.DEFAULT_EMBED_COLOR,
-            )
+        embed = embed_utils.make_embed(
+            "New SkyBlock Zone Added!",
+            "New areas/zones have been added to SkyBlock's API.\n```\n{}\n```".format(
+                "\n".join(zones)
+            ),
         )
         return alerts.broadcast(subscriptions.current().zone, embed=embed)
 

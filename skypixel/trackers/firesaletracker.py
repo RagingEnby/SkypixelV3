@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 import disnake
 
-from skypixel import alerts, constants, embed_utils, subscriptions
+from skypixel import alerts, embed_utils, subscriptions
 from skypixel.clients import http, hypixel
 from skypixel.domain.types import JSON, number_field, text_field
 from skypixel.storage.database import Alert, TrackerState
@@ -61,20 +61,17 @@ class FireSaleTrackerCog(PollingCog):
         price = number_field(sale, "price")
         start = number_field(sale, "start")
         end = number_field(sale, "end")
-        embed = embed_utils.add_footer(
-            disnake.Embed(
-                title="New Fire Sale Added!",
-                description="\n".join(
-                    [
-                        f"**Item:** {item}",
-                        f"**Amount:** `{amount:,}`",
-                        f"**Price:** `{price:,}` gems",
-                        f"**Starts:** <t:{start // 1000}> (<t:{start // 1000}:R>)",
-                        f"**Ends:** <t:{end // 1000}> (<t:{end // 1000}:R>)",
-                    ]
-                ),
-                color=constants.DEFAULT_EMBED_COLOR,
-            )
+        embed = embed_utils.make_embed(
+            "New Fire Sale Added!",
+            "\n".join(
+                [
+                    f"**Item:** {item}",
+                    f"**Amount:** `{amount:,}`",
+                    f"**Price:** `{price:,}` gems",
+                    f"**Starts:** <t:{start // 1000}> (<t:{start // 1000}:R>)",
+                    f"**Ends:** <t:{end // 1000}> (<t:{end // 1000}:R>)",
+                ]
+            ),
         )
         embed.set_thumbnail(url=embed_utils.get_item_image(item_id))
         return embed

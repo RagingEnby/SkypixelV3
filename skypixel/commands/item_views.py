@@ -34,13 +34,9 @@ async def make_item_embed(item: Document) -> disnake.Embed:
         logger.exception("Cannot load the owners of item %s.", item.get("_id"))
         players = {}
 
-    embed = embed_utils.add_footer(
-        disnake.Embed(
-            title=formatting.remove_color_codes(
-                item.get("friendlyName", item["itemId"])
-            ),
-            color=get_item_color(item),
-        )
+    embed = embed_utils.make_embed(
+        formatting.remove_color_codes(item.get("friendlyName", item["itemId"])),
+        color=get_item_color(item),
     )
     embed.set_thumbnail(url=get_item_image(item))
 

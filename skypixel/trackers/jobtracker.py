@@ -3,8 +3,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-import disnake
-
 from skypixel import alerts, constants, embed_utils, subscriptions
 from skypixel.clients import http
 from skypixel.domain.types import JSONInput, text_field
@@ -112,14 +110,10 @@ class JobTrackerCog(PollingCog):
         self.empty_polls: int = 0
 
     def on_job_update(self, job: Job, added: bool) -> list[Alert]:
-        embed = embed_utils.add_footer(
-            disnake.Embed(
-                title="New Job Opening!" if added else "Job Opening Removed!",
-                description=job.to_markdown(),
-                color=constants.COLOR_CODES["a"]
-                if added
-                else constants.COLOR_CODES["c"],
-            )
+        embed = embed_utils.make_embed(
+            "New Job Opening!" if added else "Job Opening Removed!",
+            job.to_markdown(),
+            constants.COLOR_CODES["a"] if added else constants.COLOR_CODES["c"],
         )
         return alerts.broadcast(subscriptions.current().job, embed=embed)
 
