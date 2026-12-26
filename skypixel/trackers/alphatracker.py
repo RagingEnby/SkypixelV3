@@ -56,7 +56,7 @@ class AlphaTrackerCog(PollingCog):
             else:
                 value = f"Before: `{old}`\nAfter: `{new}`"
             embed.add_field(name=key, value=value, inline=False)
-        return alerts.broadcast(subscriptions.current().alpha, embed=embed)
+        return alerts.broadcast(subscriptions.current().alpha, [embed])
 
     async def poll(self) -> None:
         status = await get_alpha_data()

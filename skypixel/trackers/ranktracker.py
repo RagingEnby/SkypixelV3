@@ -221,7 +221,7 @@ def send(embed: disnake.Embed, *ranks: str, ping: bool = True) -> list[Alert]:
     channels: dict[int, str] = {}
     for rank in ranks:
         channels.update(rank_channels[rank if rank in rank_channels else "special"])
-    return alerts.broadcast(channels, embed=embed, ping=ping)
+    return alerts.broadcast(channels, [embed], ping=ping)
 
 
 def shrunken_ranks(

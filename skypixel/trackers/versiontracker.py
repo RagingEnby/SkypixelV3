@@ -36,7 +36,7 @@ class VersionTrackerCog(PollingCog):
         embed = embed_utils.make_embed(
             "SkyBlock has updated!", f"`{before}` ➡ `{after}`"
         )
-        return alerts.broadcast(subscriptions.current().version, embed=embed)
+        return alerts.broadcast(subscriptions.current().version, [embed])
 
     async def poll(self) -> None:
         version = await get_version()

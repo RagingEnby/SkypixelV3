@@ -175,7 +175,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
             return good if channel_id == 1 else bad
 
         self.bot.get_channel.side_effect = get_channel
-        built = alerts.broadcast({1: "first", 2: "second"}, embed=disnake.Embed())
+        built = alerts.broadcast({1: "first", 2: "second"}, [disnake.Embed()])
         await self.bot.database.save("test", {}, built)
         with self.assertLogs(delivery.logger, level="ERROR"):
             await self.bot.notifications.flush()

@@ -7,11 +7,7 @@ from skypixel.storage.database import Alert
 
 
 def broadcast(
-    channels: dict[int, str],
-    *,
-    embed: disnake.Embed | None = None,
-    embeds: list[disnake.Embed] | None = None,
-    ping: bool = True,
+    channels: dict[int, str], embeds: list[disnake.Embed], *, ping: bool = True
 ) -> list[Alert]:
     """Return the alerts that send the embeds to each channel with its ping.
 
@@ -19,20 +15,17 @@ def broadcast(
     characters.
     """
     batches: list[list[disnake.Embed]] = []
-    if embeds is None:
-        batches.append([embed] if embed is not None else [])
-    else:
-        batch: list[disnake.Embed] = []
-        length = 0
-        for candidate in embeds:
-            fit_embed(candidate)
-            if batch and (len(batch) == 10 or length + len(candidate) > 6000):
-                batches.append(batch)
-                batch, length = [], 0
-            batch.append(candidate)
-            length += len(candidate)
-        if batch:
+    batch: list[disnake.Embed] = []
+    length = 0
+    for embed in embeds:
+        fit_embed(embed)
+        if batch and (len(batch) == 10 or length + len(embed) > 6000):
             batches.append(batch)
+            batch, length = [], 0
+        batch.append(embed)
+        length += len(embed)
+    if batch:
+        batches.append(batch)
     # Ping only with the first message, so a split broadcast pings once.
     return [
         make_alert(channel_id, content if ping and index == 0 else "", embeds=batch)

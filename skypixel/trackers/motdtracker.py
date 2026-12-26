@@ -64,7 +64,7 @@ class MotdTrackerCog(PollingCog):
         )
         embed.add_field(name="After", value=formatting.ansi_block(after), inline=False)
         return alerts.broadcast(
-            subscriptions.current().motd, embed=embed, ping=self.should_ping()
+            subscriptions.current().motd, [embed], ping=self.should_ping()
         )
 
     def should_ping(self) -> bool:

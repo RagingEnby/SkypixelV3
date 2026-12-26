@@ -35,7 +35,7 @@ async def get_fire_sales() -> dict[str, FireSale]:
 
 
 def send(embeds: list[disnake.Embed]) -> list[Alert]:
-    return alerts.broadcast(subscriptions.current().fire_sale, embeds=embeds)
+    return alerts.broadcast(subscriptions.current().fire_sale, embeds)
 
 
 class FireSaleTrackerCog(PollingCog):

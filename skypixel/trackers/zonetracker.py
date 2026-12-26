@@ -39,7 +39,7 @@ class ZoneTrackerCog(PollingCog):
                 "\n".join(zones)
             ),
         )
-        return alerts.broadcast(subscriptions.current().zone, embed=embed)
+        return alerts.broadcast(subscriptions.current().zone, [embed])
 
     async def poll(self) -> None:
         known = self.data.get("zones") or []

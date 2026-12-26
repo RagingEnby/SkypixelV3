@@ -115,7 +115,7 @@ class JobTrackerCog(PollingCog):
             job.to_markdown(),
             constants.COLOR_CODES["a"] if added else constants.COLOR_CODES["c"],
         )
-        return alerts.broadcast(subscriptions.current().job, embed=embed)
+        return alerts.broadcast(subscriptions.current().job, [embed])
 
     async def poll(self) -> None:
         jobs = await get_jobs()

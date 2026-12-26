@@ -67,7 +67,7 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
 
     def test_broadcast_obeys_the_ten_embed_limit(self) -> None:
         embeds = [disnake.Embed(title=str(index)) for index in range(23)]
-        built = alerts.broadcast({1: "ping"}, embeds=embeds)
+        built = alerts.broadcast({1: "ping"}, embeds)
         self.assertEqual([len(alert.embeds) for alert in built], [10, 10, 3])
         # Only the first message pings, so one broadcast pings once.
         self.assertEqual([alert.content for alert in built], ["ping", "", ""])
@@ -115,7 +115,7 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
 
     def test_broadcast_splits_large_embeds_without_cutting_text(self) -> None:
         embeds = [disnake.Embed(description="x" * 4000) for _ in range(3)]
-        built = alerts.broadcast({1: "ping"}, embeds=embeds)
+        built = alerts.broadcast({1: "ping"}, embeds)
         self.assertEqual(
             [
                 sum(len(disnake.Embed.from_dict(embed)) for embed in alert.embeds)
@@ -126,7 +126,7 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
 
     def test_broadcast_without_ping_sends_empty_content_to_every_channel(self) -> None:
         built = alerts.broadcast(
-            {1: "a", 2: "b"}, embed=disnake.Embed(title="Alert"), ping=False
+            {1: "a", 2: "b"}, [disnake.Embed(title="Alert")], ping=False
         )
         self.assertEqual([alert.channel_id for alert in built], [1, 2])
         self.assertEqual([alert.content for alert in built], ["", ""])
