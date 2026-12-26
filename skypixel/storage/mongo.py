@@ -263,13 +263,15 @@ class UploadQueue:
             self.spool.peek, BATCH_SIZE, self._undeleted_seq
         ):
             await self._upload([row.doc for row in batch])
+            first_failure = not self._undeleted_seq
             self._undeleted_seq = batch[-1].seq
             try:
                 await asyncio.to_thread(self.spool.remove, self._undeleted_seq)
                 self._undeleted_seq = 0
             except OSError, sqlite3.Error:
                 # The next batch that is deleted takes these rows with it.
-                logger.debug(
+                logger.log(
+                    logging.ERROR if first_failure else logging.DEBUG,
                     "Cannot delete uploaded rows from the %s spool.",
                     self.name,
                     exc_info=True,

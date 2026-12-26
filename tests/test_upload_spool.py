@@ -304,6 +304,22 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(stored), {"a", "b"})
         self.assertEqual(queue.spool.count(), 0)
 
+    async def test_rows_that_cannot_be_deleted_are_logged_once(self) -> None:
+        queue = make_queue(self.directory)
+        with (
+            patch.object(queue.collection, "update_many") as write,
+            patch.object(queue.spool, "remove", side_effect=OSError),
+            self.assertLogs("skypixel.storage.mongo", level="ERROR") as logs,
+        ):
+            for name in ("a", "b"):
+                queue.append({"_id": name})
+                await queue.flush()
+        self.assertEqual(
+            [call.args[0] for call in write.await_args_list],
+            [[{"_id": "a"}], [{"_id": "b"}]],
+        )
+        self.assertEqual(len(logs.records), 1)
+
     async def test_an_unusable_spool_folder_still_uploads_and_closes(self) -> None:
         blocker = self.directory / "file"
         blocker.write_text("not a folder")
