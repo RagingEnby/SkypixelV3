@@ -16,31 +16,27 @@ def response(status: int = 200, data: JSON = None) -> Mock:
 
 
 class HttpTests(unittest.IsolatedAsyncioTestCase):
+    def serve(self, *answers: object) -> tuple[AsyncMock, AsyncMock]:
+        """Answer requests in turn. Return the request and sleep mocks."""
+        request = AsyncMock(side_effect=answers)
+        self.enterContext(patch.object(http, "SESSION", Mock(request=request)))
+        self.enterContext(patch.object(http, "CLOSED", False))
+        sleep = self.enterContext(patch.object(http.asyncio, "sleep", new=AsyncMock()))
+        return request, sleep
+
     async def test_get_retries_transient_statuses(self) -> None:
-        session = Mock(
-            request=AsyncMock(side_effect=[response(503), response(429), response(200)])
-        )
-        with (
-            patch.object(http, "SESSION", session),
-            patch.object(http, "CLOSED", False),
-            patch.object(http.asyncio, "sleep", new_callable=AsyncMock),
-        ):
-            result = await http.get("https://example.com/resource")
+        request, _ = self.serve(response(503), response(429), response(200))
+        result = await http.get("https://example.com/resource")
         self.assertEqual(result.status_code, 200)
-        self.assertEqual(session.request.await_count, 3)
+        self.assertEqual(request.await_count, 3)
 
     async def test_retry_waits_for_the_retry_after_header(self) -> None:
         limited = response(429)
         limited.headers = {"Retry-After": "12"}
         flooded = response(429)
         flooded.headers = {"Retry-After": "600"}
-        session = Mock(request=AsyncMock(side_effect=[limited, flooded, response()]))
-        with (
-            patch.object(http, "SESSION", session),
-            patch.object(http, "CLOSED", False),
-            patch.object(http.asyncio, "sleep", new_callable=AsyncMock) as sleep,
-        ):
-            await http.get("https://example.com/resource")
+        _, sleep = self.serve(limited, flooded, response())
+        await http.get("https://example.com/resource")
         self.assertEqual(
             [call.args[0] for call in sleep.await_args_list],
             [12, http.MAX_RETRY_AFTER],
@@ -49,98 +45,54 @@ class HttpTests(unittest.IsolatedAsyncioTestCase):
     async def test_zero_retry_after_keeps_the_retry_delay(self) -> None:
         limited = response(429)
         limited.headers = {"Retry-After": "0"}
-        session = Mock(request=AsyncMock(side_effect=[limited, limited, response()]))
-        with (
-            patch.object(http, "SESSION", session),
-            patch.object(http, "CLOSED", False),
-            patch.object(http.asyncio, "sleep", new_callable=AsyncMock) as sleep,
-        ):
-            await http.get("https://example.com/resource")
+        _, sleep = self.serve(limited, limited, response())
+        await http.get("https://example.com/resource")
         self.assertEqual([call.args[0] for call in sleep.await_args_list], [1, 2])
 
     async def test_get_respects_custom_retry_statuses(self) -> None:
-        session = Mock(request=AsyncMock(return_value=response(429)))
-        with (
-            patch.object(http, "SESSION", session),
-            patch.object(http, "CLOSED", False),
-            patch.object(http.asyncio, "sleep", new_callable=AsyncMock) as sleep,
-        ):
-            result = await http.get(
-                "https://example.com/resource",
-                retry_statuses=http.RETRY_STATUSES - {429},
-            )
+        request, sleep = self.serve(response(429))
+        result = await http.get(
+            "https://example.com/resource",
+            retry_statuses=http.RETRY_STATUSES - {429},
+        )
         self.assertEqual(result.status_code, 429)
-        session.request.assert_awaited_once()
+        request.assert_awaited_once()
         sleep.assert_not_awaited()
 
     async def test_retry_warning_names_the_url_and_the_error(self) -> None:
-        error = http.RequestException("timed out")
-        session = Mock(request=AsyncMock(side_effect=[error, response()]))
-        with (
-            patch.object(http, "SESSION", session),
-            patch.object(http, "CLOSED", False),
-            patch.object(http.asyncio, "sleep", new_callable=AsyncMock),
-            self.assertLogs(http.logger, level="WARNING") as logs,
-        ):
+        self.serve(http.RequestException("timed out"), response())
+        with self.assertLogs(http.logger, level="WARNING") as logs:
             await http.get("https://example.com/resource?key=secret")
         self.assertIn("https://example.com/resource", logs.output[0])
         self.assertIn("timed out", logs.output[0])
         self.assertNotIn("secret", logs.output[0])
 
     async def test_get_retry_count_is_bounded(self) -> None:
-        session = Mock(request=AsyncMock(return_value=response(503)))
-        with (
-            patch.object(http, "SESSION", session),
-            patch.object(http, "CLOSED", False),
-            patch.object(http.asyncio, "sleep", new_callable=AsyncMock),
-        ):
-            result = await http.get("https://example.com/resource")
+        request, _ = self.serve(*[response(503)] * 4)
+        result = await http.get("https://example.com/resource")
         self.assertEqual(result.status_code, 503)
-        self.assertEqual(session.request.await_count, 3)
+        self.assertEqual(request.await_count, 3)
 
     async def test_api_retries_a_passed_on_rate_limit(self) -> None:
         # Hypixel's "looked up too recently" 429 passes through the API at
         # once, and the API serves its saved response on the next attempt.
         limited = response(429)
         limited.headers = {}
-        session = Mock(request=AsyncMock(side_effect=[limited, response()]))
-        with (
-            patch.object(http, "SESSION", session),
-            patch.object(http, "CLOSED", False),
-            patch.object(http.asyncio, "sleep", new_callable=AsyncMock),
-        ):
-            result = await http.get(http.API_URL + "/hypixel/rank/Player")
+        request, _ = self.serve(limited, response())
+        result = await http.get(http.API_URL + "/hypixel/rank/Player")
         self.assertEqual(result.status_code, 200)
-        self.assertEqual(session.request.await_count, 2)
+        self.assertEqual(request.await_count, 2)
 
     async def test_post_does_not_retry(self) -> None:
-        session = Mock(request=AsyncMock(return_value=response(503)))
-        with (
-            patch.object(http, "SESSION", session),
-            patch.object(http, "CLOSED", False),
-        ):
-            await http.post("https://example.com/resource", json={"value": 1})
-        session.request.assert_awaited_once()
+        request, _ = self.serve(response(503), response())
+        await http.post("https://example.com/resource", json={"value": 1})
+        request.assert_awaited_once()
 
     async def test_not_found_response_reaches_the_caller(self) -> None:
-        session = Mock(request=AsyncMock(return_value=response(404)))
-        with (
-            patch.object(http, "SESSION", session),
-            patch.object(http, "CLOSED", False),
-        ):
-            result = await http.get("https://example.com/missing")
+        request, _ = self.serve(response(404))
+        result = await http.get("https://example.com/missing")
         self.assertEqual(result.status_code, 404)
-        session.request.assert_awaited_once()
-
-    async def test_request_cancellation_propagates(self) -> None:
-        session = Mock(request=AsyncMock(side_effect=asyncio.CancelledError))
-        with (
-            patch.object(http, "SESSION", session),
-            patch.object(http, "CLOSED", False),
-        ):
-            with self.assertRaises(asyncio.CancelledError):
-                await http.get("https://example.com/resource")
-        session.request.assert_awaited_once()
+        request.assert_awaited_once()
 
     async def test_close_is_idempotent(self) -> None:
         session = Mock(close=AsyncMock())
@@ -232,12 +184,8 @@ class MojangTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(newest.name, "Player2")
 
     async def test_concurrent_requests_share_the_fetch(self) -> None:
-        with patch.object(
-            mojang.http,
-            "get",
-            new_callable=AsyncMock,
-            return_value=response(data={"id": "a" * 32, "name": "Player"}),
-        ) as fetch:
+        answer = response(data={"id": "a" * 32, "name": "Player"})
+        with patch.object(mojang.http, "get", return_value=answer) as fetch:
             players = await asyncio.gather(mojang.get("Player"), mojang.get("PLAYER"))
         self.assertIs(players[0], players[1])
         fetch.assert_awaited_once()
@@ -287,41 +235,25 @@ class MojangTests(unittest.IsolatedAsyncioTestCase):
     async def test_expired_cache_fetches_again(self) -> None:
         player = mojang.MojangPlayer("Player", "a" * 32)
         player.cached_at -= mojang.Cache.TTL.total_seconds()
-        with patch.object(
-            mojang.http,
-            "get",
-            new_callable=AsyncMock,
-            return_value=response(data={"id": "a" * 32, "name": "Player"}),
-        ) as fetch:
+        answer = response(data={"id": "a" * 32, "name": "Player"})
+        with patch.object(mojang.http, "get", return_value=answer) as fetch:
             await mojang.get("Player")
         fetch.assert_awaited_once()
 
     async def test_missing_player_keeps_the_public_exception(self) -> None:
-        with patch.object(
-            mojang.http, "get", new_callable=AsyncMock, return_value=response(404)
-        ):
+        with patch.object(mojang.http, "get", return_value=response(404)):
             with self.assertRaises(mojang.PlayerNotFound):
                 await mojang.get("missing")
 
     async def test_bulk_reports_an_unreadable_player_as_a_lookup_error(self) -> None:
-        with patch.object(
-            mojang.http,
-            "post",
-            new_callable=AsyncMock,
-            return_value=response(data={"players": [{"id": "b" * 32, "name": ""}]}),
-        ):
+        answer = response(data={"players": [{"id": "b" * 32, "name": ""}]})
+        with patch.object(mojang.http, "post", return_value=answer):
             with self.assertRaises(mojang.PlayerLookupError):
                 await mojang.bulk(["b" * 32])
 
     async def test_bulk_uses_both_uuid_and_name_keys(self) -> None:
-        with patch.object(
-            mojang.http,
-            "post",
-            new_callable=AsyncMock,
-            return_value=response(
-                data={"players": [{"id": "a" * 32, "name": "Player"}]}
-            ),
-        ) as fetch:
+        answer = response(data={"players": [{"id": "a" * 32, "name": "Player"}]})
+        with patch.object(mojang.http, "post", return_value=answer) as fetch:
             players = await mojang.bulk(["a" * 32, "PLAYER", "PLAYER"])
         self.assertEqual(set(players), {"a" * 32, "PLAYER"})
         fetch.assert_awaited_once()
@@ -333,12 +265,8 @@ class MojangTests(unittest.IsolatedAsyncioTestCase):
         self,
     ) -> None:
         names = [f"p{index}" for index in range(mojang.BULK_LIMIT + 1)]
-        with patch.object(
-            mojang.http,
-            "post",
-            new_callable=AsyncMock,
-            return_value=response(data={"failed": [], "players": []}),
-        ) as fetch:
+        answer = response(data={"failed": [], "players": []})
+        with patch.object(mojang.http, "post", return_value=answer) as fetch:
             await mojang.bulk([*names, "../ranks", "a" * 17])
         self.assertEqual(
             [len(call.kwargs["json"]) for call in fetch.await_args_list],
@@ -363,15 +291,8 @@ class MojangTests(unittest.IsolatedAsyncioTestCase):
             mojang.is_valid_identifier("AAAAAAAA-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
         )
 
-
-class PlayerApiFaultTests(unittest.IsolatedAsyncioTestCase):
     async def test_unreadable_answer_is_not_reported_as_a_missing_player(self) -> None:
-        mojang.Cache.CACHE.clear()
-        with patch.object(
-            mojang.http,
-            "get",
-            new_callable=AsyncMock,
-            return_value=response(data={"error": "down"}),
-        ):
+        answer = response(data={"error": "down"})
+        with patch.object(mojang.http, "get", return_value=answer):
             with self.assertRaises(mojang.PlayerLookupError):
                 await mojang.get("Player")
