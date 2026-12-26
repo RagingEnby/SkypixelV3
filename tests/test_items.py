@@ -128,65 +128,44 @@ class ItemTests(unittest.IsolatedAsyncioTestCase):
             pipeline[3], {"$group": {"_id": "$captured_rank", "count": {"$sum": 1}}}
         )
 
-    async def test_item_embed_keeps_the_owner_and_timestamps(self) -> None:
+    async def item_embed(self, bulk: AsyncMock, **fields: object) -> disnake.Embed:
+        """Build the embed of a plain item with the given fields added."""
         item: Document = {
             "_id": "item",
-            "coflUid": "cofl",
             "itemId": "TEST_MEMENTO",
-            "friendlyName": "§cMemento",
-            "rarity": "SPECIAL",
             "previousOwners": [],
             "currentOwner": {"playerUuid": "player"},
-            "start": 1700000000000,
             "lastChecked": 1700000000000,
-            "extraAttributes": {},
+            **fields,
         }
-        with patch(
-            "skypixel.commands.item_views.mojang.bulk",
-            new_callable=AsyncMock,
-            return_value={},
-        ):
-            embed = await make_item_embed(item)
+        with patch("skypixel.commands.item_views.mojang.bulk", bulk):
+            return await make_item_embed(item)
+
+    async def test_item_embed_keeps_the_owner_and_timestamps(self) -> None:
+        embed = await self.item_embed(
+            AsyncMock(return_value={}),
+            coflUid="cofl",
+            friendlyName="§cMemento",
+            rarity="SPECIAL",
+            start=1700000000000,
+        )
         self.assertEqual(embed.title, "Memento")
         self.assertEqual(embed.author.name, "player")
         self.assertEqual(embed.fields[0].value, "item\n-# **Cofl UID:** cofl")
         self.assertIn("<t:1700000000:d>", field_value(embed, 1))
 
     async def test_failed_owner_lookup_still_builds_the_item_embed(self) -> None:
-        item: Document = {
-            "_id": "item",
-            "coflUid": "cofl",
-            "itemId": "TEST_MEMENTO",
-            "previousOwners": [],
-            "currentOwner": {"playerUuid": "player"},
-            "start": 1700000000000,
-            "lastChecked": 1700000000000,
-        }
-        with (
-            patch(
-                "skypixel.commands.item_views.mojang.bulk",
-                new_callable=AsyncMock,
-                side_effect=RuntimeError("player api down"),
-            ),
-            self.assertLogs("skypixel.commands.item_views", level="ERROR"),
-        ):
-            embed = await make_item_embed(item)
+        bulk = AsyncMock(side_effect=RuntimeError("player api down"))
+        with self.assertLogs("skypixel.commands.item_views", level="ERROR"):
+            embed = await self.item_embed(bulk)
         self.assertEqual(embed.author.name, "player")
 
     async def test_missing_item_fields_show_as_unknown(self) -> None:
-        item: Document = {
-            "_id": "item",
-            "itemId": "TEST_MEMENTO",
-            "previousOwners": [{"owner": {"playerUuid": "old"}}],
-            "currentOwner": {"playerUuid": "player"},
-            "lastChecked": {},
-        }
-        with patch(
-            "skypixel.commands.item_views.mojang.bulk",
-            new_callable=AsyncMock,
-            return_value={},
-        ):
-            embed = await make_item_embed(item)
+        embed = await self.item_embed(
+            AsyncMock(return_value={}),
+            previousOwners=[{"owner": {"playerUuid": "old"}}],
+            lastChecked={},
+        )
         self.assertIn("Cofl UID:** unknown", field_value(embed, 0))
         self.assertIn("since unknown", field_value(embed, 1))
         self.assertIn("last seen unknown", field_value(embed, 1))
@@ -194,15 +173,17 @@ class ItemTests(unittest.IsolatedAsyncioTestCase):
 
 
 class ViewTests(unittest.IsolatedAsyncioTestCase):
-    async def test_soul_buttons_defer_and_serialize_concurrent_page_loads(self) -> None:
-        inter = SimpleNamespace(user="owner")
-        cursor = Mock(next=AsyncMock())
+    def soul_view(self, count: int, load: AsyncMock) -> tuple[SoulSearchView, Mock]:
+        """Return a soul view and the cursor it loads each soul from."""
+        cursor = Mock(next=load)
         cursor.sort.return_value = cursor
-        repository = Mock(find=Mock(return_value=cursor))
         view = SoulSearchView(
-            {}, 3, disnake.Embed(title="Summary"), repository, cast(Inter, inter)
+            {}, count, disnake.Embed(), Mock(find=Mock(return_value=cursor)), Mock()
         )
         self.addCleanup(view.stop)
+        return view, cursor
+
+    async def test_soul_buttons_defer_and_serialize_concurrent_page_loads(self) -> None:
         started, release = asyncio.Event(), asyncio.Event()
 
         async def item() -> Document:
@@ -220,7 +201,7 @@ class ViewTests(unittest.IsolatedAsyncioTestCase):
                 edit_original_message=AsyncMock(),
             )
 
-        cursor.next.side_effect = item
+        view, cursor = self.soul_view(3, AsyncMock(side_effect=item))
         first_inter, second_inter = interaction(), interaction()
         with patch("skypixel.commands.item_views.make_item_embed", side_effect=embed):
             first = asyncio.create_task(
@@ -240,24 +221,15 @@ class ViewTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(view.next.disabled)
 
     async def test_a_failed_page_load_does_not_skip_a_soul(self) -> None:
-        cursor = Mock(next=AsyncMock(side_effect=RuntimeError("database down")))
-        cursor.sort.return_value = cursor
-        view = SoulSearchView(
-            {}, 3, disnake.Embed(), Mock(find=Mock(return_value=cursor)), Mock()
-        )
-        self.addCleanup(view.stop)
+        load = AsyncMock(side_effect=RuntimeError("database down"))
+        view, _ = self.soul_view(3, load)
         inter = Mock(response=Mock(defer=AsyncMock()))
         with self.assertRaisesRegex(RuntimeError, "database down"):
             await view.next.callback(cast(MessageInter, inter))
         self.assertEqual(view.index, 0)
 
     async def test_removed_soul_disables_the_end_of_the_result_list(self) -> None:
-        cursor = Mock(next=AsyncMock(side_effect=StopAsyncIteration))
-        cursor.sort.return_value = cursor
-        view = SoulSearchView(
-            {}, 2, disnake.Embed(), Mock(find=Mock(return_value=cursor)), Mock()
-        )
-        self.addCleanup(view.stop)
+        view, _ = self.soul_view(2, AsyncMock(side_effect=StopAsyncIteration))
         view.index = 1
         self.assertIsNone(await view.get_current_embed())
         # Both souls are gone, so the view steps back through each index.
@@ -266,12 +238,8 @@ class ViewTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(view.previous.disabled)
 
     async def test_removed_soul_shows_the_last_soul_that_exists(self) -> None:
-        cursor = Mock(next=AsyncMock(side_effect=[StopAsyncIteration, {"_id": "a"}]))
-        cursor.sort.return_value = cursor
-        view = SoulSearchView(
-            {}, 2, disnake.Embed(), Mock(find=Mock(return_value=cursor)), Mock()
-        )
-        self.addCleanup(view.stop)
+        load = AsyncMock(side_effect=[StopAsyncIteration, {"_id": "a"}])
+        view, _ = self.soul_view(2, load)
         view.index = 1
         with patch(
             "skypixel.commands.item_views.make_item_embed", return_value=disnake.Embed()
@@ -282,12 +250,7 @@ class ViewTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((view.index, view.count), (0, 1))
 
     async def test_soul_page_cache_has_a_size_limit(self) -> None:
-        cursor = Mock(next=AsyncMock(return_value={"_id": "item"}))
-        cursor.sort.return_value = cursor
-        view = SoulSearchView(
-            {}, 5, disnake.Embed(), Mock(find=Mock(return_value=cursor)), Mock()
-        )
-        self.addCleanup(view.stop)
+        view, cursor = self.soul_view(5, AsyncMock(return_value={"_id": "item"}))
         view.cache_limit = 2
         with patch(
             "skypixel.commands.item_views.make_item_embed", return_value=disnake.Embed()

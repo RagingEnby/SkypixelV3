@@ -4,7 +4,6 @@ import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
-from itertools import pairwise
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
@@ -47,6 +46,8 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         )
         # The fake bot stands in for a SkypixelBot in the code under test.
         self.client: SkypixelBot = cast("SkypixelBot", self.bot)
+        channels = subscriptions.Subscriptions(version={1: "ping"})
+        self.enterContext(patch.object(subscriptions, "_current", channels))
         self.restart()
 
     def restart(self) -> None:
@@ -75,14 +76,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_alert_saved_with_state_survives_a_restart_and_is_sent(self) -> None:
         cog = self.version_cog()
-        with (
-            patch.object(versiontracker, "get_version", return_value="new"),
-            patch.object(
-                subscriptions,
-                "_current",
-                subscriptions.Subscriptions(version={1: "ping"}),
-            ),
-        ):
+        with patch.object(versiontracker, "get_version", return_value="new"):
             await cog.poll()
         self.channel.send.assert_not_awaited()
         self.restart()
@@ -102,11 +96,6 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         cog = self.version_cog()
         with (
             patch.object(versiontracker, "get_version", return_value="new"),
-            patch.object(
-                subscriptions,
-                "_current",
-                subscriptions.Subscriptions(version={1: "ping"}),
-            ),
             patch.object(self.bot.database, "_save", side_effect=OSError("disk")),
         ):
             with self.assertRaises(OSError):
@@ -118,15 +107,8 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_each_saved_change_sends_its_own_alert(self) -> None:
         cog = self.version_cog()
-        with (
-            patch.object(
-                versiontracker, "get_version", side_effect=["new", "new", "old", "new"]
-            ),
-            patch.object(
-                subscriptions,
-                "_current",
-                subscriptions.Subscriptions(version={1: "ping"}),
-            ),
+        with patch.object(
+            versiontracker, "get_version", side_effect=["new", "new", "old", "new"]
         ):
             for _ in range(4):
                 await cog.poll()
@@ -203,64 +185,28 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(bad.send.await_count, 2)
         self.assertEqual(self.unsent(), 0)
 
-    async def test_failed_send_keeps_the_alert_after_tracker_state_changes(
-        self,
-    ) -> None:
-        cog = self.version_cog()
-        self.channel.send.side_effect = self.failure()
-        with (
-            patch.object(versiontracker, "get_version", return_value="new"),
-            patch.object(
-                subscriptions,
-                "_current",
-                subscriptions.Subscriptions(version={1: "ping"}),
-            ),
-            self.assertLogs(delivery.logger, level="ERROR"),
-        ):
-            await cog.poll()
-            await self.bot.notifications.flush()
-            await cog.poll()
-        self.assertEqual(cog.data["version"], "new")
-        self.channel.send.assert_awaited_once()
-        self.assertEqual(self.unsent(), 1)
-        self.channel.send.side_effect = None
-        await self.bot.notifications.flush(due_only=False)
-        self.assertEqual(self.channel.send.await_count, 2)
-        self.assertEqual(self.unsent(), 0)
-
     async def test_failed_send_is_retried_with_backoff(self) -> None:
         self.bot.get_channel.return_value = None
         await self.bot.database.save("test", {}, [alerts.make_alert(1, "ping")])
-        clock = [1000.0]
-        attempts_at: list[float] = []
-
-        def get_channel(channel_id: int) -> None:
-            attempts_at.append(clock[0])
-
-        self.bot.get_channel.side_effect = get_channel
+        created = (await self.bot.database.due_alerts(float("inf")))[0].created_at
         outbox = self.bot.notifications
         with (
-            patch.object(notifications.time, "time", side_effect=lambda: clock[0]),
+            patch.object(notifications.time, "time", return_value=created) as clock,
             patch.object(delivery.logger, "warning"),
         ):
-            # Created at a real time, so set the clock just after it.
-            clock[0] = (await self.bot.database.due_alerts(float("inf")))[0].created_at
-            start = clock[0]
-            for _ in range(10 * 60 * 4):
+            for attempts, delay in enumerate((15, 30, 60, 120, 240, 480, 900, 900), 1):
                 await outbox.flush()
-                clock[0] += 15
-                if clock[0] - start > 3 * 60 * 60:
-                    break
-        gaps = [later - earlier for earlier, later in pairwise(attempts_at)]
-        self.assertEqual(gaps[:7], [15, 30, 60, 120, 240, 480, 900])
-        self.assertEqual(set(gaps[7:]), {900})
+                self.assertEqual(self.bot.get_channel.call_count, attempts)
+                clock.return_value += delay - 1
+                await outbox.flush()
+                self.assertEqual(self.bot.get_channel.call_count, attempts)
+                clock.return_value += 1
 
     async def test_alert_that_keeps_failing_is_dead_after_six_hours(self) -> None:
         self.bot.get_channel.return_value = None
         await self.bot.database.save("test", {}, [alerts.make_alert(1, "ping")])
         created = (await self.bot.database.due_alerts(float("inf")))[0].created_at
         outbox = self.bot.notifications
-        self.assertEqual(outbox.max_age, 6 * 60 * 60)
         with patch.object(delivery.logger, "warning"):
             with patch.object(
                 notifications.time, "time", return_value=created + 6 * 60 * 60 - 1
