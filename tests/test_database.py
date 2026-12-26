@@ -58,6 +58,20 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(TrackerState(self.database, "version").exists)
         self.assertEqual(await self.database.due_alerts(float("inf")), [])
 
+    async def test_a_full_disk_is_reported_as_full(self) -> None:
+        connect = self.database._connect  # pyright: ignore[reportPrivateUsage]
+
+        def full() -> sqlite3.Connection:
+            connection = connect()
+            connection.execute("PRAGMA max_page_count = 10")
+            return connection
+
+        state = TrackerState(self.database, "version")
+        with patch.object(self.database, "_connect", side_effect=full):
+            with self.assertRaisesRegex(sqlite3.OperationalError, "disk is full"):
+                await state.replace({"version": "x" * 100_000})
+        self.assertFalse(TrackerState(self.database, "version").exists)
+
     async def test_concurrent_watchlist_edits_preserve_both_updates(self) -> None:
         state = TrackerState(self.database, "rankwatchlist")
         started, release = asyncio.Event(), asyncio.Event()

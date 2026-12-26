@@ -134,20 +134,18 @@ class Database:
                 self._create(connection, Path(legacy_dir) if legacy_dir else None)
 
     def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.path, timeout=30, isolation_level=None)
-        connection.execute("PRAGMA busy_timeout = 30000")
-        return connection
+        return sqlite3.connect(self.path, timeout=30, isolation_level=None)
 
     @contextmanager
     def _transaction(self) -> Generator[sqlite3.Connection]:
-        with self._write_lock, closing(self._connect()) as connection:
+        # The inner "with connection" commits, or rolls back on any exception.
+        with (
+            self._write_lock,
+            closing(self._connect()) as connection,
+            connection,
+        ):
             connection.execute("BEGIN IMMEDIATE")
-            try:
-                yield connection
-            except BaseException:
-                connection.execute("ROLLBACK")
-                raise
-            connection.execute("COMMIT")
+            yield connection
 
     def _create(self, connection: sqlite3.Connection, legacy_dir: Path | None) -> None:
         """Create the tables and import the JSON files in one transaction."""
