@@ -91,17 +91,12 @@ def changed_at(auction: Mapping[str, JSON]) -> int | float:
     )
 
 
-def compound(data: Mapping[str, NBTData], key: str) -> Item:
-    """Return the NBT compound at key. A missing key raises KeyError."""
-    value = data[key]
+def optional_compound(data: Mapping[str, NBTData], key: str) -> Item:
+    """Return the NBT compound at key, or an empty one when the key is missing."""
+    value = data.get(key, {})
     if not isinstance(value, dict):
         raise ValueError(f"The item {key} is not a compound tag.")
     return value
-
-
-def optional_compound(data: Mapping[str, NBTData], key: str) -> Item:
-    """Return the NBT compound at key, or an empty one when the key is missing."""
-    return compound(data, key) if key in data else {}
 
 
 def extra_attributes(item: Item) -> Item:
@@ -154,7 +149,6 @@ async def get_ended_auctions() -> AuctionPage:
 
 
 async def make_auction_embed(auction: Auction, item: Item) -> disnake.Embed:
-    tag = optional_compound(item, "tag")
     color = item_color(item)
     tier = auction.get("tier", "COMMON")
     embed = disnake.Embed(
@@ -170,7 +164,7 @@ async def make_auction_embed(auction: Auction, item: Item) -> disnake.Embed:
     embed.set_thumbnail(
         embed_utils.get_item_image(
             # The URL formats any id with str(), so convert it the same way.
-            item_id=str(optional_compound(tag, "ExtraAttributes").get("id", "DIRT")),
+            item_id=str(extra_attributes(item).get("id", "DIRT")),
             color=f"{color & 0xFFFFFF:06X}" if color is not None else None,
             durability=damage if isinstance(damage, int) else None,
         )
@@ -374,7 +368,7 @@ def exotic_thread(info: AuctionInfo) -> tuple[int, int] | None:
 class Rule:
     """One auction alert: when it fires, where it goes, and what it adds.
 
-    decorate changes the shared auction embed and may return the message
+    decorate changes the rule's own auction embed and may return the message
     text, such as role pings. thread returns an extra (parent channel, thread)
     destination for the same message.
     """
@@ -582,9 +576,6 @@ class AuctionTrackerCog(PollingCog):
                 result += outcome
         return result
 
-    async def on_auction_end(self, auction: Auction, item: Item) -> None:
-        self.log_auction(auction, item, ended=True)
-
     async def process_auction(
         self,
         auction: Auction,
@@ -602,7 +593,7 @@ class AuctionTrackerCog(PollingCog):
         async with self._scan_semaphore:
             try:
                 if ended:
-                    await self.on_auction_end(auction, item)
+                    self.log_auction(auction, item, ended=True)
                     return []
                 return await self.on_auction(auction, item, new=new)
             except Exception:
