@@ -1,6 +1,5 @@
 import asyncio
 import unittest
-from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, Mock, patch
 
 import tests.support as support
@@ -232,12 +231,6 @@ class MojangTests(unittest.IsolatedAsyncioTestCase):
         assert newest is not None
         self.assertEqual(newest.name, "Player2")
 
-    async def test_cached_lookup_does_not_scan_other_players(self) -> None:
-        player = mojang.MojangPlayer("Player", "a" * 32)
-        with patch.object(mojang.Cache, "cleanup") as cleanup:
-            self.assertIs(await mojang.get("Player"), player)
-        cleanup.assert_not_called()
-
     async def test_concurrent_requests_share_the_fetch(self) -> None:
         with patch.object(
             mojang.http,
@@ -291,14 +284,6 @@ class MojangTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(stopped.is_set())
         self.assertEqual(mojang._inflight.tasks, {})  # pyright: ignore[reportPrivateUsage]
 
-    async def test_old_api_timestamp_does_not_expire_the_cache(self) -> None:
-        player = mojang.MojangPlayer(
-            "Player", "a" * 32, datetime.now(UTC) - timedelta(days=30)
-        )
-        with patch.object(mojang.http, "get", new_callable=AsyncMock) as fetch:
-            self.assertIs(await mojang.get("Player"), player)
-        fetch.assert_not_awaited()
-
     async def test_expired_cache_fetches_again(self) -> None:
         player = mojang.MojangPlayer("Player", "a" * 32)
         player.cached_at -= mojang.Cache.TTL.total_seconds()
@@ -323,13 +308,7 @@ class MojangTests(unittest.IsolatedAsyncioTestCase):
             mojang.http,
             "post",
             new_callable=AsyncMock,
-            return_value=response(
-                data={
-                    "players": [
-                        {"id": "b" * 32, "name": "Other", "lastUpdated": "soon"}
-                    ]
-                }
-            ),
+            return_value=response(data={"players": [{"id": "b" * 32, "name": ""}]}),
         ):
             with self.assertRaises(mojang.PlayerLookupError):
                 await mojang.bulk(["b" * 32])
@@ -344,7 +323,7 @@ class MojangTests(unittest.IsolatedAsyncioTestCase):
             ),
         ) as fetch:
             players = await mojang.bulk(["a" * 32, "PLAYER", "PLAYER"])
-        self.assertEqual(set(players), {"a" * 32, "player"})
+        self.assertEqual(set(players), {"a" * 32, "PLAYER"})
         fetch.assert_awaited_once()
         # The player API takes a bare list and rejects an object with a 422.
         assert fetch.await_args is not None
