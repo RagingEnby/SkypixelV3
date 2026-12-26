@@ -92,18 +92,18 @@ class UploadSpool:
             )
         return len(encoded) - len(kept)
 
-    def peek(self, limit: int) -> list[SpooledDoc]:
-        """Return the oldest documents without removing them."""
+    def peek(self, limit: int, after: int = 0) -> list[SpooledDoc]:
+        """Return the oldest documents past a row number, without removing them."""
         if not self.path.exists():
             return []
         with self._lock, closing(self._connect()) as connection:
             rows: list[tuple[int, bytes]] = connection.execute(
-                "SELECT seq, doc FROM uploads ORDER BY seq LIMIT ?", (limit,)
+                "SELECT seq, doc FROM uploads WHERE seq > ? ORDER BY seq LIMIT ?",
+                (after, limit),
             ).fetchall()
         return [SpooledDoc(seq, _decode(doc)) for seq, doc in rows]
 
-    def remove(self, seqs: Sequence[int]) -> None:
+    def remove(self, through: int) -> None:
+        """Delete every document up to and including this row number."""
         with self._transaction() as connection:
-            connection.executemany(
-                "DELETE FROM uploads WHERE seq = ?", [(seq,) for seq in seqs]
-            )
+            connection.execute("DELETE FROM uploads WHERE seq <= ?", (through,))

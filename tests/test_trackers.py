@@ -7,7 +7,6 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
-import bson
 import disnake
 from curl_cffi.requests.exceptions import HTTPError
 from dns.resolver import LifetimeTimeout
@@ -16,8 +15,6 @@ import tests.support as support
 from skypixel import subscriptions
 from skypixel.clients import http, minecraft, mojang
 from skypixel.domain.types import JSON, Document
-from skypixel.storage import mongo
-from skypixel.storage.mongo import flush_queue
 from skypixel.trackers import (
     alphatracker,
     auctionhouse,
@@ -600,44 +597,6 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         send.assert_not_called()
         cog.data.replace.assert_awaited_once()
         self.assertEqual(cog.data.to_dict(), sales)
-
-    async def test_queue_keeps_records_added_during_upload(self) -> None:
-        queue: list[Document] = [{"_id": "first"}]
-        uploaded: list[Document] = []
-
-        async def update(docs: list[Document]) -> None:
-            uploaded.extend(docs)
-            if docs[0]["_id"] == "first":
-                queue.append({"_id": "second"})
-
-        await flush_queue(Mock(update_many=AsyncMock(side_effect=update)), queue)
-        self.assertEqual(uploaded, [{"_id": "first"}, {"_id": "second"}])
-        self.assertEqual(queue, [])
-
-    async def test_upload_drops_documents_that_cannot_be_encoded(self) -> None:
-        queue: list[Document] = [
-            {"_id": "good"},
-            {"_id": "big", "n": 2**64},
-            {"_id": "surrogate", "s": "\ud800"},
-            {"_id": "last"},
-        ]
-        uploaded: list[Document] = []
-
-        async def update(docs: list[Document]) -> None:
-            for doc in docs:
-                bson.encode(doc)
-            uploaded.extend(docs)
-
-        with self.assertLogs(mongo.logger, level="ERROR"):
-            await flush_queue(Mock(update_many=AsyncMock(side_effect=update)), queue)
-        self.assertEqual(uploaded, [{"_id": "good"}, {"_id": "last"}])
-        self.assertEqual(queue, [])
-
-    async def test_failed_upload_retains_the_queue(self) -> None:
-        queue = [{"_id": "first"}]
-        with self.assertRaises(OSError):
-            await flush_queue(Mock(update_many=AsyncMock(side_effect=OSError)), queue)
-        self.assertEqual(queue, [{"_id": "first"}])
 
     async def test_auction_fetch_rejects_a_malformed_response(self) -> None:
         with patch.object(

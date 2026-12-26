@@ -330,9 +330,8 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         saved: list[int] = []
 
         async def replace(cursors: dict[str, int], alerts: list[Alert]) -> None:
-            for queue in (cog.active_uploads, cog.ended_uploads):
-                assert queue.spool is not None
-                saved.append(queue.spool.count())
+            saved.append(cog.active_uploads.spool.count())
+            saved.append(cog.ended_uploads.spool.count())
 
         with patch.object(cog.cursors, "replace", side_effect=replace):
             await cog.save_cursors()
@@ -342,7 +341,6 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         cog = auctionhouse.AuctionTrackerCog(support.make_bot())
         cog.log_auction({"uuid": "a"}, {}, ended=False)
         cog.last_scanned_active = 5
-        assert cog.active_uploads.spool is not None
         with (
             patch.object(cog.active_uploads.spool, "add", side_effect=OSError),
             self.assertLogs("skypixel.storage.mongo", level="ERROR"),

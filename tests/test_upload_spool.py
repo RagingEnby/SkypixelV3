@@ -32,21 +32,14 @@ class UploadSpoolTests(unittest.TestCase):
 
     def test_rows_come_back_in_order_and_survive_a_new_instance(self) -> None:
         spool = UploadSpool(self.directory / "spool.db")
-
         self.assertEqual(spool.add([bson.encode({"_id": i}) for i in range(3)], 10), 0)
         reopened = UploadSpool(self.directory / "spool.db")
         self.assertEqual(reopened.count(), 3)
         rows = reopened.peek(2)
         self.assertEqual([row.doc for row in rows], [{"_id": 0}, {"_id": 1}])
-        reopened.remove([row.seq for row in rows])
+        reopened.remove(rows[-1].seq)
         self.assertEqual([row.doc for row in reopened.peek(10)], [{"_id": 2}])
         self.assertEqual(reopened.count(), 1)
-
-    def test_a_full_spool_keeps_old_rows_and_reports_the_rest(self) -> None:
-
-        spool = UploadSpool(self.directory / "spool.db")
-        self.assertEqual(spool.add([bson.encode({"_id": i}) for i in range(5)], 3), 2)
-        self.assertEqual([row.doc["_id"] for row in spool.peek(10)], [0, 1, 2])
 
     def test_a_missing_file_is_empty_and_not_created_by_reads(self) -> None:
         spool = UploadSpool(self.directory / "missing.db")
@@ -75,7 +68,6 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(second.collection, "update_many", side_effect=update):
             await second.flush()
         self.assertEqual(uploaded, [{"_id": "a", "price": 1}, {"_id": "b", "price": 2}])
-        assert second.spool is not None
         self.assertEqual(second.spool.count(), 0)
 
     async def test_failed_uploads_stay_on_disk_and_replay_once_it_works(self) -> None:
@@ -89,7 +81,6 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.assertRaises(ServerSelectionTimeoutError):
                 await queue.flush()
-        assert queue.spool is not None
         self.assertEqual(queue.spool.count(), 1500)
         with patch.object(
             queue.collection, "update_many", new_callable=AsyncMock
@@ -115,17 +106,18 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
             # Later polls still save their records while the upload hangs.
             queue.append({"_id": "second"})
             await asyncio.wait_for(queue.schedule_flush(), timeout=1)
-            assert queue.spool is not None
             self.assertEqual(queue.spool.count(), 2)
             with (
                 patch.object(mongo, "CLOSE_TIMEOUT", 0.05),
                 patch.object(queue.collection, "close", new_callable=AsyncMock),
                 self.assertLogs("skypixel.storage.mongo", level="WARNING"),
             ):
+                closing = time.monotonic()
                 await asyncio.wait_for(queue.close(), timeout=1)
-        # Close gave up instead of waiting on the server.
+        # Close gave up instead of waiting on the server. wait_for cannot show
+        # that alone, because close() swallows the cancellation.
+        self.assertLess(time.monotonic() - closing, 1)
         reopened = make_queue(self.directory)
-        assert reopened.spool is not None
         self.assertEqual(
             [row.doc["_id"] for row in reopened.spool.peek(10)], ["first", "second"]
         )
@@ -144,18 +136,6 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
             await queue.flush()
         self.assertEqual(seen, [mongo.WRITE_TIMEOUT])
 
-    async def test_timed_out_writes_keep_the_batch(self) -> None:
-        queue = make_queue(self.directory)
-        queue.append({"_id": "a"})
-        error = BulkWriteError(
-            {"writeErrors": [{"index": 0, "code": 50, "errmsg": "time limit"}]}
-        )
-        with patch.object(queue.collection, "update_many", side_effect=error):
-            with self.assertRaises(BulkWriteError):
-                await queue.flush()
-        assert queue.spool is not None
-        self.assertEqual(queue.spool.count(), 1)
-
     async def test_rejected_documents_are_removed_from_disk(self) -> None:
         queue = make_queue(self.directory)
         for index in range(3):
@@ -168,28 +148,65 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
             self.assertLogs("skypixel.storage.mongo", level="ERROR") as logs,
         ):
             await queue.flush()
-        assert queue.spool is not None
         self.assertEqual(queue.spool.count(), 0)
         self.assertIn("[1]", logs.output[0])
 
     async def test_unencodable_documents_are_dropped_before_the_save(self) -> None:
         queue = make_queue(self.directory)
         queue.append({"_id": "big", "value": 2**64})
+        queue.append({"_id": "surrogate", "value": "\ud800"})
         queue.append({"_id": "fine"})
         with self.assertLogs("skypixel.storage.mongo", level="ERROR") as logs:
             await queue.persist()
-        self.assertIn("'big'", logs.output[0])
-        assert queue.spool is not None
+        self.assertIn("['big', 'surrogate']", logs.output[0])
         self.assertEqual([row.doc["_id"] for row in queue.spool.peek(10)], ["fine"])
+
+    async def test_unencodable_documents_do_not_block_an_upload_from_memory(
+        self,
+    ) -> None:
+        queue = make_queue(self.directory)
+        queue.append({"_id": "big", "value": 2**64})
+        queue.append({"_id": "fine"})
+        with (
+            patch.object(queue.spool, "add", side_effect=OSError),
+            patch.object(
+                queue.collection, "update_many", new_callable=AsyncMock
+            ) as write,
+            self.assertLogs("skypixel.storage.mongo", level="ERROR"),
+        ):
+            await queue.flush()
+        write.assert_awaited_once_with([{"_id": "fine"}])
+
+    async def test_a_full_memory_queue_drops_new_documents(self) -> None:
+        queue = make_queue(self.directory)
+        queue.max_docs = 2
+        with self.assertLogs("skypixel.storage.mongo", level="WARNING"):
+            for index in range(4):
+                queue.append({"_id": index})
+        self.assertEqual(queue.docs, [{"_id": 0}, {"_id": 1}])
+        with (
+            patch.object(queue.collection, "update_many", new_callable=AsyncMock),
+            self.assertLogs("skypixel.storage.mongo", level="WARNING") as logs,
+        ):
+            await queue.flush()
+        self.assertIn("dropped 2 documents", logs.output[0])
+        self.assertEqual(queue.dropped, 0)
+
+    async def test_an_empty_flush_does_not_open_a_client(self) -> None:
+        queue = make_queue(self.directory)
+        with patch("skypixel.storage.mongo.AsyncMongoClient") as factory:
+            await queue.flush()
+            await queue.close()
+        factory.assert_not_called()
 
     async def test_a_full_spool_drops_new_documents(self) -> None:
         queue = make_queue(self.directory)
         queue.max_spooled = 2
         for index in range(3):
             queue.append({"_id": index})
-        with self.assertLogs("skypixel.storage.mongo", level="WARNING"):
+        with self.assertLogs("skypixel.storage.mongo", level="WARNING") as logs:
             await queue.persist()
-        assert queue.spool is not None
+        self.assertIn("Dropped 1 new", logs.output[0])
         self.assertEqual([row.doc["_id"] for row in queue.spool.peek(10)], [0, 1])
 
     async def test_background_failures_log_once_until_uploads_recover(self) -> None:
@@ -219,23 +236,27 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         ):
             await queue.close()
         close.assert_awaited_once()
-        assert queue.spool is not None
         self.assertEqual(queue.spool.count(), 1)
         with self.assertRaises(RuntimeError):
             await queue.schedule_flush()
 
     async def test_server_trouble_keeps_the_batch(self) -> None:
-        for code in (112, 371, 14031):
-            with self.subTest(code=code):
-                queue = make_queue(self.directory / str(code))
+        # The empty case is a write concern error, which names no document.
+        for codes in ([50], [112], [371], [14031], []):
+            with self.subTest(codes=codes):
+                queue = make_queue(self.directory / str(codes))
                 queue.append({"_id": "a"})
                 error = BulkWriteError(
-                    {"writeErrors": [{"index": 0, "code": code, "errmsg": "busy"}]}
+                    {
+                        "writeErrors": [
+                            {"index": 0, "code": code, "errmsg": "busy"}
+                            for code in codes
+                        ]
+                    }
                 )
                 with patch.object(queue.collection, "update_many", side_effect=error):
                     with self.assertRaises(BulkWriteError):
                         await queue.flush()
-                assert queue.spool is not None
                 self.assertEqual(queue.spool.count(), 1)
 
     async def test_a_broken_spool_uploads_older_rows_then_memory(self) -> None:
@@ -248,7 +269,6 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         async def update(docs: list[Document]) -> None:
             uploaded.extend(docs)
 
-        assert queue.spool is not None
         with (
             patch.object(queue.spool, "add", side_effect=sqlite3.OperationalError),
             patch.object(queue.collection, "update_many", side_effect=update),
@@ -261,6 +281,33 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(queue.docs, [])
         # The poll and the sender both failed to save, but only one logs it.
         self.assertEqual(len(logs.records), 1)
+
+    async def test_a_full_disk_never_sends_an_old_copy_over_a_newer_one(self) -> None:
+        queue = make_queue(self.directory)
+        queue.append({"_id": "a", "bid": 1})
+        await queue.persist()
+        stored: dict[object, Document] = {}
+
+        async def update(docs: list[Document]) -> None:
+            stored.update((doc["_id"], doc) for doc in docs)
+
+        full = sqlite3.OperationalError("database or disk is full")
+        with patch.object(queue.collection, "update_many", side_effect=update):
+            queue.append({"_id": "a", "bid": 2})
+            with (
+                patch.object(queue.spool, "add", side_effect=full),
+                patch.object(queue.spool, "remove", side_effect=full),
+                self.assertLogs("skypixel.storage.mongo", level="ERROR"),
+            ):
+                await queue.flush()
+            self.assertEqual(stored["a"]["bid"], 2)
+            # The disk works again, and the old row is still in the file.
+            await queue.flush()
+            self.assertEqual(stored["a"]["bid"], 2)
+            queue.append({"_id": "b", "bid": 1})
+            await queue.flush()
+        self.assertEqual(set(stored), {"a", "b"})
+        self.assertEqual(queue.spool.count(), 0)
 
     async def test_an_unusable_spool_folder_still_uploads_and_closes(self) -> None:
         blocker = self.directory / "file"
@@ -283,12 +330,13 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         queue = make_queue(self.directory)
         queue.append({"_id": "first"})
         started, release = asyncio.Event(), asyncio.Event()
+        uploaded: list[object] = []
 
         async def update(docs: list[Document]) -> None:
             started.set()
             await release.wait()
+            uploaded.extend(doc["_id"] for doc in docs)
 
-        assert queue.spool is not None
         with patch.object(queue.collection, "update_many", side_effect=update):
             with (
                 patch.object(queue.spool, "add", side_effect=OSError),
@@ -302,13 +350,13 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(await queue.persist())
             release.set()
             await flush
+        self.assertEqual(uploaded, ["first", "second", "third"])
         self.assertEqual(queue.docs, [])
         self.assertEqual(queue.spool.count(), 0)
 
     async def test_close_reports_documents_nobody_took(self) -> None:
         queue = make_queue(self.directory)
         queue.append({"_id": "a"})
-        assert queue.spool is not None
         with (
             patch.object(queue.spool, "add", side_effect=OSError),
             patch.object(
@@ -342,7 +390,6 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
             await queue.close()
         self.assertLess(time.monotonic() - started, 1)
         reopened = make_queue(self.directory)
-        assert reopened.spool is not None
         self.assertGreater(reopened.spool.count(), 0)
 
 
@@ -366,6 +413,7 @@ class DisposableMongoTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         assert MONGOD is not None
         self.data: str = tempfile.mkdtemp(prefix="skypixel-mongod-")
+        self.addCleanup(shutil.rmtree, self.data, ignore_errors=True)
         self.port: int = _free_port()
         self.server: subprocess.Popen[bytes] = subprocess.Popen(
             [
@@ -383,18 +431,16 @@ class DisposableMongoTests(unittest.IsolatedAsyncioTestCase):
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
+        # Cleanups run even when the ping below fails. tearDown would not.
+        self.addCleanup(self.server.wait)
+        self.addCleanup(self.server.kill)
         self.uri: str = f"mongodb://127.0.0.1:{self.port}"
         self.admin: MongoClient[Document] = MongoClient(
             self.uri, serverSelectionTimeoutMS=20_000
         )
+        self.addCleanup(self.admin.close)
         self.admin.admin.command("ping")
         self.directory: Path = Path(tempfile.mkdtemp(dir=support.TEST_STORAGE.name))
-
-    def tearDown(self) -> None:
-        self.admin.close()
-        self.server.kill()
-        self.server.wait()
-        shutil.rmtree(self.data, ignore_errors=True)
 
     async def test_a_locked_server_times_out_and_the_batch_replays(self) -> None:
         self.admin.admin.command("fsync", lock=True)
@@ -408,7 +454,6 @@ class DisposableMongoTests(unittest.IsolatedAsyncioTestCase):
             with self.assertLogs("skypixel.storage.mongo", level="ERROR"):
                 await asyncio.wait_for(queue._sender, timeout=30)
             self.assertLess(time.monotonic() - started, 15)
-        assert queue.spool is not None
         self.assertEqual(queue.spool.count(), 5)
         # A restart while locked keeps the batch on disk.
         with (

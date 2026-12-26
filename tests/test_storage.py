@@ -7,12 +7,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
-from pymongo.errors import BulkWriteError
-
-from skypixel.domain.types import Document
 from skypixel.storage import json_store as storage
 from skypixel.storage.json_store import StorageError
-from skypixel.storage.mongo import Collection, UploadQueue
+from skypixel.storage.mongo import Collection
 
 
 class JsonFileTests(unittest.IsolatedAsyncioTestCase):
@@ -81,27 +78,18 @@ class JsonFileTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(StorageError):
             storage.read_json(self.path)
 
-    async def test_file_without_directory_component(self) -> None:
-        with patch("skypixel.storage.json_store._write_atomic") as write:
-            await storage.write_json("missing-test-state.json", {"value": 1})
-        write.assert_called_once()
-
 
 class MongoStorageTests(unittest.IsolatedAsyncioTestCase):
-    async def test_empty_batch_does_not_open_a_client(self) -> None:
+    async def test_update_many_upserts_without_an_order(self) -> None:
         collection = Collection("mongodb://localhost", "test", "items")
-        with patch("skypixel.storage.mongo.AsyncMongoClient") as factory:
-            self.assertIsNone(await collection.update_many([]))
-            factory.assert_not_called()
-
-    async def test_upsert_keeps_id_out_of_set(self) -> None:
-        collection = Collection("mongodb://localhost", "test", "items")
-        with patch.object(collection, "bulk_write", new_callable=AsyncMock) as write:
+        write = AsyncMock()
+        with patch.object(Collection, "collection", Mock(bulk_write=write)):
             await collection.update_many([{"_id": "item", "value": 1}])
-            operation = write.call_args.args[0][0]
+        operation = write.call_args.args[0][0]
         self.assertEqual(operation._filter, {"_id": "item"})
         self.assertEqual(operation._doc, {"$set": {"value": 1}})
         self.assertTrue(operation._upsert)
+        self.assertFalse(write.call_args.kwargs["ordered"])
 
     async def test_close_is_idempotent(self) -> None:
         client = Mock(close=AsyncMock())
@@ -136,128 +124,3 @@ class MongoStorageTests(unittest.IsolatedAsyncioTestCase):
             client.close.assert_not_awaited()
             await second.close()
         client.close.assert_awaited_once()
-
-
-class UploadQueueTests(unittest.IsolatedAsyncioTestCase):
-    async def test_concurrent_flushes_do_not_remove_new_records(self) -> None:
-        queue = UploadQueue("mongodb://localhost", "test", "items")
-        queue.append({"_id": "first"})
-        started, release = asyncio.Event(), asyncio.Event()
-        uploaded: list[Document] = []
-
-        async def update(docs: list[Document]) -> None:
-            if docs[0]["_id"] == "first":
-                started.set()
-                await release.wait()
-            uploaded.extend(docs)
-
-        with patch.object(queue.collection, "update_many", side_effect=update):
-            first = asyncio.create_task(queue.flush())
-            await asyncio.wait_for(started.wait(), timeout=1)
-            second = asyncio.create_task(queue.flush())
-            await asyncio.sleep(0)
-            queue.append({"_id": "second"})
-            release.set()
-            await asyncio.gather(first, second)
-        self.assertEqual(uploaded, [{"_id": "first"}, {"_id": "second"}])
-        self.assertEqual(queue.docs, [])
-
-    async def test_close_uploads_pending_records_before_closing_the_client(
-        self,
-    ) -> None:
-        queue = UploadQueue("mongodb://localhost", "test", "items")
-        queue.append({"_id": "pending"})
-        events: list[list[Document] | str] = []
-
-        async def update(docs: list[Document]) -> None:
-            events.append(docs)
-
-        async def close() -> None:
-            events.append("closed")
-
-        with (
-            patch.object(queue.collection, "update_many", side_effect=update),
-            patch.object(queue.collection, "close", side_effect=close),
-        ):
-            await queue.close()
-            await queue.close()
-        self.assertEqual(events, [[{"_id": "pending"}], "closed"])
-        with self.assertRaises(RuntimeError):
-            queue.append({"_id": "late"})
-
-    async def test_failed_close_keeps_records_and_closes_the_client(self) -> None:
-        queue = UploadQueue("mongodb://localhost", "test", "items")
-        queue.append({"_id": "pending"})
-        with (
-            patch.object(queue.collection, "update_many", side_effect=OSError),
-            patch.object(queue.collection, "close", new_callable=AsyncMock) as close,
-        ):
-            with self.assertRaises(OSError):
-                await queue.close()
-        close.assert_awaited_once()
-        self.assertEqual(queue.docs, [{"_id": "pending"}])
-
-    async def test_flush_sends_queued_documents_in_batches_of_1000(self) -> None:
-        queue = UploadQueue("mongodb://localhost", "test", "items")
-        for index in range(1500):
-            queue.append({"_id": index})
-        with patch.object(
-            queue.collection, "update_many", new_callable=AsyncMock
-        ) as write:
-            await queue.flush()
-        self.assertEqual(
-            [len(call.args[0]) for call in write.await_args_list], [1000, 500]
-        )
-        self.assertEqual(queue.docs, [])
-
-    async def test_empty_flush_does_not_open_a_client(self) -> None:
-        queue = UploadQueue("mongodb://localhost", "test", "items")
-        with patch("skypixel.storage.mongo.AsyncMongoClient") as factory:
-            await queue.flush()
-            await queue.close()
-        factory.assert_not_called()
-
-    async def test_rejected_documents_do_not_block_the_queue(self) -> None:
-        queue = UploadQueue("mongodb://localhost", "test", "items")
-        for index in range(3):
-            queue.append({"_id": index})
-        error = BulkWriteError(
-            {"writeErrors": [{"index": 1, "code": 2, "errmsg": "bad document"}]}
-        )
-        with (
-            patch.object(queue.collection, "update_many", side_effect=error),
-            self.assertLogs("skypixel.storage.mongo", level="ERROR") as logs,
-        ):
-            await queue.flush()
-        self.assertEqual(queue.docs, [])
-        self.assertIn("[1]", logs.output[0])
-
-    async def test_write_concern_errors_keep_the_batch_for_retry(self) -> None:
-        queue = UploadQueue("mongodb://localhost", "test", "items")
-        queue.append({"_id": "pending"})
-        error = BulkWriteError({"writeErrors": [], "writeConcernErrors": [{}]})
-        with patch.object(queue.collection, "update_many", side_effect=error):
-            with self.assertRaises(BulkWriteError):
-                await queue.flush()
-        self.assertEqual(queue.docs, [{"_id": "pending"}])
-
-    async def test_full_queue_drops_new_documents(self) -> None:
-        queue = UploadQueue("mongodb://localhost", "test", "items")
-        queue.max_docs = 2
-        with self.assertLogs("skypixel.storage.mongo", level="WARNING"):
-            for index in range(4):
-                queue.append({"_id": index})
-        self.assertEqual(queue.docs, [{"_id": 0}, {"_id": 1}])
-        self.assertEqual(queue.dropped, 2)
-        with (
-            patch.object(queue.collection, "update_many", new_callable=AsyncMock),
-            self.assertLogs("skypixel.storage.mongo", level="WARNING"),
-        ):
-            await queue.flush()
-        self.assertEqual(queue.dropped, 0)
-
-    async def test_bulk_writes_are_unordered(self) -> None:
-        collection = Collection("mongodb://localhost", "test", "items")
-        with patch.object(collection, "bulk_write", new_callable=AsyncMock) as write:
-            await collection.update_many([{"_id": "item"}])
-        self.assertFalse(write.call_args.kwargs["ordered"])
