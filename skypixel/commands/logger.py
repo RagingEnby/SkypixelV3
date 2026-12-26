@@ -163,6 +163,8 @@ class LoggerCog(commands.Cog):
 
     async def send_dm_notice(self, message: disnake.Message) -> None:
         """Tell each user once that the bot's owner can read their DMs."""
+        if delivery.is_discord_muted(self.bot):
+            return
         key = str(message.author.id)
         if key in self.dm_notices or key in self._sending_notice:
             return

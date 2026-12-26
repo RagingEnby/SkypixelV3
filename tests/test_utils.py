@@ -274,6 +274,16 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
             await cog.on_message(message)
         message.channel.send.assert_awaited_once()
 
+    async def test_the_notice_waits_while_the_bot_is_muted(self) -> None:
+        message = self.direct_message("hi", [])
+        cog = LoggerCog(support.make_bot())
+        with patch.object(delivery, "is_discord_muted", return_value=True):
+            await cog.on_message(message)
+        message.channel.send.assert_not_awaited()
+        with patch.object(delivery, "send_to_channel"):
+            await cog.on_message(message)
+        message.channel.send.assert_awaited_once_with(DM_NOTICE)
+
     async def test_long_dm_text_is_cut_before_attachment_links(self) -> None:
         attachments: list[Mock] = [
             Mock(url="u" * 230, filename=f"{index}.png") for index in range(10)
