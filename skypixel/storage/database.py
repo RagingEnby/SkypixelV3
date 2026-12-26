@@ -28,10 +28,9 @@ from collections.abc import (
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, TypedDict, TypeGuard, cast
+from typing import TYPE_CHECKING, Final, TypedDict, cast
 
 from skypixel.domain.types import JSON
-from skypixel.storage.json_store import read_json
 
 if TYPE_CHECKING:
     from disnake.types.embed import Embed as EmbedData
@@ -59,23 +58,6 @@ CREATE TABLE outbox (
 CREATE INDEX outbox_due ON outbox (next_try) WHERE sent_at IS NULL AND dead = 0;
 """
 
-# State files that the bot kept before it used SQLite. Each one becomes the
-# state row with the file's name. items.json stays a file.
-LEGACY_STATE_FILES: tuple[str, ...] = (
-    "alpha",
-    "auctions",
-    "dmnotices",
-    "firesales",
-    "jobs",
-    "motd",
-    "ranks",
-    "rankwatchlist",
-    "version",
-    "zones",
-)
-LEGACY_TRACKER: str = "migrated"
-# Added to an imported file's name, as in ranks.json.migrated.
-LEGACY_SUFFIX: str = ".migrated"
 
 # The SQL parameters that the outbox updates pass. int values fit float.
 type Parameters = tuple[float, ...]
@@ -89,11 +71,6 @@ class AlertPayload(TypedDict):
 
     content: str | None
     embeds: list[EmbedData]
-
-
-def _is_embed_list(value: object) -> TypeGuard[list[EmbedData]]:
-    # The JSON outbox saved the output of Embed.to_dict() under "embeds".
-    return isinstance(value, list)
 
 
 @dataclass(frozen=True)
@@ -119,9 +96,7 @@ class PendingAlert:
 
 
 class Database:
-    def __init__(
-        self, path: str | Path, *, legacy_dir: str | Path | None = None
-    ) -> None:
+    def __init__(self, path: str | Path) -> None:
         self.path: Path = Path(path)
         self._write_lock: threading.Lock = threading.Lock()
         # Set when a transaction saves alerts, so the sender can wake early.
@@ -130,7 +105,7 @@ class Database:
         with closing(self._connect()) as connection:
             connection.execute("PRAGMA journal_mode=WAL")
             if _user_version(connection) == 0:
-                self._create(Path(legacy_dir) if legacy_dir else None)
+                self._create()
 
     def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(self.path, timeout=30, isolation_level=None)
@@ -146,8 +121,8 @@ class Database:
             connection.execute("BEGIN IMMEDIATE")
             yield connection
 
-    def _create(self, legacy_dir: Path | None) -> None:
-        """Create the tables and import the JSON files in one transaction."""
+    def _create(self) -> None:
+        """Create the tables in one transaction."""
         with self._transaction() as connection:
             if _user_version(connection) != 0:
                 return
@@ -155,18 +130,8 @@ class Database:
             for statement in SCHEMA.split(";"):
                 if statement.strip():
                     connection.execute(statement)
-            imported: list[str]
-            files: list[Path]
-            imported, files = (
-                _import_legacy(connection, legacy_dir)
-                if legacy_dir is not None
-                else ([], [])
-            )
             connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         logger.info("Created the state database at %s.", self.path)
-        for line in imported:
-            logger.info(line)
-        _retire_legacy(files)
 
     def load_state(self, tracker: str) -> tuple[bool, dict[str, JSON]]:
         """Return whether the tracker has saved state, and the state."""
@@ -296,102 +261,6 @@ async def _run_to_completion[**P, R](
         except Exception:
             logger.exception("A database write failed after its caller was cancelled.")
         raise
-
-
-def _retire_legacy(files: list[Path]) -> None:
-    """Rename the imported JSON files so they can never be imported again.
-
-    If the database were lost while the files kept their names, the next start
-    would import their stale state and send every old pending alert again.
-    """
-    for path in files:
-        try:
-            path.rename(path.with_name(path.name + LEGACY_SUFFIX))
-        except OSError:
-            logger.exception("Cannot rename %s after importing it.", path)
-
-
-def _import_legacy(
-    connection: sqlite3.Connection, directory: Path
-) -> tuple[list[str], list[Path]]:
-    """Copy the JSON state files into the new tables.
-
-    Return the log lines and the files that were read. The caller renames the
-    files after the transaction commits.
-    """
-    imported: list[str] = []
-    files: list[Path] = []
-    for name in LEGACY_STATE_FILES:
-        path = directory / f"{name}.json"
-        if not path.exists():
-            continue
-        data = read_json(path)
-        files.append(path)
-        connection.execute(
-            "INSERT INTO state (tracker, json) VALUES (?, ?)", (name, json.dumps(data))
-        )
-        imported.append(f"Imported {path} into the state database ({len(data)} keys).")
-    path = directory / "notifications.json"
-    if path.exists():
-        pending = read_json(path)
-        # A message listed as delivered in an event was sent, but the bot
-        # stopped before it could remove the message from notifications.json.
-        events_path = directory / "notifications.events.json"
-        events = read_json(events_path)
-        files.append(path)
-        if events_path.exists():
-            files.append(events_path)
-        delivered: set[str] = set()
-        for event in events.values():
-            if isinstance(event, dict):
-                keys = event.get("delivered", [])
-                if isinstance(keys, list):
-                    delivered.update(key for key in keys if isinstance(key, str))
-        rows: list[tuple[str, int, int | None, str, float, float]] = []
-        skipped = 0
-        for key, message in pending.items():
-            if key in delivered or not isinstance(message, dict):
-                skipped += 1
-                continue
-            channel_id = message.get("channel_id")
-            content = message.get("content")
-            thread_id = message.get("thread_id")
-            embeds = message.get("embeds") or []
-            # A message saved before messages recorded their age starts its
-            # clock now, so it still gets the full retry window.
-            created_at = message.get("created_at", time.time())
-            if (
-                not isinstance(channel_id, int)
-                or not isinstance(content, str | None)
-                or not isinstance(thread_id, int | None)
-                or not isinstance(created_at, int | float)
-                or not _is_embed_list(embeds)
-            ):
-                skipped += 1
-                continue
-            alert = Alert(channel_id, content, tuple(embeds), thread_id)
-            rows.append(
-                (
-                    LEGACY_TRACKER,
-                    alert.channel_id,
-                    alert.thread_id,
-                    alert.payload(),
-                    0.0,
-                    float(created_at),
-                )
-            )
-        connection.executemany(
-            "INSERT INTO outbox (tracker, channel_id, thread_id, payload, "
-            "next_try, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-            rows,
-        )
-        imported.append(
-            f"Imported {len(rows)} pending alerts from {path} "
-            f"and skipped {skipped} that were delivered or malformed."
-        )
-    if not imported:
-        imported.append(f"Found no JSON state files to import in {directory}.")
-    return imported, files
 
 
 # Values for the expected argument of TrackerState.set_and_save and
