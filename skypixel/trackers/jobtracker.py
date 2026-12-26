@@ -6,7 +6,7 @@ import disnake
 
 from skypixel import alerts, constants, embed_utils, subscriptions
 from skypixel.clients import http
-from skypixel.domain.types import JSONInput
+from skypixel.domain.types import JSONInput, text_field
 from skypixel.storage.database import Alert, TrackerState
 from skypixel.trackers.base import PollingCog
 
@@ -20,13 +20,6 @@ URL: str = http.API_URL + "/forums/jobs"
 
 # A job as the API returns it and as jobs.json stores it.
 type JobData = dict[str, JSONInput]
-
-
-def _job_text(data: Mapping[str, JSONInput], key: str) -> str:
-    value = data[key]
-    if not isinstance(value, str):
-        raise ValueError(f"The job {key} is not text.")
-    return value
 
 
 def _job_number(data: Mapping[str, JSONInput], key: str) -> int:
@@ -87,7 +80,7 @@ class Job:
     def from_dict(cls, data: Mapping[str, JSONInput]) -> Job:
         responsibilities = data.get("responsibilities")
         return cls(
-            title=_job_text(data, "title"),
+            title=text_field(data, "title"),
             listing_id=_job_number(data, "listingId"),
             qualifications=_job_lines(data["qualifications"], "qualifications"),
             responsibilities=None

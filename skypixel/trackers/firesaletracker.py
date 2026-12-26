@@ -5,7 +5,7 @@ import disnake
 
 from skypixel import alerts, constants, embed_utils, formatting, subscriptions
 from skypixel.clients import http, hypixel
-from skypixel.domain.types import JSON
+from skypixel.domain.types import JSON, number_field, text_field
 from skypixel.storage.database import Alert, TrackerState
 from skypixel.storage.mongo import UploadQueue, spool_path
 from skypixel.trackers.base import PollingCog
@@ -26,27 +26,15 @@ def _sale_items(sales: list[JSON]) -> list[dict[str, JSON]]:
     return [sale for sale in sales if isinstance(sale, dict)]
 
 
-def _item_id(sale: dict[str, JSON]) -> str:
-    item_id = sale["item_id"]
-    if not isinstance(item_id, str):
-        raise ValueError("A fire sale has no item id.")
-    return item_id
-
-
-def _sale_number(sale: FireSale, key: str) -> int | float:
-    value = sale[key]
-    if not isinstance(value, int | float):
-        raise ValueError(f"The fire sale {key} is not a number.")
-    return value
-
-
 async def get_fire_sales() -> dict[str, FireSale]:
     data = await http.get_json(URL)
     sales = data.get("sales") if isinstance(data, dict) else None
     if not isinstance(sales, list):
         raise ValueError("The fire sale API did not return a sales list.")
     return {
-        _item_id(sale): {key: value for key, value in sale.items() if key != "item_id"}
+        text_field(sale, "item_id"): {
+            key: value for key, value in sale.items() if key != "item_id"
+        }
         for sale in _sale_items(sales)
     }
 
@@ -82,10 +70,10 @@ class FireSaleTrackerCog(PollingCog):
             item = f"{hypixel.get_name(item_id)} (`{item_id}`)"
         except (KeyError, ValueError):  # fmt: skip
             item = f"`{item_id}`"
-        amount = _sale_number(sale, "amount")
-        price = _sale_number(sale, "price")
-        start = _sale_number(sale, "start")
-        end = _sale_number(sale, "end")
+        amount = number_field(sale, "amount")
+        price = number_field(sale, "price")
+        start = number_field(sale, "start")
+        end = number_field(sale, "end")
         embed = embed_utils.add_footer(
             disnake.Embed(
                 title="New Fire Sale Added!",

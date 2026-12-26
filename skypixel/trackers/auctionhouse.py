@@ -13,7 +13,7 @@ from skypixel import alerts, constants, embed_utils, formatting
 from skypixel.clients import http, mojang
 from skypixel.domain import colors
 from skypixel.domain.nbt import ItemDecodeError, NBTData, decode_single
-from skypixel.domain.types import JSON, Document
+from skypixel.domain.types import JSON, Document, number_field, text_field
 from skypixel.storage.database import Alert, TrackerState
 from skypixel.storage.mongo import UploadQueue, spool_path
 from skypixel.trackers import ranktracker
@@ -84,22 +84,11 @@ def as_number(value: JSON, key: str) -> int | float:
     return value
 
 
-def auction_number(auction: Mapping[str, JSON], key: str) -> int | float:
-    return as_number(auction[key], key)
-
-
 def changed_at(auction: Mapping[str, JSON]) -> int | float:
     """Return when the auction last changed. The API sorts its pages by this."""
     return as_number(
         auction.get("last_updated", auction.get("start", 0)), "last_updated"
     )
-
-
-def auction_text(auction: Mapping[str, JSON], key: str) -> str:
-    value = auction[key]
-    if not isinstance(value, str):
-        raise ValueError(f"The auction {key} is not text.")
-    return value
 
 
 def compound(data: Mapping[str, NBTData], key: str) -> Item:
@@ -186,21 +175,21 @@ async def make_auction_embed(auction: Auction, item: Item) -> disnake.Embed:
             durability=damage if isinstance(damage, int) else None,
         )
     )
-    embed.set_footer(text="/viewauction " + auction_text(auction, "uuid"))
+    embed.set_footer(text="/viewauction " + text_field(auction, "uuid"))
     embed.add_field(
         name="Price" if auction["bin"] else "Starting Bid",
-        value=formatting.numerize(auction_number(auction, "starting_bid")),
+        value=formatting.numerize(number_field(auction, "starting_bid")),
         inline=True,
     )
     if not auction["bin"]:
         embed.add_field(
             name="Auction End",
-            value=f"<t:{auction_number(auction, 'end') // 1000}:R>",
+            value=f"<t:{number_field(auction, 'end') // 1000}:R>",
             inline=True,
         )
     uuid = auction["auctioneer"]
     try:
-        name = (await mojang.get(auction_text(auction, "auctioneer"))).name
+        name = (await mojang.get(text_field(auction, "auctioneer"))).name
     except Exception:
         # The alert matters more than the seller's name. Show the UUID instead.
         logger.warning("Cannot find the name of auctioneer %s.", uuid, exc_info=True)
@@ -295,7 +284,7 @@ async def poi_author_name(uuid: str) -> str:
 
 
 async def show_rankname(embed: disnake.Embed, info: AuctionInfo) -> None:
-    rankname: str = await poi_author_name(auction_text(info.auction, "auctioneer"))
+    rankname: str = await poi_author_name(text_field(info.auction, "auctioneer"))
     embed.set_author(
         name=rankname,
         icon_url=constants.MC_HEAD_IMAGE.format(info.auction["auctioneer"]),
@@ -347,12 +336,12 @@ async def describe_cake_soul(embed: disnake.Embed, info: AuctionInfo) -> str:
     pings: list[str] = []
     if (
         auction["bin"]
-        and auction_number(auction, "starting_bid") <= 7_500_000
+        and number_field(auction, "starting_bid") <= 7_500_000
         and dye_data
         and dye_data["colorName"] == "red"
     ):
         pings.append(f"<@&{constants.CHEAP_RED_SOUL_ROLE}>")
-    if auction["bin"] and auction_number(auction, "starting_bid") <= 5_000_000:
+    if auction["bin"] and number_field(auction, "starting_bid") <= 5_000_000:
         pings.append(f"<@&{constants.CHEAP_SOUL_ROLE}>")
     return " ".join(pings)
 
@@ -434,7 +423,7 @@ RULES: tuple[Rule, ...] = (
         lambda info: (
             info.timestamp
             and info.timestamp <= 1575910800
-            and auction_number(info.auction, "starting_bid") <= 100_000_000
+            and number_field(info.auction, "starting_bid") <= 100_000_000
         ),
         constants.OLD_ITEM_AUCTIONS_CHANNEL,
         add_created_at,

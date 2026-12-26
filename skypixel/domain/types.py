@@ -15,6 +15,21 @@ type JSONInput = (
     Mapping[str, JSONInput] | Sequence[JSONInput] | str | int | float | bool | None
 )
 
+
+def text_field(data: Mapping[str, JSONInput], key: str) -> str:
+    value = data[key]
+    if not isinstance(value, str):
+        raise ValueError(f"The {key} is not text.")
+    return value
+
+
+def number_field(data: Mapping[str, JSONInput], key: str) -> int | float:
+    value = data[key]
+    if not isinstance(value, int | float):
+        raise ValueError(f"The {key} is not a number.")
+    return value
+
+
 ArmorType = Literal["helmet", "chestplate", "leggings", "boots"]
 
 ExoticType = Literal[
