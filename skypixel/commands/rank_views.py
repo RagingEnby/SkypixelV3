@@ -22,10 +22,9 @@ class GotoPageModal(disnake.ui.Modal):
         self.view: RankListView = view
 
     async def callback(self, inter: disnake.ModalInteraction[disnake.Client]) -> None:
-        page_str = inter.text_values.get("goto_page")
         try:
-            page = int(page_str or "")
-        except (TypeError, ValueError):  # fmt: skip
+            page = int(inter.text_values["goto_page"])
+        except ValueError:
             return await inter.response.send_message(
                 embed=embed_utils.make_error(
                     "Invalid Page", "Please enter a valid number"
@@ -49,14 +48,9 @@ class GotoPageModal(disnake.ui.Modal):
                 ),
                 ephemeral=True,
             )
-        self.view.page = page - 1
-        self.view.update_buttons()
         # The modal came from a button, so its own interaction can edit the
         # message. The original command token expires after 15 minutes.
-        await inter.response.edit_message(
-            embed=self.view.embeds[self.view.page], view=self.view
-        )
-        self.view.message_inter = inter
+        await self.view.show_page(inter, page - 1)
 
     async def on_error(
         self, error: Exception, interaction: disnake.ModalInteraction[disnake.Client]
@@ -68,8 +62,6 @@ class RankListView(OwnedView):
     def __init__(
         self, embeds: list[disnake.Embed], inter: disnake.Interaction[disnake.Client]
     ) -> None:
-        if not embeds:
-            raise ValueError("The rank list needs at least one page.")
         super().__init__(inter)
         self.embeds: list[disnake.Embed] = embeds
         self.page: int = 0
@@ -81,6 +73,14 @@ class RankListView(OwnedView):
         current_embed = self.embeds[self.page]
         current_embed.set_footer(text=f"Page {self.page + 1}/{len(self.embeds)}")
 
+    async def show_page(
+        self, interaction: disnake.Interaction[disnake.Client], page: int
+    ) -> None:
+        self.page = page
+        self.update_buttons()
+        await interaction.response.edit_message(embed=self.embeds[page], view=self)
+        self.message_inter = interaction
+
     # disnake types the button callback's interaction as MessageInteraction
     # with no client type, so pyright sees the decorator as partly unknown.
     @disnake.ui.button(style=disnake.ButtonStyle.blurple, emoji="⬅️", row=0)  # pyright: ignore[reportUnknownMemberType]
@@ -89,10 +89,7 @@ class RankListView(OwnedView):
         _: disnake.ui.Button[RankListView],
         interaction: disnake.MessageInteraction[disnake.Client],
     ) -> None:
-        self.page = max(self.page - 1, 0)
-        self.update_buttons()
-        await interaction.response.edit_message(embed=self.embeds[self.page], view=self)
-        self.message_inter = interaction
+        await self.show_page(interaction, max(self.page - 1, 0))
 
     @disnake.ui.button(style=disnake.ButtonStyle.gray, emoji="🔢", row=0)  # pyright: ignore[reportUnknownMemberType]
     async def goto_page(
@@ -108,7 +105,4 @@ class RankListView(OwnedView):
         _: disnake.ui.Button[RankListView],
         interaction: disnake.MessageInteraction[disnake.Client],
     ) -> None:
-        self.page = min(self.page + 1, len(self.embeds) - 1)
-        self.update_buttons()
-        await interaction.response.edit_message(embed=self.embeds[self.page], view=self)
-        self.message_inter = interaction
+        await self.show_page(interaction, min(self.page + 1, len(self.embeds) - 1))

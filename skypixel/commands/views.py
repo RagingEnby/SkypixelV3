@@ -19,20 +19,12 @@ async def report_callback_error(
     """
     logger.error("A view or modal callback failed.", exc_info=error)
     with suppress(disnake.HTTPException):
-        await interaction.send(
-            embed=embed_utils.make_error(
-                "Unknown Error",
-                "An error occurred while processing your command. Please contact @ragingenby for support.",
-            ),
-            ephemeral=True,
-        )
+        await interaction.send(embed=embed_utils.make_unknown_error(), ephemeral=True)
 
 
 class OwnedView(disnake.ui.View):
-    def __init__(
-        self, inter: disnake.Interaction[disnake.Client], *, timeout: float = 180
-    ) -> None:
-        super().__init__(timeout=timeout)
+    def __init__(self, inter: disnake.Interaction[disnake.Client]) -> None:
+        super().__init__()
         self.inter: disnake.Interaction[disnake.Client] = inter
         # The latest interaction that edited the view's message. Its token is
         # newer than the command's, which expires after 15 minutes.

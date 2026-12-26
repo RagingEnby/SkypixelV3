@@ -53,7 +53,6 @@ def register(bot: commands.InteractionBot) -> None:
             namespace: dict[str, Any] = {
                 **globals(),
                 **locals(),
-                "constants": constants,
                 "http": http,
                 **{name: type(cog) for name, cog in bot.cogs.items()},
             }
