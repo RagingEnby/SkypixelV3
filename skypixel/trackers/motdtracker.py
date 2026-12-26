@@ -58,14 +58,6 @@ class MotdTrackerCog(PollingCog):
         self.data: TrackerState[list[str]] = TrackerState(bot.database, "motd")
         self._last_ping: datetime | None = None
 
-    @property
-    def last_ping(self) -> timedelta:
-        return (
-            datetime.now(UTC) - self._last_ping
-            if self._last_ping is not None
-            else timedelta.max
-        )
-
     def on_motd_update(self, before: list[str], after: list[str]) -> list[Alert]:
         embed = embed_utils.add_footer(
             disnake.Embed(
@@ -81,7 +73,9 @@ class MotdTrackerCog(PollingCog):
         )
 
     def should_ping(self) -> bool:
-        return self.last_ping.total_seconds() / 60 > 10
+        return self._last_ping is None or (
+            datetime.now(UTC) - self._last_ping > timedelta(minutes=10)
+        )
 
     async def poll(self) -> None:
         motd = await get_motd()
