@@ -47,6 +47,22 @@ class ColorTests(unittest.TestCase):
         self.assertEqual(next(iter(matches)), "New Helmet")
         self.assertEqual(matches["New Helmet"], 0)
 
+    def test_leather_armor_uses_the_slot_in_its_id(self) -> None:
+        hypixel.initialize(
+            [
+                {
+                    "id": "FALLEN_STAR_BOOTS",
+                    "name": "Fallen Star Boots",
+                    "material": "LEATHER_CHESTPLATE",
+                    "category": "CHESTPLATE",
+                    "color": "88,97,88",
+                }
+            ]
+        )
+        self.assertEqual(colors.get_top_5("boots", "586158")["Fallen Star Boots"], 0)
+        self.assertNotIn("Fallen Star Boots", colors.ARMOR_COLORS["chestplate"])
+        self.assertEqual(hypixel.get_material("FALLEN_STAR_BOOTS"), "LEATHER_BOOTS")
+
     def test_lab_white_and_black_match_the_reference_endpoints(self) -> None:
         for rgb, expected in (((0, 0, 0), (0, 0, 0)), ((255, 255, 255), (100, 0, 0))):
             with self.subTest(rgb=rgb):

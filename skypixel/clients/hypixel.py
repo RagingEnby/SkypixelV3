@@ -13,6 +13,7 @@ ITEMS_URL: str = http.API_URL + "/hypixel/skyblock/items"
 FALLBACK_URL: str = "https://api.hypixel.net/v2/resources/skyblock/items"
 # One entry of the SkyBlock item catalog. validate_items checks that "id" is a str.
 type SkyblockItem = dict[str, JSON]
+ARMOR_SLOTS: tuple[str, ...] = ("HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS")
 MEMENTOS: list[str] = []
 _items_by_id: dict[str, SkyblockItem] = {}
 
@@ -45,9 +46,21 @@ def item_id(item: SkyblockItem) -> str:
     return value
 
 
+def _fix_armor_slot(item: SkyblockItem) -> SkyblockItem:
+    """Correct leather armor whose material names another slot than its ID.
+
+    Hypixel lists the Fallen Star boots and leggings as chestplates.
+    """
+    slot = item_id(item).rpartition("_")[2]
+    if slot not in ARMOR_SLOTS or not str(item.get("material")).startswith("LEATHER_"):
+        return item
+    return {**item, "material": f"LEATHER_{slot}", "category": slot}
+
+
 def initialize(items: list[SkyblockItem]) -> None:
     from skypixel.domain import colors
 
+    items = [_fix_armor_slot(item) for item in items]
     MEMENTOS[:] = [item_id(item) for item in items if item.get("category") == "MEMENTO"]
     _items_by_id.clear()
     _items_by_id.update((item_id(item), item) for item in items)
