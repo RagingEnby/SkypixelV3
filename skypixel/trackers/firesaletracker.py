@@ -20,22 +20,17 @@ URL: str = "https://api.hypixel.net/v2/skyblock/firesales"
 type FireSale = dict[str, JSON]
 
 
-def _sale_items(sales: list[JSON]) -> list[dict[str, JSON]]:
-    if not all(isinstance(sale, dict) for sale in sales):
-        raise ValueError("The fire sale API did not return a sales list.")
-    return [sale for sale in sales if isinstance(sale, dict)]
-
-
 async def get_fire_sales() -> dict[str, FireSale]:
     data = await http.get_json(URL)
     sales = data.get("sales") if isinstance(data, dict) else None
-    if not isinstance(sales, list):
+    if not isinstance(sales, list) or not all(isinstance(sale, dict) for sale in sales):
         raise ValueError("The fire sale API did not return a sales list.")
     return {
         text_field(sale, "item_id"): {
             key: value for key, value in sale.items() if key != "item_id"
         }
-        for sale in _sale_items(sales)
+        for sale in sales
+        if isinstance(sale, dict)
     }
 
 
@@ -58,11 +53,6 @@ class FireSaleTrackerCog(PollingCog):
         # Ended sales are pruned, so empty state does not mean the first run.
         # Only missing state does.
         self.initialized: bool = self.data.exists
-
-    def log_firesale(self, item_id: str, sale: FireSale) -> None:
-        doc = sale.copy()
-        doc["_id"] = item_id
-        self.uploads.append(doc)
 
     @staticmethod
     def make_fire_sale_embed(item_id: str, sale: FireSale) -> disnake.Embed:
@@ -98,7 +88,7 @@ class FireSaleTrackerCog(PollingCog):
         initialized = self.initialized or bool(self.data)
         new_sales: dict[str, FireSale] = {}
         for item_id, sale in sales.items():
-            self.log_firesale(item_id, sale)
+            self.uploads.append({**sale, "_id": item_id})
             if item_id not in self.data:
                 if initialized:
                     embeds.append(self.make_fire_sale_embed(item_id, sale))
