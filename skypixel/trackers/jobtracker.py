@@ -136,13 +136,9 @@ class JobTrackerCog(PollingCog):
                 )
                 return
         self.empty_polls = 0
-        # Match jobs by listing ID, since two openings can share a title. Older
-        # saved state is keyed by title, so read the ID from each saved value.
+        # Match jobs by listing ID, since two openings can share a title.
         current = {str(job.listing_id): job.to_dict() for job in jobs}
-        saved: dict[str, Job] = {
-            str(job.listing_id): job
-            for job in map(Job.from_dict, self.data.to_dict().values())
-        }
+        saved = {key: Job.from_dict(job) for key, job in self.data.items()}
         alerts: list[Alert] = []
         for job in jobs:
             # Saved empty state means no open jobs. No saved state means the first run.

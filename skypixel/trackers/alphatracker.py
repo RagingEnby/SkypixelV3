@@ -46,8 +46,6 @@ class AlphaTrackerCog(PollingCog):
         self, before: dict[str, AlphaValue], after: dict[str, AlphaValue]
     ) -> list[Alert]:
         diff = [k for k, v in after.items() if v != before.get(k)]
-        if not diff:
-            return []
         embed = embed_utils.add_footer(
             disnake.Embed(
                 title="Alpha Status Updated!", color=constants.DEFAULT_EMBED_COLOR

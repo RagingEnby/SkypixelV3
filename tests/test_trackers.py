@@ -910,7 +910,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_empty_job_list_needs_confirmation(self) -> None:
         cog = jobtracker.JobTrackerCog(support.make_bot())
-        cog.data.data = {"Dev": self.job("Dev").to_dict()}
+        cog.data.data = {"1": self.job("Dev").to_dict()}
         with (
             patch.object(jobtracker, "get_jobs", return_value=[]),
             patch.object(cog, "on_job_update", return_value=[]) as notify,
@@ -938,8 +938,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         cog = jobtracker.JobTrackerCog(support.make_bot())
         first = jobtracker.Job("Dev", 1, ["q"], None, ["o"])
         second = jobtracker.Job("Dev", 2, ["q"], None, ["o"])
-        # Older saved state is keyed by title.
-        cog.data.data = {"Dev": first.to_dict()}
+        cog.data.data = {"1": first.to_dict()}
         cog.data.exists = True
         with (
             patch.object(jobtracker, "get_jobs", return_value=[first, second]),
