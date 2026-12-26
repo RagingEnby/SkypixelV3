@@ -13,6 +13,7 @@ from disnake.ext import commands
 import tests.support as support
 from skypixel import app, checks, settings
 from skypixel.clients import http, hypixel, mojang
+from skypixel.trackers.base import PollingCog
 
 
 class SettingsTests(unittest.TestCase):
@@ -141,16 +142,16 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         )
         good_close = AsyncMock()
 
-        class FailedCog(commands.Cog):
+        class FailedCog(PollingCog):
             async def close(self) -> None:
                 raise ValueError("close failed")
 
-        class GoodCog(commands.Cog):
+        class GoodCog(PollingCog):
             async def close(self) -> None:
                 await good_close()
 
-        bot.add_cog(FailedCog())
-        bot.add_cog(GoodCog())
+        bot.add_cog(FailedCog(bot))
+        bot.add_cog(GoodCog(bot))
         with (
             patch.object(http, "close", new_callable=AsyncMock) as close_http,
             self.assertLogs(app.logger, level="ERROR"),

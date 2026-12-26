@@ -4,7 +4,7 @@ import signal
 from contextlib import suppress
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Protocol, runtime_checkable
+from typing import Any
 
 import disnake
 from disnake.ext import commands
@@ -22,6 +22,7 @@ from skypixel.storage.database import Database
 from skypixel.storage.notifications import Outbox
 from skypixel.trackers.alphatracker import AlphaTrackerCog
 from skypixel.trackers.auctionhouse import AuctionTrackerCog
+from skypixel.trackers.base import PollingCog
 from skypixel.trackers.firesaletracker import FireSaleTrackerCog
 from skypixel.trackers.jobtracker import JobTrackerCog
 from skypixel.trackers.motdtracker import MotdTrackerCog
@@ -42,13 +43,6 @@ except ImportError:
 
 logger: logging.Logger = logging.getLogger(__name__)
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[1]
-
-
-@runtime_checkable
-class ClosableCog(Protocol):
-    """A cog with resources, such as a database client, to release on shutdown."""
-
-    async def close(self) -> None: ...
 
 
 class SkypixelBot(commands.InteractionBot):
@@ -82,7 +76,7 @@ class SkypixelBot(commands.InteractionBot):
                     *(
                         cog.close()
                         for cog in self.cogs.values()
-                        if isinstance(cog, ClosableCog)
+                        if isinstance(cog, PollingCog)
                     ),
                     return_exceptions=True,
                 )
