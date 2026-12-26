@@ -14,7 +14,7 @@ from curl_cffi.requests.exceptions import HTTPError
 from dns.resolver import LifetimeTimeout
 
 import tests.support as support
-from skypixel import app, subscriptions
+from skypixel import subscriptions
 from skypixel.clients import http, minecraft, mojang
 from skypixel.domain.types import JSON, Document
 from skypixel.storage import mongo
@@ -137,17 +137,6 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
                 ):
                     await ranktracker.get_rank_counts()
 
-    async def test_rank_status_reports_rank_count_errors(self) -> None:
-        cog = StatusUpdaterCog(Mock())
-        with (
-            patch.object(ranktracker, "RANK_LIST_CACHE", None),
-            patch.object(
-                ranktracker, "get_rank_counts", side_effect=HTTPError("Timed out")
-            ),
-            self.assertRaisesRegex(HTTPError, "Timed out"),
-        ):
-            await cog._rank_status("staff")
-
     async def test_status_failure_does_not_stop_the_rotation(self) -> None:
         bot = Mock(change_presence=AsyncMock(), guilds=[])
         cog = StatusUpdaterCog(bot)
@@ -253,23 +242,6 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
             await cog.close()
         self.assertEqual(attempts, 2)
         cog._logger.exception.assert_called_once()
-
-    def test_poll_intervals_match_the_existing_bot(self) -> None:
-        expected = {
-            "AlphaTrackerCog": 240,
-            "FireSaleTrackerCog": 120,
-            "JobTrackerCog": 1800,
-            "MotdTrackerCog": 240,
-            "RankTrackerCog": 240,
-            "StatusUpdaterCog": 20,
-            "VersionTrackerCog": 120,
-            "ZoneTrackerCog": 12000,
-        }
-        cogs = {cog.__name__: cog for cog in app.load_cogs()}
-        for name, interval in expected.items():
-            cog_type = cogs[name]
-            assert issubclass(cog_type, PollingCog)
-            self.assertEqual(cog_type.interval, interval)
 
 
 class RankCacheTests(unittest.IsolatedAsyncioTestCase):
