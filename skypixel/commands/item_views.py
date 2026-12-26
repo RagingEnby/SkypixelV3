@@ -244,8 +244,15 @@ class SoulSearchView(OwnedView):
     ) -> None:
         await interaction.response.defer()
         async with self._page_lock:
+            shown = self.index
             self.index = max(0, min(self.index + offset, self.count - 1))
-            embed = await self.get_current_embed()
+            try:
+                embed = await self.get_current_embed()
+            except Exception:
+                # The message still shows the old item, so the next click has to
+                # start from there.
+                self.index = shown
+                raise
             self.update_buttons()
             embeds = (
                 [self.main_embed, embed] if embed is not None else [self.main_embed]

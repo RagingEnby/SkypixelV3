@@ -268,6 +268,18 @@ class ViewTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(view.embed_cache[2].title, "2")
         self.assertTrue(view.next.disabled)
 
+    async def test_a_failed_page_load_does_not_skip_a_soul(self) -> None:
+        cursor = Mock(next=AsyncMock(side_effect=RuntimeError("database down")))
+        cursor.sort.return_value = cursor
+        view = SoulSearchView(
+            {}, 3, disnake.Embed(), Mock(find=Mock(return_value=cursor)), Mock()
+        )
+        self.addCleanup(view.stop)
+        inter = Mock(response=Mock(defer=AsyncMock()))
+        with self.assertRaisesRegex(RuntimeError, "database down"):
+            await view.next.callback(cast(MessageInter, inter))
+        self.assertEqual(view.index, 0)
+
     async def test_removed_soul_disables_the_end_of_the_result_list(self) -> None:
         cursor = Mock(next=AsyncMock(side_effect=StopAsyncIteration))
         cursor.sort.return_value = cursor
