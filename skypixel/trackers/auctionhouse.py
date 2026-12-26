@@ -26,6 +26,10 @@ if TYPE_CHECKING:
 logger: logging.Logger = logging.getLogger(__name__)
 ACTIVE_URL: str = "https://api.hypixel.net/v2/skyblock/auctions?page={}"
 ENDED_URL: str = "https://api.hypixel.net/v2/skyblock/auctions_ended"
+# How many milliseconds before the last snapshot a scan looks again. The API
+# leaves many new auctions out of the snapshot made just after they were listed.
+# They appear in the next one with a last_updated before the first snapshot.
+SCAN_OVERLAP: int = 60_000
 
 # One auction record as the auction API returns it.
 type Auction = dict[str, JSON]
@@ -82,6 +86,13 @@ def as_number(value: JSON, key: str) -> int | float:
 
 def auction_number(auction: Mapping[str, JSON], key: str) -> int | float:
     return as_number(auction[key], key)
+
+
+def changed_at(auction: Mapping[str, JSON]) -> int | float:
+    """Return when the auction last changed. The API sorts its pages by this."""
+    return as_number(
+        auction.get("last_updated", auction.get("start", 0)), "last_updated"
+    )
 
 
 def auction_text(auction: Mapping[str, JSON], key: str) -> str:
@@ -495,6 +506,10 @@ class AuctionTrackerCog(PollingCog):
         fresh = time.time() * 1000 - self.max_cursor_age * 1000
         self.last_scanned_active: int = self._load_cursor("active", fresh)
         self.last_scanned_ended: int = self._load_cursor("ended", fresh)
+        # The last_updated of each auction the active scan has recently handled,
+        # by UUID. None until the first scan after a start, which has nothing to
+        # compare with and so takes only what changed after the cursor.
+        self._seen: dict[str, int | float] | None = None
         self._scan_semaphore: asyncio.Semaphore = asyncio.Semaphore(20)
         self._late_polls: dict[str, int] = {"active": 0, "ended": 0}
 
@@ -613,13 +628,16 @@ class AuctionTrackerCog(PollingCog):
         # cursor back would make the next scan alert on the same auctions again.
         changed = page_0["lastUpdated"] > self.last_scanned_active
         if changed:
+            seen = self._seen or {}
+            cutoff = self.last_scanned_active
+            if self._seen is not None:
+                cutoff -= SCAN_OVERLAP
             pages = [page_0]
             page = page_0
             while (
                 page["auctions"]
                 and len(pages) < page_0.get("totalPages", 1)
-                and min(as_number(a.get("start", 0), "start") for a in page["auctions"])
-                > self.last_scanned_active
+                and min(map(changed_at, page["auctions"])) > cutoff
             ):
                 page = await get_active_auctions(len(pages))
                 if page["lastUpdated"] != page_0["lastUpdated"]:
@@ -630,10 +648,8 @@ class AuctionTrackerCog(PollingCog):
                 auctions = [
                     a
                     for a in page["auctions"]
-                    if as_number(
-                        a.get("last_updated", a.get("start", 0)), "last_updated"
-                    )
-                    >= self.last_scanned_active
+                    if changed_at(a) >= cutoff
+                    and seen.get(str(a.get("uuid"))) != changed_at(a)
                 ]
                 logger.debug("got %s auctions", len(auctions))
                 # One thread call per page. The NBT parser holds the GIL, so
@@ -647,8 +663,8 @@ class AuctionTrackerCog(PollingCog):
                         self.process_auction(
                             a,
                             item,
-                            new=as_number(a.get("start", 0), "start")
-                            >= self.last_scanned_active,
+                            new=str(a.get("uuid")) not in seen
+                            and as_number(a.get("start", 0), "start") >= cutoff,
                         )
                         for a, item in zip(auctions, items, strict=True)
                     ]
@@ -663,8 +679,31 @@ class AuctionTrackerCog(PollingCog):
             except BaseException:
                 self.last_scanned_active = scanned
                 raise
+            self._remember(pages)
             logger.debug("processed auctions")
+        elif self._seen is None and page_0["lastUpdated"] == self.last_scanned_active:
+            # The first scan after a start found the snapshot that the next scan
+            # continues from.
+            self._remember([page_0])
         return self.next_delay("active", self.last_scanned_active, changed)
+
+    def _remember(self, pages: list[AuctionPage]) -> None:
+        """Keep the auctions that the next scan will look at again.
+
+        This adds to the earlier ones instead of replacing them, in case a
+        snapshot leaves out an auction that was listed before.
+        """
+        oldest = pages[0]["lastUpdated"] - SCAN_OVERLAP
+        listed = {
+            str(a.get("uuid")): changed_at(a)
+            for page in pages
+            for a in page["auctions"]
+        }
+        self._seen = {
+            uuid: changed
+            for uuid, changed in ((self._seen or {}) | listed).items()
+            if changed >= oldest
+        }
 
     async def ended_scanner(self) -> float:
         data = await get_ended_auctions()

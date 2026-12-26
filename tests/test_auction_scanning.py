@@ -194,6 +194,64 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(process.await_count, 4)
         self.assertEqual(cog.last_scanned_active, 200_000)
 
+    async def scan(
+        self, cog: auctionhouse.AuctionTrackerCog, *pages: Document
+    ) -> dict[str, bool]:
+        """Scan once. Return whether each auction handled was a new one."""
+        with (
+            patch.object(auctionhouse, "get_active_auctions", side_effect=pages),
+            patch.object(auctionhouse, "decode_items", side_effect=decode_empty),
+            patch.object(cog, "process_auction", return_value=[]) as process,
+        ):
+            await cog.active_scanner()
+        return {c.args[0]["uuid"]: c.kwargs["new"] for c in process.await_args_list}
+
+    def listing(self, updated: int, *auctions: tuple[str, int, int]) -> Document:
+        """Return a one-page snapshot of (uuid, start, last_updated) auctions."""
+        return {
+            "lastUpdated": updated,
+            "totalPages": 1,
+            "auctions": [
+                {"uuid": uuid, "start": start, "last_updated": changed}
+                for uuid, start, changed in auctions
+            ],
+        }
+
+    async def test_an_auction_listed_a_snapshot_late_is_still_new(self) -> None:
+        for first_scan in (100_000, 160_000):
+            # The first scan after a start may or may not find a new snapshot.
+            with self.subTest(first_scan=first_scan):
+                cog = self.cog()
+                known = ("known", 95_000, 155_000)
+                await self.scan(cog, self.listing(first_scan, known))
+                late = ("late", first_scan - 15_000, first_scan - 15_000)
+                snapshot = self.listing(first_scan + 60_000, late, known)
+                self.assertEqual(await self.scan(cog, snapshot), {"late": True})
+                repeat = self.listing(first_scan + 90_000, late, known)
+                self.assertEqual(await self.scan(cog, repeat), {})
+
+    async def test_a_bid_on_a_known_auction_is_stored_but_not_new(self) -> None:
+        cog = self.cog()
+        await self.scan(cog, self.listing(160_000, ("a", 150_000, 150_000)))
+        bid = self.listing(220_000, ("a", 150_000, 210_000))
+        self.assertEqual(await self.scan(cog, bid), {"a": False})
+
+    async def test_an_auction_missing_from_one_snapshot_is_not_new_again(self) -> None:
+        cog = self.cog()
+        auction = ("a", 150_000, 150_000)
+        await self.scan(cog, self.listing(160_000, auction))
+        await self.scan(cog, self.listing(180_000))
+        self.assertEqual(await self.scan(cog, self.listing(200_000, auction)), {})
+
+    async def test_an_old_auction_with_a_new_bid_does_not_stop_paging(self) -> None:
+        cog = self.cog()
+        first = self.listing(200_000, ("bid", 1_000, 190_000))
+        second = self.listing(200_000, ("fresh", 150_000, 150_000))
+        first["totalPages"] = second["totalPages"] = 2
+        self.assertEqual(
+            await self.scan(cog, first, second), {"bid": False, "fresh": True}
+        )
+
     async def test_empty_page_and_last_page_stop_pagination(self) -> None:
         for tail in (self.page(1, []), self.page(2, [170_000])):
             cog = self.cog()
