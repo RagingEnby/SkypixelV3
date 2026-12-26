@@ -131,19 +131,18 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
             await self.bot.notifications.flush()
         self.assertEqual(self.rows(), [(1, 2, 1, 0, 0)])
         self.restart()
-        self.channel.get_thread.return_value = self.channel
         self.bot.get_channel.return_value = self.channel
         await self.bot.notifications.flush(due_only=False)
-        self.channel.get_thread.assert_called_with(2)
+        self.bot.get_channel.assert_called_with(2)
         self.channel.send.assert_awaited_once()
         self.assertEqual(self.channel.send.call_args.args, ("ping",))
         self.assertEqual(self.channel.send.call_args.kwargs["embeds"][0].title, "Alert")
         self.assertEqual(self.unsent(), 0)
 
     async def test_archived_thread_is_fetched_when_not_cached(self) -> None:
-        thread = Mock(spec=disnake.Thread, parent_id=1)
+        thread = Mock(spec=disnake.Thread)
         thread.send = AsyncMock(return_value=Mock(spec=disnake.Message))
-        self.channel.get_thread.return_value = None
+        self.bot.get_channel.return_value = None
         self.bot.fetch_channel = AsyncMock(return_value=thread)
         await self.bot.database.save(
             "test",

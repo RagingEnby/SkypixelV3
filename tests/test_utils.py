@@ -58,8 +58,7 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
             )
         )
         thread.guild = Mock(id=constants.DEV_SERVER_ID)
-        channel = Mock(spec=disnake.TextChannel, get_thread=Mock(return_value=thread))
-        bot = support.make_bot(get_channel=Mock(return_value=channel))
+        bot = support.make_bot(get_channel=Mock(return_value=thread))
         with self.assertLogs(delivery.logger, level="ERROR"):
             self.assertIsNone(
                 await delivery.send_to_channel(bot, 1, "test", embeds=[], thread_id=2)

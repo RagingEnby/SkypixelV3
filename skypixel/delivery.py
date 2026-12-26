@@ -47,23 +47,6 @@ class PermanentDeliveryError(Exception):
     """Raised when Discord permanently rejects a channel send."""
 
 
-async def fetch_thread(
-    bot: disnake.Client, channel_id: int, thread_id: int
-) -> disnake.Thread | None:
-    """Fetch a thread that is missing from the cache.
-
-    After a restart the cache holds only active threads. An archived thread has
-    to be fetched, and posting in it unarchives it.
-    """
-    try:
-        thread = await bot.fetch_channel(thread_id)
-    except disnake.HTTPException:
-        return None
-    if isinstance(thread, disnake.Thread) and thread.parent_id == channel_id:
-        return thread
-    return None
-
-
 async def send_to_channel(
     bot: SkypixelBot,
     channel_id: int,
@@ -80,28 +63,16 @@ async def send_to_channel(
             thread_id,
         )
         return None
-    channel = bot.get_channel(channel_id)
-    if thread_id is not None:
-        if not isinstance(channel, (disnake.TextChannel, disnake.ForumChannel)):
-            logger.warning("Cannot find the parent channel %s.", channel_id)
-            return None
-        target = channel.get_thread(thread_id) or await fetch_thread(
-            bot, channel_id, thread_id
-        )
-    else:
-        if channel is None:
-            # A subscription can name an archived thread, which is missing
-            # from the cache after a restart.
-            with suppress(disnake.HTTPException):
-                channel = await bot.fetch_channel(channel_id)
-        # A subscription can name a thread directly. The startup check in
-        # subscriptions.py accepts the same two types.
-        target = (
-            channel
-            if isinstance(channel, disnake.TextChannel | disnake.Thread)
-            else None
-        )
+    # A thread is a channel with its own ID, and a subscription can name one too.
+    target_id = thread_id or channel_id
+    target = bot.get_channel(target_id)
     if target is None:
+        # After a restart the cache holds only active threads. An archived one
+        # has to be fetched, and posting in it unarchives it.
+        with suppress(disnake.HTTPException):
+            target = await bot.fetch_channel(target_id)
+    # The startup check in subscriptions.py accepts the same two types.
+    if not isinstance(target, disnake.TextChannel | disnake.Thread):
         logger.warning("Cannot find channel %s or thread %s.", channel_id, thread_id)
         return None
     try:
