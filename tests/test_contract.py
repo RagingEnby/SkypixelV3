@@ -52,6 +52,7 @@ class ContractTests(unittest.TestCase):
     def test_exotic_rules(self) -> None:
         examples = [
             ("TEST_HELMET", "010203", None),
+            ("STARRED_REAPER_BOOTS", "FF0000", None),
             ("TEST_HELMET", "a06540", "bleached"),
             ("TEST_HELMET", "1F0030", "crystal"),
             ("TEST_HELMET", "330066", "og_fairy"),
