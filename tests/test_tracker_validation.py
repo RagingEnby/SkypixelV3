@@ -24,7 +24,7 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
                 "get_player_ranks",
                 side_effect=snapshots + [snapshots[-1]] * 2,
             ),
-            patch.object(ranktracker, "invalidate_rank_lists"),
+            patch.object(ranktracker, "invalidate_rank_lists") as invalidate,
             patch.object(
                 ranktracker, "edit_stat_channels", new_callable=AsyncMock
             ) as counts,
@@ -42,6 +42,7 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
             await cog.poll()
             counts.assert_not_awaited()
             await cog.poll()
+        self.assertEqual(invalidate.call_count, 4)
         self.assertEqual(remove.call_count, 5)
         self.assertEqual(cog.data.to_dict(), snapshots[-1])
         counts.assert_awaited_once_with(cog.bot, snapshots[-1])

@@ -17,7 +17,6 @@ from skypixel import subscriptions
 from skypixel.clients import http, minecraft, mojang
 from skypixel.domain.types import JSON, Document
 from skypixel.storage import mongo
-from skypixel.storage.database import TrackerState
 from skypixel.storage.mongo import flush_queue
 from skypixel.trackers import (
     alphatracker,
@@ -207,13 +206,9 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         fetch.assert_awaited_once()
 
     async def test_unchanged_watchlist_keeps_the_player_lists(self) -> None:
-        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
-            support.make_database(), "rankwatchlist"
-        )
         no_players: ranktracker.RankLists = {"staff": []}
-        state.data = {"a": "same"}
         cog = ranktracker.RankTrackerCog(support.make_bot())
-        cog.watch_list = state
+        cog.watch_list.data = {"a": "same"}
         with (
             patch.object(ranktracker, "RANK_LIST_CACHE", no_players),
             patch.object(
@@ -226,12 +221,9 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
     async def test_rate_limit_stops_the_watchlist_without_changing_players(
         self,
     ) -> None:
-        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
-            support.make_database(), "rankwatchlist"
-        )
-        state.data = {"first": "same", "second": "same"}
         cog = ranktracker.RankTrackerCog(support.make_bot())
-        cog.watch_list = state
+        state = cog.watch_list
+        state.data = {"first": "same", "second": "same"}
         error = HTTPError("Rate limited", response=Mock(status_code=429))
         with patch.object(
             ranktracker, "get_rankname", new_callable=AsyncMock, side_effect=error
@@ -243,12 +235,9 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
     async def test_unknown_watched_player_logs_a_warning_not_an_error(
         self,
     ) -> None:
-        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
-            support.make_database(), "rankwatchlist"
-        )
-        state.data = {"first": {"name": "First", "rankname": None}}
         cog = ranktracker.RankTrackerCog(support.make_bot())
-        cog.watch_list = state
+        state = cog.watch_list
+        state.data = {"first": {"name": "First", "rankname": None}}
         with (
             patch.object(
                 ranktracker,
@@ -302,13 +291,10 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         channels[2].edit.assert_awaited_once_with(name="special-2")
 
     async def test_watchlist_can_remove_more_than_one_player(self) -> None:
-        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
-            support.make_database(), "rankwatchlist"
-        )
+        cog = ranktracker.RankTrackerCog(support.make_bot())
+        state = cog.watch_list
         state.data = {"a": "old", "b": "old"}
         state.remove_and_save = AsyncMock(wraps=state.remove_and_save)
-        cog = ranktracker.RankTrackerCog(support.make_bot())
-        cog.watch_list = state
         with (
             patch.object(
                 ranktracker, "get_rankname", new_callable=AsyncMock, return_value="new"
@@ -319,14 +305,11 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(state.remove_and_save.await_count, 2)
 
     async def test_watchlist_scan_keeps_an_entry_changed_during_lookup(self) -> None:
-        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
-            support.make_database(), "rankwatchlist"
-        )
+        cog = ranktracker.RankTrackerCog(support.make_bot())
+        state = cog.watch_list
         old: ranktracker.WatchEntry = {"rankname": None, "name": "A", "added_by": 1}
         new: ranktracker.WatchEntry = {"rankname": None, "name": "A", "added_by": 2}
         state.data = {"a": old}
-        cog = ranktracker.RankTrackerCog(support.make_bot())
-        cog.watch_list = state
 
         async def lookup(uuid: str) -> str:
             # An unwatch and a new watch land while the rank is fetched.
@@ -712,31 +695,6 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(cog.next_delay("ended", 900_000, False), 1.0)
             self.assertEqual(cog.next_delay("active", 900_000, True), 1.0)
 
-    async def test_rank_list_that_shrinks_by_half_needs_confirmation(self) -> None:
-        cog = ranktracker.RankTrackerCog(support.make_bot())
-        before: dict[str, ranktracker.PlayerRank] = {
-            str(i): {"name": f"P{i}", "rank": "youtube"} for i in range(6)
-        }
-        after: dict[str, ranktracker.PlayerRank] = {
-            "0": {"name": "P0", "rank": "youtube"}
-        }
-        cog.data.data = before
-        with (
-            patch.object(ranktracker.RankTrackerCog, "do_watchlist", AsyncMock()),
-            patch.object(ranktracker, "get_player_ranks", return_value=after),
-            patch.object(ranktracker, "invalidate_rank_lists") as invalidate,
-            patch.object(cog, "on_rank_remove", return_value=[]) as remove,
-            self.assertLogs(ranktracker.logger, level="ERROR"),
-        ):
-            await cog.poll()
-            await cog.poll()
-            remove.assert_not_called()
-            self.assertEqual(invalidate.call_count, 2)
-            await cog.poll()
-        self.assertEqual(remove.call_count, 5)
-        self.assertEqual(cog.data.to_dict(), after)
-        self.assertEqual(cog.shrunken_polls, 0)
-
     async def test_small_rank_changes_do_not_need_confirmation(self) -> None:
         before: dict[str, ranktracker.PlayerRank] = {
             str(i): {"name": f"P{i}", "rank": "youtube"} for i in range(6)
@@ -818,13 +776,10 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         fetch.assert_not_awaited()
 
     async def test_full_watchlist_rejects_new_players(self) -> None:
-        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
-            support.make_database(), "rankwatchlist"
-        )
+        cog = ranktracker.RankTrackerCog(support.make_bot())
+        state = cog.watch_list
         # Only the entry count matters here.
         state.data = {"a": "rank"}
-        cog = ranktracker.RankTrackerCog(support.make_bot())
-        cog.watch_list = state
         inter = support.make_inter()
         with (
             patch.object(ranktracker, "WATCH_LIST_LIMIT", 1),
@@ -840,12 +795,9 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(support.error_title(inter), "Watchlist Full!")
 
     async def test_unwatch_during_a_rank_lookup_is_kept(self) -> None:
-        state: TrackerState[ranktracker.WatchEntry] = TrackerState(
-            support.make_database(), "rankwatchlist"
-        )
-        state.data = {"a": {"rankname": None, "name": "A", "added_by": 1}}
         cog = ranktracker.RankTrackerCog(support.make_bot())
-        cog.watch_list = state
+        state = cog.watch_list
+        state.data = {"a": {"rankname": None, "name": "A", "added_by": 1}}
 
         async def lookup(_: str) -> str:
             # /ranks unwatch runs while the rank lookup waits on the network.
@@ -1027,11 +979,10 @@ class RankChangeAlertTests(unittest.IsolatedAsyncioTestCase):
 
 
 class WatchlistCommandTests(unittest.IsolatedAsyncioTestCase):
-    def cog(self, name: str) -> ranktracker.RankTrackerCog:
+    def cog(self) -> ranktracker.RankTrackerCog:
         cog = ranktracker.RankTrackerCog(
             support.make_bot(is_owner=AsyncMock(return_value=False))
         )
-        cog.watch_list = TrackerState(support.make_database(), name)
         cog.watch_list.data = {"b": {"rankname": None, "name": "Player", "added_by": 1}}
         return cog
 
@@ -1046,7 +997,7 @@ class WatchlistCommandTests(unittest.IsolatedAsyncioTestCase):
         return inter
 
     async def test_only_the_user_who_added_a_player_can_remove_them(self) -> None:
-        cog = self.cog("unwatch-other")
+        cog = self.cog()
         inter = await self.unwatch(cog, 2)
         self.assertEqual(support.error_title(inter), "Not Your Player!")
         self.assertIn("b", cog.watch_list)
@@ -1057,7 +1008,7 @@ class WatchlistCommandTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_first_scan_keeps_who_added_the_player(self) -> None:
-        cog = self.cog("watch-scan")
+        cog = self.cog()
         with patch.object(ranktracker, "get_rankname", return_value="§7Player"):
             await cog.do_watchlist()
         self.assertEqual(
