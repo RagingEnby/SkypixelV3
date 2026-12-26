@@ -30,8 +30,6 @@ class PollingCog(commands.Cog):
             try:
                 delay = await self.poll()
                 delay = self.interval if delay is None else max(float(delay), 1.0)
-            except asyncio.CancelledError:
-                raise
             except Exception:
                 self._logger.exception("The %s poll failed.", type(self).__name__)
                 delay = self.interval
