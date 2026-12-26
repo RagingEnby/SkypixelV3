@@ -1,6 +1,6 @@
 import logging
 import traceback
-from typing import TYPE_CHECKING, Any, TypeGuard
+from typing import TYPE_CHECKING, Any, cast
 
 import disnake
 from disnake.ext import commands
@@ -21,30 +21,20 @@ DM_NOTICE: str = (
 )
 
 
-def is_option_group(value: object) -> TypeGuard[dict[str, Any]]:
-    """Return whether an option value holds a subcommand's own options."""
-    return isinstance(value, dict)
-
-
-def prettify_params(
-    options: disnake.AppCmdInter[disnake.Client] | dict[str, Any],
-) -> list[str]:
-    # disnake types option values as Any, since each option has its own type.
-    values: dict[str, Any] = (
-        options if isinstance(options, dict) else getattr(options, "options", {})
-    )
+def prettify_params(options: dict[str, Any]) -> list[str]:
     params: list[str] = []
-    for name, value in values.items():
-        if is_option_group(value):
+    for name, value in options.items():
+        # A subcommand or group holds its own options in a dict.
+        if isinstance(value, dict):
             params.append(name)
-            params.extend(prettify_params(value))
+            params.extend(prettify_params(cast("dict[str, Any]", value)))
         else:
             params.append(f"{name}:{value}")
     return params
 
 
 def prettify_command(inter: disnake.AppCmdInter[disnake.Client]) -> str:
-    return f"/{inter.data.name} {' '.join(prettify_params(inter))}"
+    return f"/{inter.data.name} {' '.join(prettify_params(inter.options))}"
 
 
 def make_command_log_embed(inter: disnake.AppCmdInter[disnake.Client]) -> disnake.Embed:
@@ -129,13 +119,7 @@ class LoggerCog(commands.Cog):
                 ),
             ],
         )
-        await delivery.respond(
-            inter,
-            embed=embed_utils.make_error(
-                "Unknown Error",
-                "An error occurred while processing your command. Please contact @ragingenby for support.",
-            ),
-        )
+        await delivery.respond(inter, embed=embed_utils.make_unknown_error())
 
     @commands.Cog.listener()
     async def on_message_command_error(
@@ -155,9 +139,7 @@ class LoggerCog(commands.Cog):
         embed = disnake.Embed(
             description=message.content or None,
             timestamp=message.created_at,
-            # A DM author is a User, whose color is always Colour(0). Colour
-            # has no __bool__, so `color or default` never picked the default.
-            color=message.author.color.value or constants.DEFAULT_EMBED_COLOR,
+            color=constants.DEFAULT_EMBED_COLOR,
         )
         embed.set_author(
             name=f"{message.author.display_name} ({message.author.id})",
@@ -173,14 +155,7 @@ class LoggerCog(commands.Cog):
             )
         # fit_embed cuts fields before the description, so a long Nitro DM with
         # many attachments would lose links. Cut the text first instead.
-        excess: int = len(embed) - 6000
-        if excess > 0 and embed.description:
-            embed.description = (
-                embed_utils.truncate(
-                    embed.description, max(0, len(embed.description) - excess)
-                )
-                or None
-            )
+        embed_utils.shrink_description(embed)
         await delivery.send_to_channel(
             self.bot, constants.DM_LOG_CHANNEL, embeds=[embed]
         )

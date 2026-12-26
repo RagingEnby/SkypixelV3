@@ -160,69 +160,48 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertTrue(inter.followup.send.call_args.kwargs["ephemeral"])
 
-    async def test_owner_command_checks_the_owner_before_it_runs_code(self) -> None:
+    async def execute(self, inter: Mock, message: Mock, *, is_owner: bool) -> None:
+        """Run the owner's Execute command on a message."""
         bot = commands.InteractionBot(
             command_sync_flags=commands.CommandSyncFlags.none()
         )
-        bot.is_owner = AsyncMock(return_value=False)
+        bot.is_owner = AsyncMock(return_value=is_owner)
+        bot.owner_id = 42
         owner.register(bot)
-        inter = Mock(send=AsyncMock())
+        command = bot.get_message_command("Execute")
+        assert command is not None
+        await command.callback(inter, message)
+        await bot.close()
+
+    async def test_owner_command_checks_the_owner_before_it_runs_code(self) -> None:
+        inter = support.make_inter()
         message = Mock(
             content="```py\nraise RuntimeError('should not run')\n```",
             add_reaction=AsyncMock(),
         )
-        command = bot.get_message_command("Execute")
-        assert command is not None
-        await command.callback(inter, message)
+        await self.execute(inter, message, is_owner=False)
         self.assertEqual(inter.send.call_args.kwargs["embed"].title, "Not Owner")
         message.add_reaction.assert_not_awaited()
-        await bot.close()
 
     async def test_owner_command_retains_its_execution_context(self) -> None:
-        bot = commands.InteractionBot(
-            command_sync_flags=commands.CommandSyncFlags.none()
-        )
-        bot.is_owner = AsyncMock(return_value=True)
-        owner.register(bot)
-        inter = SimpleNamespace(
-            author="owner",
-            response=SimpleNamespace(defer=AsyncMock()),
-            marker=None,
-            send=AsyncMock(),
-        )
+        inter = support.make_inter()
         message = Mock(
             content="```py\ninter.marker = bot.owner_id\n```", add_reaction=AsyncMock()
         )
-        bot.owner_id = 42
-        command = bot.get_message_command("Execute")
-        assert command is not None
-        await command.callback(inter, message)
+        await self.execute(inter, message, is_owner=True)
         self.assertEqual(inter.marker, 42)
         # A successful run answers the deferred response.
         inter.send.assert_awaited_once_with("Code ran without errors.")
-        await bot.close()
 
     async def test_owner_command_success_survives_a_failed_reaction(self) -> None:
-        bot = commands.InteractionBot(
-            command_sync_flags=commands.CommandSyncFlags.none()
-        )
-        bot.is_owner = AsyncMock(return_value=True)
-        owner.register(bot)
-        inter = SimpleNamespace(
-            author="owner",
-            response=SimpleNamespace(defer=AsyncMock()),
-            send=AsyncMock(),
-        )
+        inter = support.make_inter()
         forbidden = disnake.Forbidden(Mock(status=403, reason="Forbidden"), "no")
         message = Mock(
             content="```py\npass\n```", add_reaction=AsyncMock(side_effect=forbidden)
         )
-        command = bot.get_message_command("Execute")
-        assert command is not None
         with self.assertLogs(owner.logger, level="WARNING"):
-            await command.callback(inter, message)
+            await self.execute(inter, message, is_owner=True)
         inter.send.assert_awaited_once_with("Code ran without errors.")
-        await bot.close()
 
     def test_log_formatter_redacts_exception_text(self) -> None:
         try:
@@ -265,26 +244,21 @@ class LoggingTests(unittest.TestCase):
 
 
 class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
+    def direct_message(self, content: str, attachments: list[Mock]) -> Mock:
+        return Mock(
+            content=content,
+            guild=None,
+            attachments=attachments,
+            created_at=None,
+            channel=Mock(send=AsyncMock()),
+            author=Mock(bot=False, display_name="User", id=1, display_avatar=None),
+        )
+
     async def test_attachments_are_linked_and_the_notice_is_sent_once(self) -> None:
         attachment = Mock(url="link", filename="a.png", to_file=AsyncMock())
         second = Mock(url="x" * 600, filename="b.png", to_file=AsyncMock())
-        message = Mock(
-            content="",
-            guild=None,
-            attachments=[attachment, second],
-            created_at=None,
-            channel=Mock(send=AsyncMock()),
-            author=Mock(
-                bot=False,
-                display_name="User",
-                id=1,
-                color=disnake.Colour(0),
-                display_avatar=None,
-            ),
-        )
+        message = self.direct_message("", [attachment, second])
         cog = LoggerCog(support.make_bot())
-        cog.dm_notices = Mock(__contains__=Mock(return_value=False))
-        cog.dm_notices.set_and_save = AsyncMock()
         with patch.object(delivery, "send_to_channel", new_callable=AsyncMock) as send:
             await cog.on_message(message)
         attachment.to_file.assert_not_awaited()
@@ -299,8 +273,7 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
             constants.DEFAULT_EMBED_COLOR,
         )
         message.channel.send.assert_awaited_once_with(DM_NOTICE)
-        cog.dm_notices.set_and_save.assert_awaited_once_with("1", True)
-        cog.dm_notices.__contains__.return_value = True
+        self.assertEqual(cog.dm_notices.to_dict(), {"1": True})
         with patch.object(delivery, "send_to_channel", new_callable=AsyncMock):
             await cog.on_message(message)
         message.channel.send.assert_awaited_once()
@@ -309,22 +282,8 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
         attachments: list[Mock] = [
             Mock(url="u" * 230, filename=f"{index}.png") for index in range(10)
         ]
-        message = Mock(
-            content="t" * 4000,
-            guild=None,
-            attachments=attachments,
-            created_at=None,
-            channel=Mock(send=AsyncMock()),
-            author=Mock(
-                bot=False,
-                display_name="User",
-                id=1,
-                color=disnake.Colour(0),
-                display_avatar=None,
-            ),
-        )
+        message = self.direct_message("t" * 4000, attachments)
         cog = LoggerCog(support.make_bot())
-        cog.dm_notices = Mock(__contains__=Mock(return_value=True))
         with patch.object(delivery, "send_to_channel", new_callable=AsyncMock) as send:
             await cog.on_message(message)
         assert send.await_args is not None
