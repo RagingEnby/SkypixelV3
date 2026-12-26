@@ -1,8 +1,6 @@
 # pyright: reportPrivateUsage=false
-import asyncio
 import json
 import tempfile
-import threading
 import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
@@ -23,7 +21,6 @@ class JsonFileTests(unittest.IsolatedAsyncioTestCase):
     async def test_save_and_reload(self) -> None:
         await storage.write_json(self.path, {"value": 1})
         self.assertEqual(storage.read_json(self.path), {"value": 1})
-        self.assertEqual(storage.read_json(self.path.with_name("missing.json")), {})
 
     async def test_save_keeps_the_existing_file_mode(self) -> None:
         self.path.write_text("{}")
@@ -41,31 +38,6 @@ class JsonFileTests(unittest.IsolatedAsyncioTestCase):
                 await storage.write_json(self.path, {"new": 2})
         self.assertEqual(json.loads(self.path.read_text()), {"old": 1})
         self.assertEqual(list(self.path.parent.iterdir()), [self.path])
-
-    async def test_cancelled_write_finishes_before_the_caller_sees_the_cancel(
-        self,
-    ) -> None:
-        started = asyncio.Event()
-        release = threading.Event()
-        loop = asyncio.get_running_loop()
-        original = storage._write_atomic
-
-        def write(path: Path, content: str) -> None:
-            loop.call_soon_threadsafe(started.set)
-            if not release.wait(timeout=2):
-                raise TimeoutError("The test did not release the write.")
-            original(path, content)
-
-        with patch.object(storage, "_write_atomic", side_effect=write):
-            task = asyncio.create_task(storage.write_json(self.path, {"value": 1}))
-            await asyncio.wait_for(started.wait(), timeout=1)
-            task.cancel()
-            await asyncio.sleep(0)
-            self.assertFalse(task.done())
-            release.set()
-            with self.assertRaises(asyncio.CancelledError):
-                await task
-        self.assertEqual(storage.read_json(self.path), {"value": 1})
 
     async def test_corrupt_file_is_not_silently_discarded(self) -> None:
         self.path.write_text('{"unfinished":')

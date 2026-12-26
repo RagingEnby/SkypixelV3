@@ -1,6 +1,5 @@
 import asyncio
 import json
-import logging
 import os
 import stat
 import tempfile
@@ -9,8 +8,6 @@ from contextlib import suppress
 from pathlib import Path
 
 from skypixel.domain.types import JSON
-
-logger: logging.Logger = logging.getLogger(__name__)
 
 
 class StorageError(ValueError):
@@ -22,8 +19,6 @@ def read_json(file_path: str | Path) -> dict[str, JSON]:
     try:
         with path.open(encoding="utf-8") as file:
             data: JSON = json.load(file)
-    except FileNotFoundError:
-        return {}
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise StorageError(
             f"Cannot read JSON from {path}. Repair the file before starting the bot."
@@ -57,21 +52,6 @@ def _write_atomic(path: Path, content: str) -> None:
             temporary.unlink(missing_ok=True)
 
 
-async def write_json(
-    file_path: str | Path, data: Mapping[str, object], indent: int = 2
-) -> None:
-    content = json.dumps(data, indent=indent)
-    task = asyncio.create_task(
-        asyncio.to_thread(_write_atomic, Path(file_path), content)
-    )
-    try:
-        await asyncio.shield(task)
-    except asyncio.CancelledError:
-        # A failed write must not replace the cancellation.
-        try:
-            await task
-        except Exception:
-            logger.exception(
-                "Writing %s failed after its caller was cancelled.", file_path
-            )
-        raise
+async def write_json(file_path: str | Path, data: Mapping[str, object]) -> None:
+    content = json.dumps(data, indent=2)
+    await asyncio.to_thread(_write_atomic, Path(file_path), content)
