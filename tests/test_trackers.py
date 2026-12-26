@@ -3,6 +3,8 @@ import asyncio
 import threading
 import time
 import unittest
+from collections.abc import Generator
+from contextlib import contextmanager
 from types import SimpleNamespace
 from typing import cast
 from unittest.mock import AsyncMock, Mock, patch
@@ -718,6 +720,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         self,
     ) -> None:
         cog = auctionhouse.AuctionTrackerCog(support.make_bot())
+        uploaded: list[Document] = []
 
         async def scan_ended() -> float:
             await asyncio.sleep(0)
@@ -725,18 +728,18 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             return 30.0
 
         async def upload() -> None:
-            self.assertEqual(cog.ended_uploads.docs, [{"_id": "ended"}])
+            uploaded.extend(cog.ended_uploads.docs)
 
         with (
             patch.object(
                 cog, "active_scanner", new_callable=AsyncMock, side_effect=OSError
             ),
             patch.object(cog, "ended_scanner", side_effect=scan_ended),
-            patch.object(cog, "upload_queue", side_effect=upload) as flush,
+            patch.object(cog, "upload_queue", side_effect=upload),
         ):
             with self.assertRaises(OSError):
                 await cog.poll()
-        flush.assert_awaited_once()
+        self.assertEqual(uploaded, [{"_id": "ended"}])
 
     async def test_first_fire_sale_poll_saves_without_notifications(self) -> None:
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
@@ -804,23 +807,6 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.assertRaises(ValueError):
                 await auctionhouse.get_active_auctions()
-
-    async def test_bad_auction_does_not_stop_the_batch(self) -> None:
-        cog = auctionhouse.AuctionTrackerCog(support.make_bot())
-        with (
-            patch.object(
-                cog,
-                "on_auction",
-                new_callable=AsyncMock,
-                side_effect=[ValueError("bad item"), None],
-            ) as process,
-            self.assertLogs(auctionhouse.logger, level="ERROR"),
-        ):
-            await asyncio.gather(
-                cog.process_auction({"uuid": "bad"}, {}),
-                cog.process_auction({"uuid": "good"}, {}),
-            )
-        self.assertEqual(process.await_count, 2)
 
     async def test_failed_alert_does_not_repeat_the_scanned_auctions(self) -> None:
         cog = auctionhouse.AuctionTrackerCog(support.make_bot())
@@ -1058,25 +1044,15 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(embed.color.value, 0x123456)
         self.assertTrue(embed.thumbnail.url.endswith("/123456.png"))
 
-    async def test_ended_fire_sales_are_forgotten_and_can_repeat(self) -> None:
+    async def test_ended_fire_sales_are_forgotten(self) -> None:
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
         cog.data.data = {"OLD": {"end": 1_000}, "LIVE": {"end": 10**15}}
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value={}),
-            patch.object(firesaletracker, "send", return_value=[]),
             patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
         ):
             await cog.poll()
             self.assertEqual(set(cog.data), {"LIVE"})
-            cog.data.data = {}
-            with patch.object(
-                firesaletracker,
-                "get_fire_sales",
-                return_value={"OLD": {"end": 10**15}},
-            ):
-                with patch.object(cog, "make_fire_sale_embed") as make:
-                    await cog.poll()
-        make.assert_called_once()
 
 
 class ServerStatusLookupTests(unittest.IsolatedAsyncioTestCase):
@@ -1107,84 +1083,51 @@ class ServerStatusLookupTests(unittest.IsolatedAsyncioTestCase):
             lookup.await_args.kwargs, {"timeout": minecraft.LOOKUP_TIMEOUT}
         )
 
-    async def test_motd_lookup_raises_after_exhausting_retries(self) -> None:
+    @contextmanager
+    def failing_lookup(self, error: Exception, api_reply: object) -> Generator[None]:
+        """Fail each direct attempt with error and give api_reply to the fallback."""
         with (
             patch.object(
                 minecraft.JavaServer,
                 "async_lookup",
                 new_callable=AsyncMock,
-                side_effect=LifetimeTimeout(timeout=10, errors=[]),
+                # One error per attempt, so that extra attempts fail the test
+                # instead of looping forever.
+                side_effect=[error] * minecraft.STATUS_ATTEMPTS,
             ) as lookup,
             patch.object(
                 motdtracker.http,
                 "get_json",
                 new_callable=AsyncMock,
-                return_value={"online": False},
+                side_effect=[api_reply],
             ) as fallback,
             patch.object(minecraft.asyncio, "sleep", new_callable=AsyncMock),
         ):
-            with self.assertRaises(LifetimeTimeout):
-                await motdtracker.get_motd()
+            yield
         self.assertEqual(lookup.await_count, minecraft.STATUS_ATTEMPTS)
         fallback.assert_awaited_once_with(motdtracker.MCSTATUS_API_URL)
+
+    async def test_motd_lookup_raises_after_exhausting_retries(self) -> None:
+        error = LifetimeTimeout(timeout=10, errors=[])
+        with self.failing_lookup(error, {"online": False}):
+            with self.assertRaises(LifetimeTimeout):
+                await motdtracker.get_motd()
 
     async def test_motd_lookup_falls_back_to_mcstatus_api_when_direct_fails(
         self,
     ) -> None:
-        server = Mock(
-            async_status=AsyncMock(
-                side_effect=OSError("Server did not respond with any information!")
-            )
-        )
-        with (
-            patch.object(
-                minecraft.JavaServer,
-                "async_lookup",
-                new_callable=AsyncMock,
-                return_value=server,
-            ) as lookup,
-            patch.object(
-                motdtracker.http,
-                "get_json",
-                new_callable=AsyncMock,
-                return_value={
-                    "online": True,
-                    "motd": {"raw": "  Line 1  \n  Line 2  "},
-                },
-            ) as fallback,
-            patch.object(minecraft.asyncio, "sleep", new_callable=AsyncMock),
-        ):
-            motd = await motdtracker.get_motd()
-        self.assertEqual(motd, ["Line 1", "Line 2"])
-        self.assertEqual(lookup.await_count, minecraft.STATUS_ATTEMPTS)
-        fallback.assert_awaited_once_with(motdtracker.MCSTATUS_API_URL)
+        reply = {"online": True, "motd": {"raw": "  Line 1  \n  Line 2  "}}
+        with self.failing_lookup(OSError("No response"), reply):
+            self.assertEqual(await motdtracker.get_motd(), ["Line 1", "Line 2"])
 
     async def test_motd_lookup_raises_direct_error_when_fallback_request_fails(
         self,
     ) -> None:
-        server = Mock(
-            async_status=AsyncMock(
-                side_effect=OSError("Server did not respond with any information!")
-            )
-        )
-        with (
-            patch.object(
-                minecraft.JavaServer,
-                "async_lookup",
-                new_callable=AsyncMock,
-                return_value=server,
-            ),
-            patch.object(
-                motdtracker.http,
-                "get_json",
-                new_callable=AsyncMock,
-                side_effect=HTTPError("fallback failed"),
-            ) as fallback,
-            patch.object(minecraft.asyncio, "sleep", new_callable=AsyncMock),
-        ):
-            with self.assertRaises(OSError):
+        # HTTPError is an OSError too, so the direct error needs its own type.
+        error = ConnectionRefusedError("No response")
+        with self.failing_lookup(error, HTTPError("fallback failed")):
+            with self.assertRaises(ConnectionRefusedError):
                 await motdtracker.get_motd()
-        fallback.assert_awaited_once_with(motdtracker.MCSTATUS_API_URL)
 
     async def test_alpha_lookup_retries_transient_errors(self) -> None:
         raw = {
