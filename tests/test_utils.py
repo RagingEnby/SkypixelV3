@@ -4,8 +4,7 @@ import unittest
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
 import disnake
@@ -35,16 +34,12 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
         embed = disnake.Embed(title="Error")
         for done in (False, True):
             placeholder = Mock(flags=Mock(loading=True), delete=AsyncMock())
-            inter = SimpleNamespace(
-                response=SimpleNamespace(
-                    is_done=lambda done=done: done, send_message=AsyncMock()
-                ),
-                followup=SimpleNamespace(send=AsyncMock()),
+            inter = Mock(
+                response=Mock(is_done=lambda done=done: done, send_message=AsyncMock()),
+                followup=Mock(send=AsyncMock()),
                 original_response=AsyncMock(return_value=placeholder),
             )
-            await delivery.respond(
-                cast(disnake.Interaction[disnake.Client], inter), embed=embed
-            )
+            await delivery.respond(inter, embed=embed)
             target = inter.followup.send if done else inter.response.send_message
             target.assert_awaited_once_with(embed=embed, ephemeral=True)
             # A private followup has to remove the public "thinking" message.
@@ -143,15 +138,15 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_check_errors_use_a_private_followup(self) -> None:
         cog = LoggerCog(support.make_bot())
-        inter = SimpleNamespace(
-            response=SimpleNamespace(is_done=lambda: True),
-            followup=SimpleNamespace(send=AsyncMock()),
+        inter = Mock(
+            response=Mock(is_done=lambda: True),
+            followup=Mock(send=AsyncMock()),
             original_response=AsyncMock(
                 return_value=Mock(flags=Mock(loading=False), delete=AsyncMock())
             ),
         )
         await cog.on_slash_command_error(
-            cast(disnake.AppCmdInter[disnake.Client], inter),
+            inter,
             checks.UserNotAPatron("Missing role"),
         )
         self.assertEqual(

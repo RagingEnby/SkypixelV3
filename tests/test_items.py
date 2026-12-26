@@ -1,8 +1,6 @@
 import asyncio
 import re
 import unittest
-from types import SimpleNamespace
-from typing import cast
 from unittest.mock import AsyncMock, Mock, patch
 
 import disnake
@@ -20,10 +18,6 @@ from skypixel.domain.items import (
 )
 from skypixel.domain.types import Document, PrefixRank
 from skypixel.storage.items import soul_rank_pipeline
-
-# The tests pass small fakes where the code expects Discord interactions.
-type Inter = disnake.Interaction[disnake.Client]
-type MessageInter = disnake.MessageInteraction[disnake.Client]
 
 
 def field_value(embed: disnake.Embed, index: int) -> str:
@@ -195,22 +189,18 @@ class ViewTests(unittest.IsolatedAsyncioTestCase):
                 await release.wait()
             return disnake.Embed(title=data["_id"])
 
-        def interaction() -> SimpleNamespace:
-            return SimpleNamespace(
-                response=SimpleNamespace(defer=AsyncMock()),
+        def interaction() -> Mock:
+            return Mock(
+                response=Mock(defer=AsyncMock()),
                 edit_original_message=AsyncMock(),
             )
 
         view, cursor = self.soul_view(3, AsyncMock(side_effect=item))
         first_inter, second_inter = interaction(), interaction()
         with patch("skypixel.commands.item_views.make_item_embed", side_effect=embed):
-            first = asyncio.create_task(
-                view.next.callback(cast(MessageInter, first_inter))
-            )
+            first = asyncio.create_task(view.next.callback(first_inter))
             await asyncio.wait_for(started.wait(), timeout=1)
-            second = asyncio.create_task(
-                view.next.callback(cast(MessageInter, second_inter))
-            )
+            second = asyncio.create_task(view.next.callback(second_inter))
             await asyncio.sleep(0)
             second_inter.response.defer.assert_awaited_once()
             self.assertEqual(view.index, 1)
@@ -225,7 +215,7 @@ class ViewTests(unittest.IsolatedAsyncioTestCase):
         view, _ = self.soul_view(3, load)
         inter = Mock(response=Mock(defer=AsyncMock()))
         with self.assertRaisesRegex(RuntimeError, "database down"):
-            await view.next.callback(cast(MessageInter, inter))
+            await view.next.callback(inter)
         self.assertEqual(view.index, 0)
 
     async def test_removed_soul_disables_the_end_of_the_result_list(self) -> None:
@@ -265,17 +255,16 @@ class ViewTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(view.embed_cache), {3, 4})
 
     async def test_another_user_cannot_click_the_view(self) -> None:
-        view = OwnedView(cast(Inter, SimpleNamespace(user="owner")))
-        inter = SimpleNamespace(
-            user="someone", response=SimpleNamespace(send_message=AsyncMock())
-        )
-        self.assertFalse(await view.interaction_check(cast(MessageInter, inter)))
+        view = OwnedView(Mock(user="owner"))
+        inter = Mock(user="someone", response=Mock(send_message=AsyncMock()))
+        self.assertFalse(await view.interaction_check(inter))
+        self.assertTrue(await view.interaction_check(Mock(user="owner")))
         self.assertTrue(inter.response.send_message.call_args.kwargs["ephemeral"])
         view.stop()
 
     async def test_timeout_disables_buttons_and_edits_the_message(self) -> None:
-        inter = SimpleNamespace(user="owner", edit_original_message=AsyncMock())
-        view = OwnedView(cast(Inter, inter))
+        inter = Mock(user="owner", edit_original_message=AsyncMock())
+        view = OwnedView(inter)
         # disnake types add_item with a bare Item, so pyright sees Item[Unknown].
         view.add_item(  # pyright: ignore[reportUnknownMemberType]
             disnake.ui.Button[OwnedView](label="Next")
@@ -288,12 +277,10 @@ class ViewTests(unittest.IsolatedAsyncioTestCase):
         view.stop()
 
     async def test_rank_buttons_cannot_move_outside_the_page_list(self) -> None:
-        inter = SimpleNamespace(
-            user="owner", response=SimpleNamespace(edit_message=AsyncMock())
-        )
-        view = RankListView([disnake.Embed(title="Only page")], cast(Inter, inter))
-        await view.previous.callback(cast(MessageInter, inter))
+        inter = Mock(user="owner", response=Mock(edit_message=AsyncMock()))
+        view = RankListView([disnake.Embed(title="Only page")], inter)
+        await view.previous.callback(inter)
         self.assertEqual(view.page, 0)
-        await view.next.callback(cast(MessageInter, inter))
+        await view.next.callback(inter)
         self.assertEqual(view.page, 0)
         view.stop()
