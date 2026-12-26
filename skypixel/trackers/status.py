@@ -74,9 +74,6 @@ class StatusUpdaterCog(PollingCog):
             # A rank with no players can be missing from the counts response.
             count = rank_counts.get(rank, 0)
             logger.debug("Updated the rank status using the counts endpoint.")
-        await self._show_rank_count(rank, count)
-
-    async def _show_rank_count(self, rank: str, count: int) -> None:
         await self.change_presence(
             f"Tracking {formatting.commaize(count)} {ranktracker.format_rank(rank)} players"
         )
