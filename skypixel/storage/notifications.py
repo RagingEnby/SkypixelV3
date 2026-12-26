@@ -2,11 +2,15 @@ import asyncio
 import logging
 import time
 from contextlib import suppress
+from typing import TYPE_CHECKING
 
 import disnake
 
 from skypixel import delivery
 from skypixel.storage.database import Database, PendingAlert
+
+if TYPE_CHECKING:
+    from skypixel.app import SkypixelBot
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -39,8 +43,8 @@ class Outbox:
     poll_interval: int = 15
     keep_finished: int = 7 * 24 * 60 * 60
 
-    def __init__(self, bot: disnake.Client, database: Database) -> None:
-        self.bot: disnake.Client = bot
+    def __init__(self, bot: SkypixelBot, database: Database) -> None:
+        self.bot: SkypixelBot = bot
         self.database: Database = database
         self._lock: asyncio.Lock = asyncio.Lock()
         # Messages Discord accepted whose sent mark failed to save.

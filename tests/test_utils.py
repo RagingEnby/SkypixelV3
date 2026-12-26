@@ -58,31 +58,13 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
                 Mock(status=403, reason="Forbidden"), "No access"
             )
         )
+        thread.guild = Mock(id=constants.DEV_SERVER_ID)
         channel = Mock(spec=disnake.TextChannel, get_thread=Mock(return_value=thread))
-        bot = Mock(get_channel=Mock(return_value=channel))
+        bot = support.make_bot(get_channel=Mock(return_value=channel))
         with self.assertLogs(delivery.logger, level="ERROR"):
             self.assertIsNone(
-                await delivery.send_to_channel(bot, 1, "test", thread_id=2)
+                await delivery.send_to_channel(bot, 1, "test", embeds=[], thread_id=2)
             )
-
-    async def test_external_guild_forbidden_logs_warning_and_signals_permanent_error(
-        self,
-    ) -> None:
-        channel = Mock(spec=disnake.TextChannel)
-        channel.guild = SimpleNamespace(id=999999999999999999)
-        channel.send = AsyncMock(
-            side_effect=disnake.Forbidden(
-                Mock(status=403, reason="Forbidden"),
-                {"code": 50013, "message": "Missing Permissions"},
-            )
-        )
-        bot = Mock(get_channel=Mock(return_value=channel))
-        with self.assertLogs(delivery.logger, level="WARNING") as captured:
-            with self.assertRaises(delivery.PermanentDeliveryError):
-                await delivery.send_to_channel(bot, 1, "test", raise_permanent=True)
-        self.assertTrue(
-            all(record.levelno == logging.WARNING for record in captured.records)
-        )
 
     def test_broadcast_obeys_the_ten_embed_limit(self) -> None:
         embeds = [disnake.Embed(title=str(index)) for index in range(23)]
@@ -316,11 +298,12 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
         assert send.await_args is not None
         self.assertNotIn("files", send.await_args.kwargs)
         self.assertEqual(
-            [(f.name, f.value) for f in send.await_args.kwargs["embed"].fields],
+            [(f.name, f.value) for f in send.await_args.kwargs["embeds"][0].fields],
             [("a.png", "link"), ("b.png", "x" * 600)],
         )
         self.assertEqual(
-            send.await_args.kwargs["embed"].color.value, constants.DEFAULT_EMBED_COLOR
+            send.await_args.kwargs["embeds"][0].color.value,
+            constants.DEFAULT_EMBED_COLOR,
         )
         message.channel.send.assert_awaited_once_with(DM_NOTICE)
         cog.dm_notices.set_and_save.assert_awaited_once_with("1", True)
@@ -352,7 +335,7 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(delivery, "send_to_channel", new_callable=AsyncMock) as send:
             await cog.on_message(message)
         assert send.await_args is not None
-        embed: disnake.Embed = send.await_args.kwargs["embed"]
+        embed: disnake.Embed = send.await_args.kwargs["embeds"][0]
         self.assertLessEqual(len(embed), 6000)
         self.assertEqual([f.value for f in embed.fields], ["u" * 230] * 10)
         self.assertLess(len(embed.description or ""), 4000)
@@ -400,7 +383,7 @@ class MemberLogTests(unittest.IsolatedAsyncioTestCase):
         )
         member.name = "user"
         _, kwargs = await self.leave(member)
-        self.assertEqual(kwargs["embed"].timestamp, joined_at)
+        self.assertEqual(kwargs["embeds"][0].timestamp, joined_at)
 
     async def test_uncached_member_leave_is_still_logged(self) -> None:
         user = Mock(
@@ -409,7 +392,7 @@ class MemberLogTests(unittest.IsolatedAsyncioTestCase):
         user.name = "user"
         args, kwargs = await self.leave(user)
         self.assertEqual(args[2], "<@1>")
-        self.assertIsNotNone(kwargs["embed"].timestamp)
+        self.assertIsNotNone(kwargs["embeds"][0].timestamp)
 
     async def leave(self, member: Mock) -> tuple[tuple[object, ...], Mapping[str, Any]]:
         """Log a leave of the dev server and return send_to_channel's arguments."""

@@ -100,7 +100,9 @@ class LoggerCog(commands.Cog):
     ) -> None:
         logger.info("%s used %s", inter.author.name, prettify_command(inter))
         await delivery.send_to_channel(
-            self.bot, constants.COMMAND_LOG_CHANNEL, embed=make_command_log_embed(inter)
+            self.bot,
+            constants.COMMAND_LOG_CHANNEL,
+            embeds=[make_command_log_embed(inter)],
         )
 
     @commands.Cog.listener()
@@ -179,7 +181,9 @@ class LoggerCog(commands.Cog):
                 )
                 or None
             )
-        await delivery.send_to_channel(self.bot, constants.DM_LOG_CHANNEL, embed=embed)
+        await delivery.send_to_channel(
+            self.bot, constants.DM_LOG_CHANNEL, embeds=[embed]
+        )
         await self.send_dm_notice(message)
 
     async def send_dm_notice(self, message: disnake.Message) -> None:

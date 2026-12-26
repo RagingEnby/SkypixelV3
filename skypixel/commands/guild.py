@@ -45,7 +45,7 @@ class GuildCog(commands.Cog):
             value=f"**Members:** {guild.member_count}\n**Owner:** {owner}",
         )
         await delivery.send_to_channel(
-            self.bot, constants.INVITE_LOG_CHANNEL, embed=embed
+            self.bot, constants.INVITE_LOG_CHANNEL, embeds=[embed]
         )
 
     async def on_member_joinleave(
@@ -80,7 +80,7 @@ class GuildCog(commands.Cog):
             icon_url=guild.icon.url if guild.icon else None,
         )
         await delivery.send_to_channel(
-            self.bot, constants.JOIN_LOG_CHANNEL, member.mention, embed=embed
+            self.bot, constants.JOIN_LOG_CHANNEL, member.mention, embeds=[embed]
         )
 
     @commands.Cog.listener()

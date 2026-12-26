@@ -394,7 +394,9 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
         mute_file = Path(self.directory.name) / "muted"
         mute_file.touch()
         with self.assertLogs(delivery.logger, level="WARNING"):
-            self.assertIsNone(await delivery.send_to_channel(self.client, 1, "direct"))
+            self.assertIsNone(
+                await delivery.send_to_channel(self.client, 1, "direct", embeds=[])
+            )
         await self.save_alert()
         await self.bot.notifications.flush(due_only=False)
         self.channel.send.assert_not_awaited()
