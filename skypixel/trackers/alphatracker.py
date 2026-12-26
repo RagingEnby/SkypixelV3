@@ -35,10 +35,6 @@ async def get_alpha_data() -> dict[str, AlphaValue]:
     return flatten_status(status.raw)
 
 
-def send(embed: disnake.Embed) -> list[Alert]:
-    return alerts.broadcast(subscriptions.current().alpha, embed=embed)
-
-
 class AlphaTrackerCog(PollingCog):
     interval: float = 240
 
@@ -67,7 +63,7 @@ class AlphaTrackerCog(PollingCog):
             else:
                 value = f"Before: `{old}`\nAfter: `{new}`"
             embed.add_field(name=key, value=value, inline=False)
-        return send(embed)
+        return alerts.broadcast(subscriptions.current().alpha, embed=embed)
 
     async def poll(self) -> None:
         status = await get_alpha_data()

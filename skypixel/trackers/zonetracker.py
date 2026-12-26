@@ -24,10 +24,6 @@ async def get_zones() -> set[str]:
     return {zone for zone in zones if isinstance(zone, str)}
 
 
-def send(embed: disnake.Embed) -> list[Alert]:
-    return alerts.broadcast(subscriptions.current().zone, embed=embed)
-
-
 class ZoneTrackerCog(PollingCog):
     interval: float = 12000
 
@@ -49,7 +45,7 @@ class ZoneTrackerCog(PollingCog):
                 color=constants.DEFAULT_EMBED_COLOR,
             )
         )
-        return send(embed)
+        return alerts.broadcast(subscriptions.current().zone, embed=embed)
 
     async def poll(self) -> None:
         zones = await get_zones()

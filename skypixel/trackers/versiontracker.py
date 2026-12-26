@@ -25,10 +25,6 @@ async def get_version() -> str:
     return version
 
 
-def send(embed: disnake.Embed) -> list[Alert]:
-    return alerts.broadcast(subscriptions.current().version, embed=embed)
-
-
 class VersionTrackerCog(PollingCog):
     interval: float = 120
 
@@ -46,7 +42,7 @@ class VersionTrackerCog(PollingCog):
                 color=constants.DEFAULT_EMBED_COLOR,
             )
         )
-        return send(embed)
+        return alerts.broadcast(subscriptions.current().version, embed=embed)
 
     async def poll(self) -> None:
         version = await get_version()

@@ -50,10 +50,6 @@ async def get_motd() -> list[str]:
     return [line.strip() for line in status.description.split("\n")]
 
 
-def send(embed: disnake.Embed, ping: bool = True) -> list[Alert]:
-    return alerts.broadcast(subscriptions.current().motd, embed=embed, ping=ping)
-
-
 class MotdTrackerCog(PollingCog):
     interval: float = 240
 
@@ -80,7 +76,9 @@ class MotdTrackerCog(PollingCog):
             name="Before", value=formatting.ansi_block(before), inline=False
         )
         embed.add_field(name="After", value=formatting.ansi_block(after), inline=False)
-        return send(embed, ping=self.should_ping())
+        return alerts.broadcast(
+            subscriptions.current().motd, embed=embed, ping=self.should_ping()
+        )
 
     def should_ping(self) -> bool:
         return self.last_ping.total_seconds() / 60 > 10

@@ -115,10 +115,6 @@ async def get_jobs() -> list[Job]:
     return [Job.from_dict(job) for job in jobs if isinstance(job, dict)]
 
 
-def send(embed: disnake.Embed) -> list[Alert]:
-    return alerts.broadcast(subscriptions.current().job, embed=embed)
-
-
 class JobTrackerCog(PollingCog):
     interval: float = 1800
     confirm_polls: int = 3
@@ -140,7 +136,7 @@ class JobTrackerCog(PollingCog):
                 else constants.COLOR_CODES["c"],
             )
         )
-        return send(embed)
+        return alerts.broadcast(subscriptions.current().job, embed=embed)
 
     async def poll(self) -> None:
         jobs = await get_jobs()
