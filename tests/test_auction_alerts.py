@@ -1,19 +1,14 @@
-import annotationlib
-import inspect
 import json
 import os
 import unittest
-from collections.abc import Mapping
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-import disnake
-
 import tests.support as support
-from skypixel import alerts
 from skypixel.domain.nbt import NBTData
 from skypixel.domain.types import JSON
+from skypixel.storage.database import Alert
 from skypixel.trackers import auctionhouse, ranktracker
 
 FIXTURE = Path(__file__).parent / "fixtures" / "auction_alerts.json"
@@ -100,27 +95,17 @@ CASES: dict[str, tuple[auctionhouse.Auction, auctionhouse.Item]] = {
 # One recorded alert send, as the fixture stores it.
 type SentAlert = dict[str, object]
 
-MAKE_ALERT: inspect.Signature = inspect.signature(
-    alerts.make_alert, annotation_format=annotationlib.Format.FORWARDREF
-)
 
-
-def describe(args: tuple[object, ...], kwargs: Mapping[str, object]) -> SentAlert:
-    """Return the destination, content, and embeds of one alert."""
-    bound = MAKE_ALERT.bind(*args, **kwargs)
-    # Only the options the caller passed, as the fixture recorded them.
-    options: dict[str, object] = {
-        key: value
-        for key, value in bound.arguments.items()
-        if key not in {"channel_id", "content"}
-    }
-    bound.apply_defaults()
-    for key, value in options.items():
-        if isinstance(value, disnake.Embed):
-            options[key] = value.to_dict()
+def describe(alert: Alert) -> SentAlert:
+    """Return the destination, content, and embed of one alert."""
+    # The fixture leaves out the thread when there is none.
+    options: dict[str, object] = (
+        {} if alert.thread_id is None else {"thread_id": alert.thread_id}
+    )
+    (options["embed"],) = alert.embeds
     return {
-        "channel_id": bound.arguments["channel_id"],
-        "content": bound.arguments["content"],
+        "channel_id": alert.channel_id,
+        "content": alert.content,
         "kwargs": options,
     }
 
@@ -129,7 +114,6 @@ async def run_case(name: str) -> list[SentAlert]:
     cog = auctionhouse.AuctionTrackerCog(support.make_bot())
     case_auction, case_item = CASES[name]
     with (
-        patch.object(alerts, "make_alert", wraps=alerts.make_alert) as notify,
         patch.object(
             auctionhouse.mojang,
             "get",
@@ -144,16 +128,14 @@ async def run_case(name: str) -> list[SentAlert]:
         ),
         patch.object(ranktracker, "POI_UUIDS", {POI}),
     ):
-        await cog.on_auction(case_auction, case_item)
+        alerts = await cog.on_auction(case_auction, case_item)
     return sorted(
-        (describe(call.args, call.kwargs) for call in notify.call_args_list),
-        key=lambda sent: json.dumps(sent, sort_keys=True),
+        map(describe, alerts), key=lambda sent: json.dumps(sent, sort_keys=True)
     )
 
 
 class AuctionAlertTests(unittest.IsolatedAsyncioTestCase):
     async def test_each_alert_sends_the_recorded_embed_and_destination(self) -> None:
-        """Compare each alert with the output recorded before the rule table."""
         expected = json.loads(FIXTURE.read_text())
         self.assertEqual(set(expected), set(CASES))
         for name in CASES:
