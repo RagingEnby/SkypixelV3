@@ -176,18 +176,19 @@ class HttpTests(unittest.IsolatedAsyncioTestCase):
 
 class HypixelTests(unittest.IsolatedAsyncioTestCase):
     async def test_failed_cache_write_keeps_the_loaded_items(self) -> None:
+        self.addCleanup(hypixel.initialize, support.ITEMS)
         with (
             patch.object(
                 hypixel.http,
                 "get_json",
                 new_callable=AsyncMock,
-                return_value={"items": support.ITEMS},
+                return_value={"items": [{"id": "NEW", "name": "New"}]},
             ),
             patch.object(hypixel, "write_json", side_effect=OSError),
             self.assertLogs(hypixel.logger, level="ERROR"),
         ):
             await hypixel.load_items(support.SETTINGS.storage_dir)
-        self.assertEqual(hypixel.ITEMS, support.ITEMS)
+        self.assertEqual(hypixel.get_name("NEW"), "New")
 
     async def test_a_bad_item_answer_logs_why_and_uses_the_fallback(self) -> None:
         answers: list[object] = [{"items": []}, {"items": support.ITEMS}]

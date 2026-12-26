@@ -13,7 +13,6 @@ ITEMS_URL: str = http.API_URL + "/hypixel/skyblock/items"
 FALLBACK_URL: str = "https://api.hypixel.net/v2/resources/skyblock/items"
 # One entry of the SkyBlock item catalog. validate_items checks that "id" is a str.
 type SkyblockItem = dict[str, JSON]
-ITEMS: list[SkyblockItem] = []
 MEMENTOS: list[str] = []
 _items_by_id: dict[str, SkyblockItem] = {}
 
@@ -49,8 +48,6 @@ def item_id(item: SkyblockItem) -> str:
 def initialize(items: list[SkyblockItem]) -> None:
     from skypixel.domain import colors
 
-    validate_items({"items": items})
-    ITEMS[:] = items
     MEMENTOS[:] = [item_id(item) for item in items if item.get("category") == "MEMENTO"]
     _items_by_id.clear()
     _items_by_id.update((item_id(item), item) for item in items)
@@ -82,8 +79,6 @@ async def load_items(storage_dir: Path) -> None:
 
 
 def _get_field(item_id: str, field: str) -> str:
-    if item_id not in _items_by_id:
-        raise KeyError(item_id)
     value = _items_by_id[item_id].get(field)
     if not isinstance(value, str) or not value:
         raise ValueError(f"Item {item_id} has no {field}.")
