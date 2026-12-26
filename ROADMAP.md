@@ -39,19 +39,19 @@ One commit each. All of them revert cleanly on their own except 4c17c18, which l
 - [x] All removals together: full checks, a built package, a start and stop with no Discord login, a live auction scan
 - [x] Fresh review of the whole diff
 
-## Needs approval first
-These change what Discord users see, or what is stored. None is applied.
-- [ ] Fallen Star Boots and Leggings are listed as chestplates in color alerts
-- [ ] A failed View Lore click never answers
-- [ ] `/itemdb memento-search` finds two of the five Cake Slices of the Century by name
-- [ ] "Q&A" loses "&A" in MOTD and lore text
-- [ ] New zones are listed in random order
-- [ ] The DM notice is sent while the bot is muted
-- [ ] Starred Reaper armor in its normal red counts as exotic
-- [ ] A repeat fire sale replaces the earlier sale's record in MongoDB
-- [ ] Three removals, about 64 lines: the second username lookup in POI alerts, the status bot's own rank list, and the copied Starred Adaptive colors
+## Changes that needed approval
+These change what Discord users see. Red approved them on 2026-12-25.
+- [x] Fallen Star Boots and Leggings are listed as chestplates in color alerts
+- [x] A failed View Lore click never answers
+- [x] `/itemdb memento-search` finds two of the five Cake Slices of the Century by name
+- [x] "Q&A" loses "&A" in MOTD and lore text
+- [x] New zones are listed in random order
+- [x] The DM notice is sent while the bot is muted
+- [x] Starred Reaper armor in its normal red counts as exotic
 
 ## Not doing
+- A repeat fire sale replaces the earlier record in MongoDB. Red decided to leave it.
+- Three removals that change visible output, about 64 lines: the second username lookup in POI alerts, the rank list in the status bot, and the copied Starred Adaptive colors. Red decided to leave them.
 - An auction with no start or update time counts as time 0 and is skipped. Raising an error instead would let one bad row stop all auction alerts.
 - The closed checks in `UploadQueue` stay. They guard against losing records without a trace.
 - Four small removals (`clients-6`, `clients-10`, `ranktracker-7`, `auctionhouse-4`): another change replaced them or they made the code worse.
