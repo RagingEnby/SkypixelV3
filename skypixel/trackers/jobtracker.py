@@ -1,5 +1,6 @@
 import logging
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import disnake
@@ -18,7 +19,7 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 URL: str = http.API_URL + "/forums/jobs"
 
-# A job as the API returns it and as jobs.json stores it.
+# A job as the API returns it and as the tracker state stores it.
 type JobData = dict[str, JSONInput]
 
 
@@ -35,20 +36,13 @@ def _job_lines(value: JSONInput, key: str) -> list[str]:
     return [line for line in value if isinstance(line, str)]
 
 
+@dataclass
 class Job:
-    def __init__(
-        self,
-        title: str,
-        listing_id: int,
-        qualifications: list[str],
-        responsibilities: list[str] | None,
-        we_can_offer: list[str],
-    ) -> None:
-        self.title: str = title
-        self.listing_id: int = listing_id
-        self.qualifications: list[str] = qualifications
-        self.responsibilities: list[str] | None = responsibilities
-        self.we_can_offer: list[str] = we_can_offer
+    title: str
+    listing_id: int
+    qualifications: list[str]
+    responsibilities: list[str] | None
+    we_can_offer: list[str]
 
     @property
     def clean_title(self) -> str:
