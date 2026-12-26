@@ -17,12 +17,6 @@ def response(status: int = 200, data: JSON = None) -> Mock:
 
 
 class HttpTests(unittest.IsolatedAsyncioTestCase):
-    async def test_invalid_attempt_count_does_not_open_a_session(self) -> None:
-        with patch.object(http, "get_session", new_callable=AsyncMock) as session:
-            with self.assertRaises(ValueError):
-                await http.get("https://example.com/resource", attempts=0)
-        session.assert_not_awaited()
-
     async def test_get_retries_transient_statuses(self) -> None:
         session = Mock(
             request=AsyncMock(side_effect=[response(503), response(429), response(200)])
@@ -119,29 +113,6 @@ class HttpTests(unittest.IsolatedAsyncioTestCase):
             result = await http.get(http.API_URL + "/hypixel/rank/Player")
         self.assertEqual(result.status_code, 200)
         self.assertEqual(session.request.await_count, 2)
-
-    async def test_api_requests_share_a_concurrency_limit(self) -> None:
-        active = 0
-        peak = 0
-
-        async def slow_request(*args: object, **kwargs: object) -> Mock:
-            nonlocal active, peak
-            active += 1
-            peak = max(peak, active)
-            await asyncio.sleep(0)
-            active -= 1
-            return response()
-
-        session = Mock(request=slow_request)
-        with (
-            patch.object(http, "SESSION", session),
-            patch.object(http, "CLOSED", False),
-            patch.object(http, "_api_slots", asyncio.Semaphore(2)),
-        ):
-            await asyncio.gather(
-                *(http.get(http.API_URL + "/hypixel/ranks") for _ in range(6))
-            )
-        self.assertEqual(peak, 2)
 
     async def test_post_does_not_retry(self) -> None:
         session = Mock(request=AsyncMock(return_value=response(503)))

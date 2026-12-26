@@ -15,7 +15,6 @@ if TYPE_CHECKING:
     from curl_cffi.requests.session import RequestParams
 
     class RequestOptions(RequestParams, total=False):
-        attempts: int
         retry_statuses: Collection[int]
 
 
@@ -27,16 +26,9 @@ MAX_RETRY_AFTER: int = 30
 # The bot runs on the same host as api.ragingenby.dev. Calling it directly
 # skips Cloudflare, so its limits and bot checks never apply to the bot.
 API_URL: str = load_api_url()
-# The API rejects requests past 200 in flight across all clients.
-API_CONCURRENCY: int = 16
-_api_slots: asyncio.Semaphore = asyncio.Semaphore(API_CONCURRENCY)
 # Cloudflare resets multiplexed HTTP/2 streams from these hosts, causing curl
 # (55)/(56) errors on concurrent Hypixel polls. Other hosts keep HTTP/2.
 HTTP1_HOSTS: frozenset[str] = frozenset({"api.hypixel.net"})
-
-
-def is_api_url(url: str) -> bool:
-    return url.startswith(API_URL + "/")
 
 
 def safe_url(url: str) -> str:
@@ -46,8 +38,6 @@ def safe_url(url: str) -> str:
 
 async def close() -> None:
     global CLOSED, SESSION
-    if CLOSED:
-        return
     # Tests patch CLOSED and SESSION by name, so they keep their names.
     CLOSED = True  # pyright: ignore[reportConstantRedefinition]
     session, SESSION = SESSION, None  # pyright: ignore[reportConstantRedefinition]
@@ -68,27 +58,17 @@ async def request(
     method: Literal["GET", "POST"],
     url: str,
     *,
-    attempts: int | None = None,
     retry_statuses: Collection[int] = RETRY_STATUSES,
     **kwargs: Unpack[RequestParams],
 ) -> curl_cffi.Response:
-    if attempts is None:
-        attempts = 3 if method == "GET" else 1
-    # Untyped callers can pass anything, so keep the runtime check.
-    if not isinstance(attempts, int) or attempts < 1:  # pyright: ignore[reportUnnecessaryIsInstance]
-        raise ValueError("The request attempt count must be a positive integer.")
+    attempts = 3 if method == "GET" else 1
     session = await get_session()
-    api: bool = is_api_url(url)
     if urlsplit(url).hostname in HTTP1_HOSTS:
         kwargs.setdefault("http_version", CurlHttpVersion.V1_1)  # pyright: ignore[reportUnknownMemberType]
     for attempt in range(attempts):
         delay = min(2**attempt, 5)
         try:
-            if api:
-                async with _api_slots:
-                    response = await session.request(method, url, **kwargs)  # pyright: ignore[reportUnknownMemberType]
-            else:
-                response = await session.request(method, url, **kwargs)  # pyright: ignore[reportUnknownMemberType]
+            response = await session.request(method, url, **kwargs)  # pyright: ignore[reportUnknownMemberType]
         except RequestException as error:
             if attempt == attempts - 1:
                 raise
@@ -104,11 +84,7 @@ async def request(
             logger.info(
                 "%s %s %s", method, safe_url(response.url), response.status_code
             )
-            if (
-                method != "GET"
-                or response.status_code not in retry_statuses
-                or attempt == attempts - 1
-            ):
+            if response.status_code not in retry_statuses or attempt == attempts - 1:
                 return response
             retry_after = response.headers.get("Retry-After")
             if isinstance(retry_after, str) and retry_after.isdigit():
