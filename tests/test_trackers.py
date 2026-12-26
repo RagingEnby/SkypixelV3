@@ -576,6 +576,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
     async def test_failed_fire_sale_save_keeps_the_sale_for_retry(self) -> None:
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
         cog.data.data = {"OLD": {"amount": 1}}
+        cog.data.exists = True
         sale = {"amount": 1, "price": 1, "start": 1000, "end": 10**15}
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value={"NEW": sale}),
@@ -660,6 +661,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
     async def test_fire_sale_alert_build_failure_keeps_the_sale_for_retry(self) -> None:
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
         cog.data.data = {"OLD": {"amount": 1}}
+        cog.data.exists = True
         sales = {"NEW": {"amount": 2}}
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value=sales),
@@ -738,8 +740,6 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_first_fire_sale_poll_saves_without_notifications(self) -> None:
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
-        cog.initialized = False
-        cog.data.data = {}
         cog.data.replace = AsyncMock(wraps=cog.data.replace)
         sales = {"ONE": {"amount": 1}, "TWO": {"amount": 2}}
         with (
@@ -925,8 +925,6 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_first_run_saves_jobs_without_notifications(self) -> None:
         cog = jobtracker.JobTrackerCog(support.make_bot())
-        cog.data.data = {}
-        cog.initialized = False
         with (
             patch.object(jobtracker, "get_jobs", return_value=[self.job("Dev")]),
             patch.object(cog, "on_job_update", return_value=[]) as notify,
@@ -934,7 +932,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
             await cog.poll()
         notify.assert_not_called()
         self.assertIn("1", cog.data)
-        self.assertTrue(cog.initialized)
+        self.assertTrue(cog.data.exists)
 
     async def test_jobs_with_the_same_title_are_tracked_apart(self) -> None:
         cog = jobtracker.JobTrackerCog(support.make_bot())
@@ -942,7 +940,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         second = jobtracker.Job("Dev", 2, ["q"], None, ["o"])
         # Older saved state is keyed by title.
         cog.data.data = {"Dev": first.to_dict()}
-        cog.initialized = True
+        cog.data.exists = True
         with (
             patch.object(jobtracker, "get_jobs", return_value=[first, second]),
             patch.object(cog, "on_job_update", return_value=[]) as notify,
@@ -962,7 +960,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
     async def test_new_job_after_an_empty_saved_list_is_announced(self) -> None:
         cog = jobtracker.JobTrackerCog(support.make_bot())
         cog.data.data = {}
-        cog.initialized = True
+        cog.data.exists = True
         with (
             patch.object(jobtracker, "get_jobs", return_value=[self.job("Dev")]),
             patch.object(cog, "on_job_update", return_value=[]) as notify,
@@ -1074,7 +1072,6 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_ended_fire_sales_are_forgotten_and_can_repeat(self) -> None:
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
-        cog.initialized = False
         cog.data.data = {"OLD": {"end": 1_000}, "LIVE": {"end": 10**15}}
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value={}),

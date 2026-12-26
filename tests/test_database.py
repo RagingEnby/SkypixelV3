@@ -304,7 +304,7 @@ class MigrationTests(unittest.TestCase):
         self.write("firesales.json", {})
         self.write("ranks.json", {})
         bot = support.make_bot(database=self.open())
-        self.assertTrue(firesaletracker.FireSaleTrackerCog(bot).initialized)
+        self.assertTrue(firesaletracker.FireSaleTrackerCog(bot).data.exists)
         with self.assertLogs(ranktracker.logger, level="WARNING"):
             ranks = ranktracker.RankTrackerCog(bot)
         self.assertEqual(ranks.data.to_dict(), {})

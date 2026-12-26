@@ -82,8 +82,6 @@ class FireSaleInitializationTests(unittest.IsolatedAsyncioTestCase):
         self,
     ) -> None:
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
-        cog.initialized = False
-        cog.data.data = {}
         sale = {"amount": 1, "price": 1, "start": 1000, "end": 2000}
         with (
             patch.object(
@@ -95,10 +93,10 @@ class FireSaleInitializationTests(unittest.IsolatedAsyncioTestCase):
             ) as save,
         ):
             await cog.poll()
-            self.assertTrue(cog.initialized)
+            self.assertTrue(cog.data.exists)
             save.assert_awaited_once_with("firesales", {}, [])
             restarted = firesaletracker.FireSaleTrackerCog(cog.bot)
-            self.assertTrue(restarted.initialized)
+            self.assertTrue(restarted.data.exists)
             self.assertEqual(support.queued_alerts(cog.bot.database), [])
             await cog.poll()
         alerts = support.queued_alerts(cog.bot.database)
@@ -108,8 +106,6 @@ class FireSaleInitializationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_failed_empty_first_save_keeps_initialization_pending(self) -> None:
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
-        cog.initialized = False
-        cog.data.data = {}
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value={}),
             patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
@@ -117,6 +113,6 @@ class FireSaleInitializationTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.assertRaises(OSError):
                 await cog.poll()
-            self.assertFalse(cog.initialized)
+            self.assertFalse(cog.data.exists)
             await cog.poll()
-        self.assertTrue(cog.initialized)
+        self.assertTrue(cog.data.exists)

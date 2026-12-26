@@ -50,9 +50,6 @@ class FireSaleTrackerCog(PollingCog):
             "firesales",
             spool_path(bot.settings.storage_dir, "SkyBlock", "firesales"),
         )
-        # Ended sales are pruned, so empty state does not mean the first run.
-        # Only missing state does.
-        self.initialized: bool = self.data.exists
 
     @staticmethod
     def make_fire_sale_embed(item_id: str, sale: FireSale) -> disnake.Embed:
@@ -85,12 +82,13 @@ class FireSaleTrackerCog(PollingCog):
     async def poll(self) -> None:
         embeds: list[disnake.Embed] = []
         sales = await get_fire_sales()
-        initialized = self.initialized or bool(self.data)
         new_sales: dict[str, FireSale] = {}
         for item_id, sale in sales.items():
             self.uploads.append({**sale, "_id": item_id})
             if item_id not in self.data:
-                if initialized:
+                # Ended sales are pruned, so empty state does not mean the first
+                # run. Only missing state does.
+                if self.data.exists:
                     embeds.append(self.make_fire_sale_embed(item_id, sale))
                 new_sales[item_id] = sale
         alerts = send(embeds) if embeds else []
@@ -103,9 +101,8 @@ class FireSaleTrackerCog(PollingCog):
             or not isinstance(end := sale.get("end"), int | float)
             or end > now
         }
-        if new_sales or len(kept) != len(self.data) or not self.initialized:
+        if new_sales or len(kept) != len(self.data) or not self.data.exists:
             await self.data.replace({**kept, **new_sales}, alerts)
-            self.initialized = True
         # Returns once the records are on disk. MongoDB gets them in the
         # background, so a locked server does not hold up the next poll.
         await self.uploads.schedule_flush()

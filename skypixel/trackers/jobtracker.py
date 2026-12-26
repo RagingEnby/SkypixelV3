@@ -110,8 +110,6 @@ class JobTrackerCog(PollingCog):
         super().__init__(bot)
         self.data: TrackerState[JobData] = TrackerState(bot.database, "jobs")
         self.empty_polls: int = 0
-        # Saved empty state means no open jobs. No saved state means the first run.
-        self.initialized: bool = self.data.exists
 
     def on_job_update(self, job: Job, added: bool) -> list[Alert]:
         embed = embed_utils.add_footer(
@@ -147,10 +145,10 @@ class JobTrackerCog(PollingCog):
         }
         alerts: list[Alert] = []
         for job in jobs:
-            if self.initialized and str(job.listing_id) not in saved:
+            # Saved empty state means no open jobs. No saved state means the first run.
+            if self.data.exists and str(job.listing_id) not in saved:
                 alerts += self.on_job_update(job, True)
         for listing_id, job in saved.items():
             if listing_id not in current:
                 alerts += self.on_job_update(job, False)
         await self.data.replace(current, alerts)
-        self.initialized = True
