@@ -64,7 +64,6 @@ class SkypixelBot(commands.InteractionBot):
         self.database: Database = Database(settings.storage_dir / "skypixel.db")
         self.notifications: Outbox = Outbox(self, self.database)
         self._notification_task: asyncio.Task[None] | None = None
-        self._subscriptions_checked: bool = False
 
     async def close(self) -> None:
         async with self._close_lock:
@@ -102,14 +101,11 @@ class SkypixelBot(commands.InteractionBot):
 
     async def on_ready(self) -> None:
         logger.info("Logged in as %s.", self.user)
-        if not self._resources_closed and (
-            self._notification_task is None or self._notification_task.done()
-        ):
+        # This event fires again after a reconnect. The task runs until close().
+        if self._notification_task is None and not self._resources_closed:
             self._notification_task = asyncio.create_task(
                 self.notifications.run(), name="skypixel-notifications"
             )
-        if not self._subscriptions_checked:
-            self._subscriptions_checked = True
             subscriptions.check_channels(self)
 
 
