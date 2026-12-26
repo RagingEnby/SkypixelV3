@@ -62,8 +62,8 @@ async def load_items(storage_dir: Path) -> None:
     for url in (ITEMS_URL, FALLBACK_URL):
         try:
             items = validate_items(await http.get_json(url))
-        except (RequestException, ValueError):  # fmt: skip
-            logger.warning("Cannot load item data from %s.", url)
+        except (RequestException, ValueError) as error:
+            logger.warning("Cannot load item data from %s: %s", url, error)
             continue
         initialize(items)
         try:

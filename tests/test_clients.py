@@ -218,6 +218,20 @@ class HypixelTests(unittest.IsolatedAsyncioTestCase):
             await hypixel.load_items(support.SETTINGS.storage_dir)
         self.assertEqual(hypixel.ITEMS, support.ITEMS)
 
+    async def test_a_bad_item_answer_logs_why_and_uses_the_fallback(self) -> None:
+        answers: list[object] = [{"items": []}, {"items": support.ITEMS}]
+        with (
+            patch.object(hypixel.http, "get_json", side_effect=answers) as fetch,
+            patch.object(hypixel, "write_json"),
+            self.assertLogs(hypixel.logger, level="WARNING") as logs,
+        ):
+            await hypixel.load_items(support.SETTINGS.storage_dir)
+        self.assertEqual(
+            [call.args[0] for call in fetch.await_args_list],
+            [hypixel.ITEMS_URL, hypixel.FALLBACK_URL],
+        )
+        self.assertIn("nonempty items list", logs.output[0])
+
 
 class MojangTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
