@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 import bson
+import disnake
 from curl_cffi.requests.exceptions import HTTPError
 from dns.resolver import LifetimeTimeout
 
@@ -276,13 +277,29 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
                 await ranktracker.get_rank_lists()
             self.assertEqual(ranktracker.RANK_LIST_CACHE, cached)
 
-    async def test_channel_counts_do_not_add_a_synthetic_player_rank(self) -> None:
-        data: ranktracker.RankLists = {"innit": [{"id": "abc", "name": "Player"}]}
-        bot = Mock(get_channel=Mock(return_value=None))
+    async def test_stat_channels_show_the_player_counts(self) -> None:
+        players: dict[str, ranktracker.PlayerRank] = {
+            "a": {"rank": "innit", "name": "A"},
+            "b": {"rank": "mcp", "name": "B"},
+        }
+        ranks = {"staff": {1: ""}, "special": {2: "", 3: ""}}
+        channels = {
+            1: Mock(spec=disnake.TextChannel, id=1),
+            2: Mock(spec=disnake.TextChannel, id=2),
+        }
+        channels[1].name = "staff-9"
+        channels[2].name = "special-9"
         # An uncached channel (such as an archived thread) is skipped quietly.
-        with self.assertNoLogs(ranktracker.logger, level="ERROR"):
-            await ranktracker.edit_stat_channels(bot, data)
-        self.assertEqual(set(data), {"innit"})
+        bot = Mock(get_channel=channels.get)
+        with (
+            patch.object(
+                subscriptions, "_current", subscriptions.Subscriptions(rank=ranks)
+            ),
+            self.assertNoLogs(ranktracker.logger, level="ERROR"),
+        ):
+            await ranktracker.edit_stat_channels(bot, players)
+        channels[1].edit.assert_awaited_once_with(name="staff-0")
+        channels[2].edit.assert_awaited_once_with(name="special-2")
 
     async def test_watchlist_can_remove_more_than_one_player(self) -> None:
         state: TrackerState[ranktracker.WatchEntry] = TrackerState(
@@ -348,7 +365,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
             patch.object(cog, "on_rank_remove", return_value=[]) as remove,
             patch.object(cog, "on_rank_change", return_value=[]) as change,
             patch.object(cog, "on_name_change", return_value=[]) as rename,
-            patch.object(cog, "update_stat_channels", new_callable=AsyncMock) as stats,
+            patch.object(ranktracker, "edit_stat_channels") as stats,
             patch.object(ranktracker, "POI_UUIDS", set[str]()),
             self.assertLogs(ranktracker.logger, level="WARNING"),
         ):
@@ -456,7 +473,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 subscriptions, "_current", subscriptions.Subscriptions(rank=channels)
             ),
-            patch.object(cog, "update_stat_channels", new_callable=AsyncMock),
+            patch.object(ranktracker, "edit_stat_channels"),
             support.fail_saves(cog.bot.database, OSError("disk full")),
         ):
             with self.assertRaises(OSError):
@@ -494,7 +511,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
                 "get_player_ranks",
                 return_value={"player": {"name": "Name", "rank": "youtube"}},
             ),
-            patch.object(cog, "update_stat_channels", new_callable=AsyncMock) as stats,
+            patch.object(ranktracker, "edit_stat_channels") as stats,
         ):
             await cog.poll()
         cog.data.replace.assert_not_awaited()

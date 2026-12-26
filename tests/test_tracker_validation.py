@@ -44,9 +44,7 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
             await cog.poll()
         self.assertEqual(remove.call_count, 5)
         self.assertEqual(cog.data.to_dict(), snapshots[-1])
-        counts.assert_awaited_once_with(
-            cog.bot, {"youtube": [{"id": "2", "name": "P2"}]}
-        )
+        counts.assert_awaited_once_with(cog.bot, snapshots[-1])
         self.assertEqual(cog.shrunken_polls, 0)
         self.assertIsNone(cog.shrunken_changes)
 

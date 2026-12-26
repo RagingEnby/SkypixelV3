@@ -29,7 +29,7 @@ class RankPlayer(TypedDict):
 
 
 class PlayerRank(TypedDict):
-    """The rank and name of one player, keyed by UUID in ranks.json."""
+    """The rank and name of one player, keyed by UUID in the saved ranks state."""
 
     rank: str
     name: str
@@ -41,8 +41,6 @@ class WatchedPlayer(TypedDict, total=False):
     added_by: int
 
 
-# Entries saved before the watchlist recorded who added a player are the rank
-# name itself.
 type WatchEntry = str | WatchedPlayer
 type RankLists = dict[str, list[RankPlayer]]
 
@@ -148,21 +146,19 @@ async def get_rank_list(rank: SpecialRank) -> list[RankPlayer]:
     return players
 
 
-async def edit_stat_channels(bot: SkypixelBot, rank_data: RankLists) -> None:
+async def edit_stat_channels(
+    bot: SkypixelBot, player_ranks: Mapping[str, PlayerRank]
+) -> None:
     rank_channels = subscriptions.current().rank
-    rank_data = rank_data.copy()
-    rank_data["special"] = [
-        player
-        for key, players in rank_data.items()
-        if key not in rank_channels
-        for player in players
-    ]
+    counts = Counter(
+        player["rank"] if player["rank"] in rank_channels else "special"
+        for player in player_ranks.values()
+    )
     tasks: list[Awaitable[disnake.TextChannel | None]] = []
     for rank, channels in rank_channels.items():
-        players = rank_data.get(rank, [])
         for channel_id in channels:
             channel = bot.get_channel(channel_id)
-            name = f"{rank}-{len(players)}"
+            name = f"{rank}-{counts[rank]}"
             # Rank lists may hold threads, and an archived thread is not cached.
             # Only text channels can be stat channels, so skip the rest quietly
             # instead of logging an error on every poll.
@@ -273,16 +269,6 @@ class RankTrackerCog(PollingCog):
             logger.warning("The saved rank lists are empty.")
         self.shrunken_polls: int = 0
         self.shrunken_changes: frozenset[tuple[str, str, str | None]] | None = None
-
-    async def update_stat_channels(
-        self, player_ranks: Mapping[str, PlayerRank]
-    ) -> None:
-        ranks: RankLists = {}
-        for uuid, player in player_ranks.items():
-            ranks.setdefault(player["rank"], []).append(
-                {"id": uuid, "name": player["name"]}
-            )
-        await edit_stat_channels(self.bot, ranks)
 
     def on_rank_add(self, uuid: str, name: str, rank: str) -> list[Alert]:
         embed = make_embed(
@@ -654,7 +640,7 @@ class RankTrackerCog(PollingCog):
             player_ranks = fallback
         if not self.data.to_dict():
             await self.data.replace(player_ranks)
-            await self.update_stat_channels(player_ranks)
+            await edit_stat_channels(self.bot, player_ranks)
             logger.info("Saved the first rank lists without alerts.")
             return
         if shrunken := shrunken_ranks(self.data.to_dict(), player_ranks):
@@ -704,4 +690,4 @@ class RankTrackerCog(PollingCog):
         # Most polls find no change. Skip the write for those.
         if player_ranks != self.data.to_dict():
             await self.data.replace(player_ranks, alerts)
-        await self.update_stat_channels(player_ranks)
+        await edit_stat_channels(self.bot, player_ranks)
