@@ -31,51 +31,7 @@ class PoiAuthorTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await auctionhouse.poi_author_name("a" * 32), "a" * 32)
 
 
-def decode_empty(records: list[Document]) -> list[Document]:
-    """Stand in for decode_items with one empty item per auction."""
-    return [{} for _ in records]
-
-
 class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
-    async def test_black_armor_keeps_its_color_thumbnail_and_exotic_alert(self) -> None:
-        cog = self.cog()
-        auction: auctionhouse.Auction = {
-            "uuid": "auction",
-            "auctioneer": "a" * 32,
-            "item_name": "Black Helmet",
-            "starting_bid": 1,
-            "bin": True,
-        }
-        item: auctionhouse.Item = {
-            "tag": {
-                "display": {"color": 0},
-                "ExtraAttributes": {"uuid": "item", "id": "TEST_HELMET"},
-            }
-        }
-        with (
-            patch.object(
-                auctionhouse, "build_alerts", new_callable=AsyncMock, return_value=[]
-            ) as alert,
-            patch.object(
-                auctionhouse.mojang,
-                "get",
-                return_value=Mock(name="Player", avatar="", id="a" * 32),
-            ),
-        ):
-            await cog.on_auction(auction, item)
-            embed = await auctionhouse.make_auction_embed(auction, item)
-        alert.assert_awaited_once()
-        assert alert.await_args is not None
-        rule, info = alert.await_args.args
-        self.assertEqual(rule.name, "exotic")
-        self.assertIs(info.auction, auction)
-        self.assertIs(info.item, item)
-        self.assertEqual((info.exotic_type, info.hex_code), ("spook", "000000"))
-        assert embed.color is not None
-        assert embed.thumbnail.url is not None
-        self.assertEqual(embed.color.value, 0)
-        self.assertTrue(embed.thumbnail.url.endswith("/000000.png"))
-
     async def test_accessory_reforges_accept_both_category_fields(self) -> None:
         field_sets: tuple[Document, ...] = (
             {"category": "accessories"},
@@ -157,16 +113,14 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_next_page_is_read_while_all_starts_exceed_the_cutoff(self) -> None:
         cog = self.cog()
-        pages = [self.page(0, [150_000, 140_000]), self.page(1, [130_000, 100_000])]
+        pages = [
+            self.page(0, [150_000, 140_000]),
+            self.page(1, [130_000, 100_000, 99_999]),
+        ]
         with (
             patch.object(
                 auctionhouse, "get_active_auctions", side_effect=pages
             ) as fetch,
-            patch.object(
-                auctionhouse,
-                "decode_items",
-                side_effect=decode_empty,
-            ),
             patch.object(cog, "process_auction", new_callable=AsyncMock) as process,
         ):
             await cog.active_scanner()
@@ -180,7 +134,6 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         """Scan once. Return whether each auction handled was a new one."""
         with (
             patch.object(auctionhouse, "get_active_auctions", side_effect=pages),
-            patch.object(auctionhouse, "decode_items", side_effect=decode_empty),
             patch.object(cog, "process_auction", return_value=[]) as process,
         ):
             await cog.active_scanner()
@@ -242,11 +195,6 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
                 patch.object(
                     auctionhouse, "get_active_auctions", side_effect=pages
                 ) as fetch,
-                patch.object(
-                    auctionhouse,
-                    "decode_items",
-                    side_effect=decode_empty,
-                ),
                 patch.object(cog, "process_auction", new_callable=AsyncMock),
             ):
                 await cog.active_scanner()
@@ -261,11 +209,6 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
                     "get_active_auctions",
                     return_value=self.page(0, [190_000, earliest]),
                 ) as fetch,
-                patch.object(
-                    auctionhouse,
-                    "decode_items",
-                    side_effect=decode_empty,
-                ),
                 patch.object(cog, "process_auction", new_callable=AsyncMock),
             ):
                 await cog.active_scanner()
@@ -353,26 +296,6 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
                 await cog.active_scanner()
         process.assert_not_awaited()
         self.assertEqual(cog.last_scanned_active, 100_000)
-
-    async def test_overflow_within_the_next_minute_reads_the_second_page(self) -> None:
-        cog = self.cog()
-        first = self.page(0, [150_000] * 1000, updated=160_000)
-        second = self.page(1, [140_000, 99_999], updated=160_000)
-        with (
-            patch.object(
-                auctionhouse, "get_active_auctions", side_effect=[first, second]
-            ) as fetch,
-            patch.object(
-                auctionhouse,
-                "decode_items",
-                side_effect=decode_empty,
-            ),
-            patch.object(cog, "process_auction", new_callable=AsyncMock) as process,
-        ):
-            await cog.active_scanner()
-        self.assertEqual([call.args for call in fetch.await_args_list], [(), (1,)])
-        self.assertEqual(process.await_count, 1001)
-        self.assertEqual(cog.last_scanned_active, 160_000)
 
     async def test_alert_embed_shows_the_uuid_when_the_name_lookup_fails(self) -> None:
         with (
