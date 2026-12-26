@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, fields
 from datetime import date, datetime, time
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict, get_args
+from typing import TYPE_CHECKING, get_args
 
 import disnake
 
@@ -35,13 +35,6 @@ type TOML = (
 )
 
 
-class SubscriptionEntry(TypedDict):
-    """One [[section]] entry in the subscriptions file."""
-
-    channel: int
-    ping: str
-
-
 class SubscriptionError(ConfigurationError):
     pass
 
@@ -58,14 +51,9 @@ class Subscriptions:
 
     def sections(self) -> dict[str, Channels]:
         """Return every channel list by its name in the file, such as rank.staff."""
-        result: dict[str, Channels] = {
-            item.name: getattr(self, item.name)
-            for item in fields(self)
-            if item.name != "rank"
+        return {name: getattr(self, name) for name in FLAT_SECTIONS} | {
+            f"rank.{rank}": channels for rank, channels in self.rank.items()
         }
-        for rank, channels in self.rank.items():
-            result[f"rank.{rank}"] = channels
-        return result
 
 
 FLAT_SECTIONS: tuple[str, ...] = tuple(
@@ -92,29 +80,22 @@ def _channels(entries: TOML, where: str) -> Channels:
             raise SubscriptionError(
                 f"{name} has unknown keys: {', '.join(sorted(unknown))}."
             )
-        checked = _entry(entry, name)
-        if checked["channel"] in channels:
+        channel = entry.get("channel")
+        # type() rather than isinstance(), so a bool such as true is rejected.
+        if type(channel) is not int or channel <= 0:
             raise SubscriptionError(
-                f"{name}: channel {checked['channel']} is listed twice."
+                f"{name}: channel must be a positive integer channel ID, got {channel!r}."
             )
-        channels[checked["channel"]] = checked["ping"]
+        ping = entry.get("ping")
+        if not isinstance(ping, str):
+            raise SubscriptionError(
+                f"{name} (channel {channel}): ping must be a string, got {ping!r}. "
+                'Use ping = "" for no ping.'
+            )
+        if channel in channels:
+            raise SubscriptionError(f"{name}: channel {channel} is listed twice.")
+        channels[channel] = ping
     return channels
-
-
-def _entry(entry: dict[str, TOML], name: str) -> SubscriptionEntry:
-    channel = entry.get("channel")
-    # type() rather than isinstance(), so a bool such as true is rejected.
-    if type(channel) is not int or channel <= 0:
-        raise SubscriptionError(
-            f"{name}: channel must be a positive integer channel ID, got {channel!r}."
-        )
-    ping = entry.get("ping")
-    if not isinstance(ping, str):
-        raise SubscriptionError(
-            f"{name} (channel {channel}): ping must be a string, got {ping!r}. "
-            'Use ping = "" for no ping.'
-        )
-    return {"channel": channel, "ping": ping}
 
 
 def parse(data: Mapping[str, TOML], source: str = "subscriptions") -> Subscriptions:

@@ -72,7 +72,7 @@ ping = ""
 channel = 1396953342932029612
 ping = ""
 
-# Alpha server openings.
+# Alpha server status changes (version, max players, MOTD).
 
 [[alpha]]
 channel = 1210999395865202688
