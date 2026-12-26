@@ -3,7 +3,7 @@ import os
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import tests.support as support
 from skypixel.storage.database import Alert
@@ -87,17 +87,9 @@ async def run_case(name: str) -> list[SentAlert]:
     case_auction, case_item = CASES[name]
     with (
         patch.object(
-            auctionhouse.mojang,
-            "get",
-            new_callable=AsyncMock,
-            return_value=SimpleNamespace(name="Seller"),
+            auctionhouse.mojang, "get", return_value=SimpleNamespace(name="Seller")
         ),
-        patch.object(
-            ranktracker,
-            "get_rankname",
-            new_callable=AsyncMock,
-            return_value="§c[ADMIN] Special",
-        ),
+        patch.object(ranktracker, "get_rankname", return_value="§c[ADMIN] Special"),
         patch.object(ranktracker, "POI_UUIDS", {POI}),
     ):
         alerts = await cog.on_auction(case_auction, case_item)

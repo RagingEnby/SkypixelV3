@@ -107,7 +107,7 @@ class ItemTests(unittest.IsolatedAsyncioTestCase):
     async def test_non_object_query_gets_an_error_without_a_database_call(self) -> None:
         cog = ItemDBCog(support.make_bot())
         inter = support.make_inter()
-        with patch.object(cog.item_db, "find_one", new_callable=AsyncMock) as search:
+        with patch.object(cog.item_db, "find_one") as search:
             await cog.do_search_command(inter, [])
         search.assert_not_awaited()
         self.assertEqual(support.error_title(inter), "Invalid Query")
@@ -115,7 +115,7 @@ class ItemTests(unittest.IsolatedAsyncioTestCase):
     async def test_raw_search_rejects_users_other_than_the_owner(self) -> None:
         cog = ItemDBCog(support.make_bot(is_owner=AsyncMock(return_value=False)))
         inter = support.make_inter()
-        with patch.object(cog.item_db, "find_one", new_callable=AsyncMock) as search:
+        with patch.object(cog.item_db, "find_one") as search:
             await cog.search.callback(cog, inter, '{"$where": "sleep(1000)"}')
         search.assert_not_awaited()
         self.assertEqual(support.error_title(inter), "Not Owner")

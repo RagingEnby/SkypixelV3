@@ -260,7 +260,7 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
         second = Mock(url="x" * 600, filename="b.png", to_file=AsyncMock())
         message = self.direct_message("", [attachment, second])
         cog = LoggerCog(support.make_bot())
-        with patch.object(delivery, "send_to_channel", new_callable=AsyncMock) as send:
+        with patch.object(delivery, "send_to_channel") as send:
             await cog.on_message(message)
         attachment.to_file.assert_not_awaited()
         assert send.await_args is not None
@@ -275,7 +275,7 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
         )
         message.channel.send.assert_awaited_once_with(DM_NOTICE)
         self.assertEqual(cog.dm_notices.data, {"1": True})
-        with patch.object(delivery, "send_to_channel", new_callable=AsyncMock):
+        with patch.object(delivery, "send_to_channel"):
             await cog.on_message(message)
         message.channel.send.assert_awaited_once()
 
@@ -285,7 +285,7 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
         ]
         message = self.direct_message("t" * 4000, attachments)
         cog = LoggerCog(support.make_bot())
-        with patch.object(delivery, "send_to_channel", new_callable=AsyncMock) as send:
+        with patch.object(delivery, "send_to_channel") as send:
             await cog.on_message(message)
         assert send.await_args is not None
         embed: disnake.Embed = send.await_args.kwargs["embeds"][0]
@@ -354,7 +354,7 @@ class MemberLogTests(unittest.IsolatedAsyncioTestCase):
         bot = support.make_bot()
         bot.get_guild = Mock(return_value=guild)
         payload = Mock(user=member, guild_id=constants.DEV_SERVER_ID)
-        with patch.object(delivery, "send_to_channel", new_callable=AsyncMock) as send:
+        with patch.object(delivery, "send_to_channel") as send:
             await GuildCog(bot).on_raw_member_remove(payload)
         assert send.await_args is not None
         return send.await_args.args, send.await_args.kwargs

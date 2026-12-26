@@ -9,7 +9,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import bson
 from pymongo import AsyncMongoClient, MongoClient
@@ -84,9 +84,7 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ServerSelectionTimeoutError):
                 await queue.flush()
         self.assertEqual(queue.spool.count(), 1500)
-        with patch.object(
-            queue.collection, "update_many", new_callable=AsyncMock
-        ) as write:
+        with patch.object(queue.collection, "update_many") as write:
             await queue.flush()
         self.assertEqual(
             [len(call.args[0]) for call in write.await_args_list], [1000, 500]
@@ -170,9 +168,7 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         queue.append({"_id": "fine"})
         with (
             patch.object(queue.spool, "add", side_effect=OSError),
-            patch.object(
-                queue.collection, "update_many", new_callable=AsyncMock
-            ) as write,
+            patch.object(queue.collection, "update_many") as write,
             self.assertLogs("skypixel.storage.mongo", level="ERROR"),
         ):
             await queue.flush()
@@ -186,7 +182,7 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
                 queue.append({"_id": index})
         self.assertEqual(queue.docs, [{"_id": 0}, {"_id": 1}])
         with (
-            patch.object(queue.collection, "update_many", new_callable=AsyncMock),
+            patch.object(queue.collection, "update_many"),
             self.assertLogs("skypixel.storage.mongo", level="WARNING") as logs,
         ):
             await queue.flush()
@@ -221,7 +217,7 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
             [record.levelname for record in logs.records], ["ERROR", "DEBUG"]
         )
         with (
-            patch.object(queue.collection, "update_many", new_callable=AsyncMock),
+            patch.object(queue.collection, "update_many"),
             self.assertLogs("skypixel.storage.mongo", level="INFO") as logs,
         ):
             await queue._flush_in_background()
@@ -314,9 +310,7 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         queue = make_queue(blocker)
         queue.append({"_id": "a"})
         with (
-            patch.object(
-                queue.collection, "update_many", new_callable=AsyncMock
-            ) as write,
+            patch.object(queue.collection, "update_many") as write,
             self.assertLogs("skypixel.storage.mongo", level="ERROR"),
         ):
             await queue.close()

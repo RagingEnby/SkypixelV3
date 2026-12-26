@@ -132,7 +132,6 @@ class HypixelTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 hypixel.http,
                 "get_json",
-                new_callable=AsyncMock,
                 return_value={"items": [{"id": "NEW", "name": "New"}]},
             ),
             patch.object(hypixel, "write_json", side_effect=OSError),
@@ -276,12 +275,12 @@ class MojangTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("../ranks", sent)
 
     async def test_empty_bulk_does_not_fetch(self) -> None:
-        with patch.object(mojang.http, "post", new_callable=AsyncMock) as fetch:
+        with patch.object(mojang.http, "post") as fetch:
             self.assertEqual(await mojang.bulk([]), {})
         fetch.assert_not_awaited()
 
     async def test_invalid_identifiers_never_reach_the_api(self) -> None:
-        with patch.object(mojang.http, "get", new_callable=AsyncMock) as fetch:
+        with patch.object(mojang.http, "get") as fetch:
             for identifier in ("../ranks/counts", "a?b", "a" * 17, ""):
                 with self.assertRaises(mojang.PlayerNotFound):
                     await mojang.get(identifier)

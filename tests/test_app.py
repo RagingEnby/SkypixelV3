@@ -78,7 +78,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         )
         with (
             patch.object(mojang, "close", side_effect=OSError),
-            patch.object(http, "close", new_callable=AsyncMock) as close_http,
+            patch.object(http, "close") as close_http,
             self.assertLogs(app.logger, level="ERROR"),
         ):
             await bot.close()
@@ -86,7 +86,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(bot.is_closed())
 
     async def test_the_bot_registers_all_existing_cogs_and_commands(self) -> None:
-        with patch.object(http, "close", new_callable=AsyncMock):
+        with patch.object(http, "close"):
             bot = app.create_bot(
                 support.SETTINGS, command_sync_flags=commands.CommandSyncFlags.none()
             )
@@ -121,7 +121,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
 
         with (
             patch.object(bot.notifications, "run", side_effect=run),
-            patch.object(http, "close", new_callable=AsyncMock),
+            patch.object(http, "close"),
             patch.object(app.subscriptions, "check_channels") as check,
         ):
             await bot.on_ready()
@@ -153,7 +153,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         bot.add_cog(FailedCog(bot))
         bot.add_cog(GoodCog(bot))
         with (
-            patch.object(http, "close", new_callable=AsyncMock) as close_http,
+            patch.object(http, "close") as close_http,
             self.assertLogs(app.logger, level="ERROR"),
         ):
             await bot.close()
@@ -188,13 +188,8 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(app, "configure_logging"),
             patch.object(app, "error_inbox_client", None),
-            patch.object(
-                hypixel,
-                "load_items",
-                new_callable=AsyncMock,
-                side_effect=ValueError("bad catalog"),
-            ),
-            patch.object(http, "close", new_callable=AsyncMock) as close,
+            patch.object(hypixel, "load_items", side_effect=ValueError("bad catalog")),
+            patch.object(http, "close") as close,
         ):
             with self.assertRaises(ValueError):
                 await app.run()

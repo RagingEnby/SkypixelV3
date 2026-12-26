@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import tests.support as support
 from skypixel import subscriptions
@@ -18,16 +18,14 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
         cog.data.data = before
         snapshots = [{str(i): before[str(i)]} for i in range(3)]
         with (
-            patch.object(cog, "do_watchlist", new_callable=AsyncMock),
+            patch.object(cog, "do_watchlist"),
             patch.object(
                 ranktracker,
                 "get_player_ranks",
                 side_effect=snapshots + [snapshots[-1]] * 2,
             ),
             patch.object(ranktracker, "invalidate_rank_lists") as invalidate,
-            patch.object(
-                ranktracker, "edit_stat_channels", new_callable=AsyncMock
-            ) as counts,
+            patch.object(ranktracker, "edit_stat_channels") as counts,
             patch.object(cog, "on_rank_remove", return_value=[]) as remove,
             self.assertLogs(ranktracker.logger, level="ERROR"),
         ):
@@ -104,12 +102,12 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
         after = {"0": before["0"]}
         cog.data.data = before
         with (
-            patch.object(cog, "do_watchlist", new_callable=AsyncMock),
+            patch.object(cog, "do_watchlist"),
             patch.object(
                 ranktracker, "get_player_ranks", side_effect=[after, before, after]
             ),
             patch.object(ranktracker, "invalidate_rank_lists"),
-            patch.object(ranktracker, "edit_stat_channels", new_callable=AsyncMock),
+            patch.object(ranktracker, "edit_stat_channels"),
             patch.object(cog, "on_rank_remove", return_value=[]) as remove,
             self.assertLogs(ranktracker.logger, level="ERROR"),
         ):
@@ -133,7 +131,7 @@ class FireSaleInitializationTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 firesaletracker, "get_fire_sales", side_effect=[{}, {"NEW": sale}]
             ),
-            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush"),
             patch.object(
                 cog.data.database, "save", wraps=cog.data.database.save
             ) as save,
@@ -154,7 +152,7 @@ class FireSaleInitializationTests(unittest.IsolatedAsyncioTestCase):
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value={}),
-            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush"),
             support.fail_next_save(cog.bot.database, OSError()),
         ):
             with self.assertRaises(OSError):

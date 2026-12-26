@@ -83,7 +83,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
             [call.args[0] for call in rank.await_args_list], ["staff", "youtube"]
         )
         cog.index = 15
-        with patch.object(cog, "_item_count_status", new_callable=AsyncMock):
+        with patch.object(cog, "_item_count_status"):
             await cog.poll()
         self.assertEqual(cog.index, 0)
         await cog.poll()
@@ -170,7 +170,7 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.Future()
 
         cog.poll = poll
-        with patch("skypixel.trackers.base.asyncio.sleep", new_callable=AsyncMock):
+        with patch("skypixel.trackers.base.asyncio.sleep"):
             await cog.on_ready()
             await asyncio.wait_for(complete.wait(), timeout=1)
             await cog.close()
@@ -193,9 +193,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         response = Mock(
             status_code=200, json=Mock(return_value={"rankname": "[MVP+] Player"})
         )
-        with patch.object(
-            ranktracker.http, "get", new_callable=AsyncMock, return_value=response
-        ) as fetch:
+        with patch.object(ranktracker.http, "get", return_value=response) as fetch:
             names = await asyncio.gather(
                 ranktracker.get_rankname("a" * 32), ranktracker.get_rankname("A" * 32)
             )
@@ -208,9 +206,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         cog.watch_list.data = {"a": "same"}
         with (
             patch.object(ranktracker, "RANK_LIST_CACHE", no_players),
-            patch.object(
-                ranktracker, "get_rankname", new_callable=AsyncMock, return_value="same"
-            ),
+            patch.object(ranktracker, "get_rankname", return_value="same"),
         ):
             await cog.do_watchlist()
             self.assertEqual(ranktracker.RANK_LIST_CACHE, {"staff": []})
@@ -222,9 +218,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         state = cog.watch_list
         state.data = {"first": "same", "second": "same"}
         error = HTTPError("Rate limited", response=Mock(status_code=429))
-        with patch.object(
-            ranktracker, "get_rankname", new_callable=AsyncMock, side_effect=error
-        ) as get:
+        with patch.object(ranktracker, "get_rankname", side_effect=error) as get:
             await cog.do_watchlist()
         get.assert_awaited_once_with("first")
         self.assertEqual(state.data, {"first": "same", "second": "same"})
@@ -237,10 +231,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         state.data = {"first": {"name": "First", "rankname": None}}
         with (
             patch.object(
-                ranktracker,
-                "get_rankname",
-                new_callable=AsyncMock,
-                side_effect=mojang.PlayerNotFound("first"),
+                ranktracker, "get_rankname", side_effect=mojang.PlayerNotFound("first")
             ),
             self.assertLogs(ranktracker.logger, level="WARNING") as logs,
         ):
@@ -252,12 +243,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         cached = {"staff": [{"id": "abc", "name": "Player"}]}
         with (
             patch.object(ranktracker, "RANK_LIST_CACHE", cached),
-            patch.object(
-                ranktracker.http,
-                "get_json",
-                new_callable=AsyncMock,
-                return_value={},
-            ),
+            patch.object(ranktracker.http, "get_json", return_value={}),
         ):
             with self.assertRaises(ValueError):
                 await ranktracker.get_rank_lists()
@@ -293,9 +279,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         state.data = {"a": "old", "b": "old"}
         state.remove_and_save = AsyncMock(wraps=state.remove_and_save)
         with (
-            patch.object(
-                ranktracker, "get_rankname", new_callable=AsyncMock, return_value="new"
-            ),
+            patch.object(ranktracker, "get_rankname", return_value="new"),
         ):
             await cog.do_watchlist()
         self.assertEqual(state.data, {})
@@ -327,18 +311,12 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         rate_limit = ranktracker.HTTPError("429", response=Mock(status_code=429))
         raw = {"staff": ["u1", "u3", "u4"]}
         with (
-            patch.object(cog, "do_watchlist", new_callable=AsyncMock),
+            patch.object(cog, "do_watchlist"),
             patch.object(ranktracker, "get_player_ranks", side_effect=rate_limit),
-            patch.object(
-                ranktracker.http,
-                "get_json",
-                new_callable=AsyncMock,
-                return_value=raw,
-            ) as get_raw,
+            patch.object(ranktracker.http, "get_json", return_value=raw) as get_raw,
             patch.object(
                 ranktracker.mojang,
                 "bulk",
-                new_callable=AsyncMock,
                 return_value={"u3": SimpleNamespace(id="u3", name="Charlie")},
             ) as mojang_bulk,
             patch.object(cog, "on_rank_add", return_value=[]) as add,
@@ -372,17 +350,9 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         rate_limit = ranktracker.HTTPError("429", response=Mock(status_code=429))
         with (
             patch.object(
-                ranktracker.http,
-                "get_json",
-                new_callable=AsyncMock,
-                return_value={"staff": ["u1", "u3"]},
+                ranktracker.http, "get_json", return_value={"staff": ["u1", "u3"]}
             ),
-            patch.object(
-                ranktracker.mojang,
-                "bulk",
-                new_callable=AsyncMock,
-                side_effect=rate_limit,
-            ),
+            patch.object(ranktracker.mojang, "bulk", side_effect=rate_limit),
             patch.object(ranktracker, "POI_UUIDS", set[str]()),
             self.assertLogs(ranktracker.logger, level="WARNING"),
         ):
@@ -394,7 +364,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         cog.data.data = {}
         rate_limit = ranktracker.HTTPError("429", response=Mock(status_code=429))
         with (
-            patch.object(cog, "do_watchlist", new_callable=AsyncMock),
+            patch.object(cog, "do_watchlist"),
             patch.object(ranktracker, "get_player_ranks", side_effect=rate_limit),
         ):
             with self.assertRaises(ranktracker.HTTPError):
@@ -405,7 +375,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         cog.data.data = {"u1": {"name": "Alice", "rank": "youtube"}}
         server_error = ranktracker.HTTPError("502", response=Mock(status_code=502))
         with (
-            patch.object(cog, "do_watchlist", new_callable=AsyncMock),
+            patch.object(cog, "do_watchlist"),
             patch.object(ranktracker, "get_player_ranks", side_effect=server_error),
         ):
             with self.assertRaises(ranktracker.HTTPError):
@@ -425,7 +395,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
                 "_current",
                 subscriptions.Subscriptions(fire_sale={1: "ping"}),
             ),
-            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush"),
             support.fail_next_save(cog.bot.database, OSError()),
         ):
             with self.assertRaises(OSError):
@@ -507,7 +477,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             patch.object(firesaletracker, "get_fire_sales", return_value=sales),
             patch.object(cog, "make_fire_sale_embed", return_value=Mock()),
             patch.object(firesaletracker, "send", side_effect=[OSError, []]) as send,
-            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush"),
         ):
             with self.assertRaises(OSError):
                 await cog.poll()
@@ -520,9 +490,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         cog = auctionhouse.AuctionTrackerCog(support.make_bot())
         with (
             patch.object(cog.active_uploads, "schedule_flush", side_effect=OSError),
-            patch.object(
-                cog.ended_uploads, "schedule_flush", new_callable=AsyncMock
-            ) as flush,
+            patch.object(cog.ended_uploads, "schedule_flush") as flush,
         ):
             with self.assertRaises(OSError):
                 await cog.upload_queue()
@@ -532,7 +500,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         cog = auctionhouse.AuctionTrackerCog(support.make_bot())
         with (
             patch.object(cog.active_uploads, "close", side_effect=OSError),
-            patch.object(cog.ended_uploads, "close", new_callable=AsyncMock) as close,
+            patch.object(cog.ended_uploads, "close") as close,
         ):
             with self.assertRaises(OSError):
                 await cog.close_resources()
@@ -569,9 +537,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             uploaded.extend(cog.ended_uploads.docs)
 
         with (
-            patch.object(
-                cog, "active_scanner", new_callable=AsyncMock, side_effect=OSError
-            ),
+            patch.object(cog, "active_scanner", side_effect=OSError),
             patch.object(cog, "ended_scanner", side_effect=scan_ended),
             patch.object(cog, "upload_queue", side_effect=upload),
         ):
@@ -584,14 +550,9 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         cog.data.replace = AsyncMock(wraps=cog.data.replace)
         sales = {"ONE": {"amount": 1}, "TWO": {"amount": 2}}
         with (
-            patch.object(
-                firesaletracker,
-                "get_fire_sales",
-                new_callable=AsyncMock,
-                return_value=sales,
-            ),
+            patch.object(firesaletracker, "get_fire_sales", return_value=sales),
             patch.object(firesaletracker, "send", return_value=[]) as send,
-            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush"),
         ):
             await cog.poll()
         send.assert_not_called()
@@ -600,10 +561,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_auction_fetch_rejects_a_malformed_response(self) -> None:
         with patch.object(
-            auctionhouse.http,
-            "get_json",
-            new_callable=AsyncMock,
-            return_value={"success": False},
+            auctionhouse.http, "get_json", return_value={"success": False}
         ):
             with self.assertRaises(ValueError):
                 await auctionhouse.get_active_auctions()
@@ -625,7 +583,6 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 cog,
                 "on_auction",
-                new_callable=AsyncMock,
                 side_effect=[RuntimeError("player lookup failed"), []],
             ) as process,
             self.assertLogs(auctionhouse.logger, level="ERROR"),
@@ -729,7 +686,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         notify.assert_called_once()
 
     async def test_invalid_rank_lookup_never_reaches_the_api(self) -> None:
-        with patch.object(ranktracker.http, "get", new_callable=AsyncMock) as fetch:
+        with patch.object(ranktracker.http, "get") as fetch:
             with self.assertRaises(ranktracker.mojang.PlayerNotFound):
                 await ranktracker.get_rankname("../ranks")
         fetch.assert_not_awaited()
@@ -743,10 +700,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(ranktracker, "WATCH_LIST_LIMIT", 1),
             patch.object(
-                ranktracker.mojang,
-                "get",
-                new_callable=AsyncMock,
-                return_value=Mock(id="b", name="Player"),
+                ranktracker.mojang, "get", return_value=Mock(id="b", name="Player")
             ),
         ):
             await cog.watch.callback(cog, inter, "Player")
@@ -818,7 +772,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         cog.data.data = {"OLD": {"end": 1_000}, "LIVE": {"end": 10**15}}
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value={}),
-            patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
+            patch.object(cog.uploads, "schedule_flush"),
         ):
             await cog.poll()
             self.assertEqual(set(cog.data), {"LIVE"})
@@ -838,10 +792,9 @@ class ServerStatusLookupTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 minecraft.JavaServer,
                 "async_lookup",
-                new_callable=AsyncMock,
                 side_effect=[LifetimeTimeout(timeout=10, errors=[]), server, server],
             ) as lookup,
-            patch.object(minecraft.asyncio, "sleep", new_callable=AsyncMock) as sleep,
+            patch.object(minecraft.asyncio, "sleep") as sleep,
         ):
             motd = await motdtracker.get_motd()
         self.assertEqual(motd, ["Line 1", "Line 2"])
@@ -859,18 +812,14 @@ class ServerStatusLookupTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 minecraft.JavaServer,
                 "async_lookup",
-                new_callable=AsyncMock,
                 # One error per attempt, so that extra attempts fail the test
                 # instead of looping forever.
                 side_effect=[error] * minecraft.STATUS_ATTEMPTS,
             ) as lookup,
             patch.object(
-                motdtracker.http,
-                "get_json",
-                new_callable=AsyncMock,
-                side_effect=[api_reply],
+                motdtracker.http, "get_json", side_effect=[api_reply]
             ) as fallback,
-            patch.object(minecraft.asyncio, "sleep", new_callable=AsyncMock),
+            patch.object(minecraft.asyncio, "sleep"),
         ):
             yield
         self.assertEqual(lookup.await_count, minecraft.STATUS_ATTEMPTS)
@@ -909,10 +858,9 @@ class ServerStatusLookupTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 minecraft.JavaServer,
                 "async_lookup",
-                new_callable=AsyncMock,
                 side_effect=[LifetimeTimeout(timeout=10, errors=[]), server],
             ) as lookup,
-            patch.object(minecraft.asyncio, "sleep", new_callable=AsyncMock),
+            patch.object(minecraft.asyncio, "sleep"),
         ):
             data = await alphatracker.get_alpha_data()
         self.assertEqual(data["MOTD"], "Alpha")
@@ -949,9 +897,7 @@ class WatchlistCommandTests(unittest.IsolatedAsyncioTestCase):
         inter = support.make_inter(author=Mock(id=user_id))
         player = Mock(id="b")
         player.name = "Player"
-        with patch.object(
-            ranktracker.mojang, "get", new_callable=AsyncMock, return_value=player
-        ):
+        with patch.object(ranktracker.mojang, "get", return_value=player):
             await cog.unwatch.callback(cog, inter, "Player")
         return inter
 

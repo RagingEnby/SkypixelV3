@@ -2,7 +2,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import Mock, patch
 
 import tests.support as support
 from skypixel.domain.types import Document
@@ -45,10 +45,7 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
                 auction = support.make_auction(**fields)
                 item = support.make_item({"modifier": "forceful"})
                 with patch.object(
-                    auctionhouse,
-                    "build_alerts",
-                    new_callable=AsyncMock,
-                    return_value=[],
+                    auctionhouse, "build_alerts", return_value=[]
                 ) as alert:
                     await cog.on_auction(auction, item)
                 fired = [call.args[0].name for call in alert.await_args_list]
@@ -105,7 +102,7 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         stale = self.page(0, [90_000], updated=50_000)
         with (
             patch.object(auctionhouse, "get_active_auctions", return_value=stale),
-            patch.object(cog, "process_auction", new_callable=AsyncMock) as process,
+            patch.object(cog, "process_auction") as process,
         ):
             await cog.active_scanner()
         process.assert_not_awaited()
@@ -121,7 +118,7 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 auctionhouse, "get_active_auctions", side_effect=pages
             ) as fetch,
-            patch.object(cog, "process_auction", new_callable=AsyncMock) as process,
+            patch.object(cog, "process_auction") as process,
         ):
             await cog.active_scanner()
         self.assertEqual([call.args for call in fetch.await_args_list], [(), (1,)])
@@ -195,7 +192,7 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
                 patch.object(
                     auctionhouse, "get_active_auctions", side_effect=pages
                 ) as fetch,
-                patch.object(cog, "process_auction", new_callable=AsyncMock),
+                patch.object(cog, "process_auction"),
             ):
                 await cog.active_scanner()
             self.assertEqual(fetch.await_count, len(pages))
@@ -209,7 +206,7 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
                     "get_active_auctions",
                     return_value=self.page(0, [190_000, earliest]),
                 ) as fetch,
-                patch.object(cog, "process_auction", new_callable=AsyncMock),
+                patch.object(cog, "process_auction"),
             ):
                 await cog.active_scanner()
             fetch.assert_awaited_once_with()
@@ -223,7 +220,7 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 auctionhouse, "get_active_auctions", side_effect=[page, OSError]
             ),
-            patch.object(cog, "process_auction", new_callable=AsyncMock) as process,
+            patch.object(cog, "process_auction") as process,
         ):
             with self.assertRaises(OSError):
                 await cog.active_scanner()
@@ -243,7 +240,7 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
                     self.page(1, [170_000], updated=260_000),
                 ],
             ),
-            patch.object(cog, "process_auction", new_callable=AsyncMock) as process,
+            patch.object(cog, "process_auction") as process,
         ):
             with self.assertRaisesRegex(ValueError, "changed snapshots"):
                 await cog.active_scanner()
@@ -266,7 +263,7 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
                     "decode_items",
                     side_effect=[RuntimeError("decode failed"), [{}]],
                 ),
-                patch.object(cog, "process_auction", new_callable=AsyncMock) as process,
+                patch.object(cog, "process_auction") as process,
             ):
                 with self.assertRaises(RuntimeError):
                     await scan()
@@ -290,7 +287,7 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
                 "decode_items",
                 side_effect=[[{}], RuntimeError("decode failed")],
             ),
-            patch.object(cog, "process_auction", new_callable=AsyncMock) as process,
+            patch.object(cog, "process_auction") as process,
         ):
             with self.assertRaises(RuntimeError):
                 await cog.active_scanner()
