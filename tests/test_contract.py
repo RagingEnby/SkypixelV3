@@ -44,9 +44,8 @@ class ContractTests(unittest.TestCase):
         )
 
     def test_display_helpers(self) -> None:
-        self.assertEqual(
-            formatting.remove_color_codes("§c[ADMIN] &aPlayer"), "[ADMIN] Player"
-        )
+        self.assertEqual(formatting.clean_rankname("&c[&6ዞ&c] §aPlayer"), "[ዞ] Player")
+        self.assertEqual(formatting.remove_color_codes("§aLIVE Q&A"), "LIVE Q&A")
         self.assertEqual(ranktracker.format_rank("pig_plus_plus_plus"), "[PIG+++]")
         self.assertEqual(ranktracker.format_rank("staff"), "[ዞ]")
 

@@ -381,7 +381,7 @@ class RankTrackerCog(PollingCog):
                 "Player not found!",
                 f"No player named [{player}](https://namemc.com/search?q={player.lower()}) was found. Please check your spelling and try again.",
             )
-        unformatted = formatting.remove_color_codes(rankname)
+        unformatted = formatting.clean_rankname(rankname)
         embed = embed_utils.make_embed(
             description=f"Successfully updated `{unformatted}`",
             color=constants.COLOR_CODES["a"],

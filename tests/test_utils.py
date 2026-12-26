@@ -365,7 +365,8 @@ class AnsiTests(unittest.TestCase):
         self.assertEqual(
             formatting.to_ansi("§o§mold§r"), "\u001b[3m\u001b[9mold\u001b[0m\u001b[0m"
         )
-        self.assertEqual(formatting.to_ansi("no codes"), "no codes")
+        for text in ("no codes", "LIVE Q&A"):
+            self.assertEqual(formatting.to_ansi(text), text)
         self.assertEqual(
             formatting.ansi_block(["§6one", "two"]),
             "```ansi\n\u001b[0;38;2;255;170;0mone\u001b[0m\ntwo```",

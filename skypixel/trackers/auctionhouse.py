@@ -257,7 +257,7 @@ async def poi_author_name(uuid: str) -> str:
     A failed rank lookup should not drop the auction alert.
     """
     try:
-        return formatting.remove_color_codes(await ranktracker.get_rankname(uuid))
+        return formatting.clean_rankname(await ranktracker.get_rankname(uuid))
     except (
         RequestException,
         ValueError,

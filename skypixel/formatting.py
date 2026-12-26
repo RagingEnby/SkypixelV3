@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 from skypixel import constants
 
-COLOR_CODE_PATTERN: re.Pattern[str] = re.compile(r"[§&][0-9a-fA-Fklmnor]")
+COLOR_CODE_PATTERN: re.Pattern[str] = re.compile(r"§[0-9a-fA-Fklmnor]")
 # Minecraft format codes and their ansi escapes: bold, strikethrough, underline,
 # italic, and reset. Obfuscated text (k) has no escape and becomes OBFUSCATED.
 ANSI_FORMATS: dict[str, int] = {"l": 1, "m": 9, "n": 4, "o": 3, "r": 0}
@@ -18,6 +18,11 @@ HYPIXEL_TIMEZONE: ZoneInfo = ZoneInfo("America/New_York")
 
 def remove_color_codes(string: str) -> str:
     return COLOR_CODE_PATTERN.sub("", string)
+
+
+def clean_rankname(rankname: str) -> str:
+    """Remove the color codes from a rank API name, which writes them with &."""
+    return re.sub(r"[§&][0-9a-fA-Fklmnor]", "", rankname)
 
 
 def to_ansi(string: str) -> str:
