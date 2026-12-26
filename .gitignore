@@ -75,12 +75,9 @@ dmypy.json
 .pytype/
 cython_debug/
 .idea/
-.replit
-generated-icon.png
-attached_assets/*
 .env.*
 !.env.example
-storage/
+/storage/
 .ruff_cache/
 
 # Host-local error reporting hook, copied in by ~/error-inbox sync.
