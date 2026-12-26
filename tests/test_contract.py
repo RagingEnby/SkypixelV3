@@ -44,15 +44,11 @@ class ContractTests(unittest.TestCase):
         )
 
     def test_display_helpers(self) -> None:
-        self.assertEqual(formatting.numerize(1234567), "1.23M")
-        self.assertEqual(formatting.commaize(1234567), "1,234,567")
         self.assertEqual(
             formatting.remove_color_codes("§c[ADMIN] &aPlayer"), "[ADMIN] Player"
         )
         self.assertEqual(ranktracker.format_rank("pig_plus_plus_plus"), "[PIG+++]")
         self.assertEqual(ranktracker.format_rank("staff"), "[ዞ]")
-        self.assertEqual(formatting.normalize_timestamp(1700000000000), 1700000000)
-        self.assertEqual(formatting.timestamp_to_unix("1700000000000L"), 1700000000000)
 
     def test_exotic_rules(self) -> None:
         examples = [

@@ -4,8 +4,6 @@ import datetime
 import re
 from zoneinfo import ZoneInfo
 
-import disnake
-
 from skypixel import constants
 
 COLOR_CODE_PATTERN: re.Pattern[str] = re.compile(r"[§&][0-9a-fA-Fklmnor]")
@@ -62,33 +60,20 @@ def ansi_block(lines: list[str]) -> str:
     return "```ansi\n" + "\n".join(to_ansi(line) for line in lines) + "```"
 
 
-def esc_mrkdwn(string: str) -> str:
-    return disnake.utils.escape_markdown(string)
-
-
 def numerize(num: int | float) -> str:
     if abs(num) < 1000:
         return str(num)
     num = round(num)
     suffixes = ("", "K", "M", "B", "T")
     magnitude = 0
-    while abs(num) >= 1000 and magnitude < len(suffixes) - 1:
-        num /= 1000
-        magnitude += 1
-    # 999,999 becomes 999.999, which prints as 1000.00. Move it to the next suffix.
-    if abs(round(num, 2)) >= 1000 and magnitude < len(suffixes) - 1:
+    # Round first, so 999,999 becomes 1M and not 1000K.
+    while abs(round(num, 2)) >= 1000 and magnitude < len(suffixes) - 1:
         num /= 1000
         magnitude += 1
     return f"{num:.2f}".rstrip("0").rstrip(".") + suffixes[magnitude]
 
 
-def commaize(num: int | float) -> str:
-    return f"{num:,}"
-
-
 def timestamp_to_unix(date_str: str) -> int:
-    if "L" in date_str:
-        return int(date_str.replace("L", ""))
     try:
         return int(date_str)
     except ValueError:

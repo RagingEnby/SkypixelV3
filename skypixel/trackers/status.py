@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, cast
 import disnake
 from disnake.gateway import DiscordWebSocket
 
-from skypixel import formatting
 from skypixel.clients import hypixel
 from skypixel.trackers import ranktracker
 from skypixel.trackers.base import PollingCog
@@ -75,7 +74,7 @@ class StatusUpdaterCog(PollingCog):
             count = rank_counts.get(rank, 0)
             logger.debug("Updated the rank status using the counts endpoint.")
         await self.change_presence(
-            f"Tracking {formatting.commaize(count)} {ranktracker.format_rank(rank)} players"
+            f"Tracking {count:,} {ranktracker.format_rank(rank)} players"
         )
 
     async def _item_count(self, item_id: str) -> int:
@@ -92,9 +91,7 @@ class StatusUpdaterCog(PollingCog):
         except (KeyError, ValueError):  # fmt: skip
             name = item_id
         count = await self._item_count(item_id)
-        return await self.change_presence(
-            f"Tracking {formatting.commaize(count)} {name} items"
-        )
+        return await self.change_presence(f"Tracking {count:,} {name} items")
 
     async def change_status(self) -> None:
         if self.index == 0:

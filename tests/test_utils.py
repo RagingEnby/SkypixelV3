@@ -27,7 +27,6 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
             (1700000000, 1700000000),
             (1700000000000, 1700000000),
             ("1700000000000", 1700000000),
-            ("1700000000000L", 1700000000),
         ):
             with self.subTest(value=value):
                 self.assertEqual(formatting.normalize_timestamp(value), expected)

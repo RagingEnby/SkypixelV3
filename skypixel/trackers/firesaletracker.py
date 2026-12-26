@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 
 import disnake
 
-from skypixel import alerts, constants, embed_utils, formatting, subscriptions
+from skypixel import alerts, constants, embed_utils, subscriptions
 from skypixel.clients import http, hypixel
 from skypixel.domain.types import JSON, number_field, text_field
 from skypixel.storage.database import Alert, TrackerState
@@ -67,8 +67,8 @@ class FireSaleTrackerCog(PollingCog):
                 description="\n".join(
                     [
                         f"**Item:** {item}",
-                        f"**Amount:** `{formatting.commaize(amount)}`",
-                        f"**Price:** `{formatting.commaize(price)}` gems",
+                        f"**Amount:** `{amount:,}`",
+                        f"**Price:** `{price:,}` gems",
                         f"**Starts:** <t:{start // 1000}> (<t:{start // 1000}:R>)",
                         f"**Ends:** <t:{end // 1000}> (<t:{end // 1000}:R>)",
                     ]

@@ -60,7 +60,7 @@ async def make_item_embed(item: Document) -> disnake.Embed:
 
     embed.add_field(
         name="Current Owner",
-        value=f"{formatting.esc_mrkdwn(owner_name)} (since {discord_time(item.get('start'))})\n-# Item last seen {discord_time(item.get('lastChecked'))}",
+        value=f"{disnake.utils.escape_markdown(owner_name)} (since {discord_time(item.get('start'))})\n-# Item last seen {discord_time(item.get('lastChecked'))}",
         inline=False,
     )
 
@@ -69,7 +69,7 @@ async def make_item_embed(item: Document) -> disnake.Embed:
         for po in previous_owners:
             player = players.get(po["owner"]["playerUuid"])
             player_name = (
-                formatting.esc_mrkdwn(player.name)
+                disnake.utils.escape_markdown(player.name)
                 if player
                 else po["owner"]["playerUuid"]
             )

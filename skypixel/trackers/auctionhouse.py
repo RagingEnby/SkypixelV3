@@ -342,14 +342,14 @@ async def describe_cake_soul(embed: disnake.Embed, info: AuctionInfo) -> str:
 
 async def add_edition(embed: disnake.Embed, info: AuctionInfo) -> None:
     assert info.edition is not None
-    embed.add_field(
-        name="Edition", value=f"#{formatting.commaize(info.edition)}", inline=True
-    )
+    embed.add_field(name="Edition", value=f"#{info.edition:,}", inline=True)
     recipient_name = item_text(info.extra_attributes, "recipient_name")
     if recipient_name:
         embed.add_field(
             name="Recipient Name",
-            value=formatting.esc_mrkdwn(formatting.remove_color_codes(recipient_name)),
+            value=disnake.utils.escape_markdown(
+                formatting.remove_color_codes(recipient_name)
+            ),
             inline=True,
         )
     if info.timestamp:

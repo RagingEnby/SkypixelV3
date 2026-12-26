@@ -278,7 +278,7 @@ class RankTrackerCog(PollingCog):
             uuid,
             name,
             rank,
-            f"{formatting.esc_mrkdwn(name)} now has {format_rank(rank)} rank!",
+            f"{disnake.utils.escape_markdown(name)} now has {format_rank(rank)} rank!",
         )
         return send(embed, rank)
 
@@ -290,7 +290,7 @@ class RankTrackerCog(PollingCog):
             uuid,
             name,
             after,
-            f"{formatting.esc_mrkdwn(name)} went from {format_rank(before)} "
+            f"{disnake.utils.escape_markdown(name)} went from {format_rank(before)} "
             f"to {format_rank(after)} rank!",
         )
         return send(embed, before, after)
@@ -300,7 +300,7 @@ class RankTrackerCog(PollingCog):
             uuid,
             name,
             rank,
-            f"{formatting.esc_mrkdwn(name)} has lost {format_rank(rank)} rank",
+            f"{disnake.utils.escape_markdown(name)} has lost {format_rank(rank)} rank",
         )
         return send(embed, rank)
 
@@ -311,7 +311,7 @@ class RankTrackerCog(PollingCog):
             uuid,
             after,
             rank,
-            f"{formatting.esc_mrkdwn(before)} changed their IGN to {formatting.esc_mrkdwn(after)}",
+            f"{disnake.utils.escape_markdown(before)} changed their IGN to {disnake.utils.escape_markdown(after)}",
         )
         return send(embed, rank, ping=False)
 
@@ -519,7 +519,7 @@ class RankTrackerCog(PollingCog):
                 title="Rank Counts",
                 description="\n".join(
                     [
-                        f"**{format_rank(rank)}:** `{formatting.commaize(count)}`"
+                        f"**{format_rank(rank)}:** `{count:,}`"
                         for rank, count in counts.items()
                     ]
                 ),
@@ -546,7 +546,7 @@ class RankTrackerCog(PollingCog):
         for i, player in enumerate(rank_list):
             if len(pages[-1]) >= 1000:
                 pages.append("")
-            pages[-1] += formatting.esc_mrkdwn(player["name"]) + (
+            pages[-1] += disnake.utils.escape_markdown(player["name"]) + (
                 ", " if i < len(rank_list) - 1 else ""
             )
         embeds = [
