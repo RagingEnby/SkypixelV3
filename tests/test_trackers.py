@@ -1048,22 +1048,11 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cog.active_uploads.docs, [])
 
     async def test_leather_colors_use_the_low_24_bits(self) -> None:
-        auction: auctionhouse.Auction = {
-            "uuid": "a",
-            "item_name": "Boots",
-            "bin": True,
-            "starting_bid": 1,
-            "auctioneer": "b" * 32,
-        }
-        item: auctionhouse.Item = {
-            "tag": {
-                "display": {"color": 0x1123456},
-                "ExtraAttributes": {"id": "TEST_HELMET"},
-            }
-        }
         player = Mock(name="Player", avatar="", id="b" * 32)
         with patch.object(auctionhouse.mojang, "get", return_value=player):
-            embed = await auctionhouse.make_auction_embed(auction, item)
+            embed = await auctionhouse.make_auction_embed(
+                support.make_auction(), support.make_item(color=0x1123456)
+            )
         assert embed.color is not None
         assert embed.thumbnail.url is not None
         self.assertEqual(embed.color.value, 0x123456)

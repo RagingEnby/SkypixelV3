@@ -86,20 +86,8 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         for fields in field_sets:
             with self.subTest(fields=fields):
                 cog = self.cog()
-                auction: auctionhouse.Auction = {
-                    "uuid": "auction",
-                    "auctioneer": "a" * 32,
-                    **fields,
-                }
-                item: auctionhouse.Item = {
-                    "tag": {
-                        "ExtraAttributes": {
-                            "uuid": "item",
-                            "id": "TEST_HELMET",
-                            "modifier": "forceful",
-                        }
-                    }
-                }
+                auction = support.make_auction(**fields)
+                item = support.make_item({"modifier": "forceful"})
                 with patch.object(
                     auctionhouse,
                     "build_alerts",
@@ -118,21 +106,13 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         self,
     ) -> None:
         cog = self.cog()
-        auction: auctionhouse.Auction = {
-            "uuid": "auction",
-            "auctioneer": "a" * 32,
-            "category": "armor",
-        }
-        item: auctionhouse.Item = {
-            "tag": {
-                "ExtraAttributes": {
-                    "uuid": "item",
-                    "id": "TEST_HELMET",
-                    "originTag": next(iter(auctionhouse.constants.ADMIN_ORIGIN_TAGS)),
-                    "modifier": next(iter(auctionhouse.constants.OG_REFORGES)),
-                }
+        auction = support.make_auction(category="armor")
+        item = support.make_item(
+            {
+                "originTag": next(iter(auctionhouse.constants.ADMIN_ORIGIN_TAGS)),
+                "modifier": next(iter(auctionhouse.constants.OG_REFORGES)),
             }
-        }
+        )
         kept = auctionhouse.alerts.make_alert(1, "kept")
 
         async def build(
@@ -395,18 +375,11 @@ class AuctionScanningTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cog.last_scanned_active, 160_000)
 
     async def test_alert_embed_shows_the_uuid_when_the_name_lookup_fails(self) -> None:
-        auction: auctionhouse.Auction = {
-            "uuid": "auction",
-            "auctioneer": "a" * 32,
-            "item_name": "Item",
-            "starting_bid": 1,
-            "bin": True,
-        }
         with (
             patch.object(auctionhouse.mojang, "get", side_effect=KeyError("a" * 32)),
             self.assertLogs(auctionhouse.logger, level="WARNING"),
         ):
-            embed = await auctionhouse.make_auction_embed(auction, {})
+            embed = await auctionhouse.make_auction_embed(support.make_auction(), {})
         self.assertEqual(embed.author.name, "a" * 32)
 
     async def test_recent_scan_cursors_survive_a_restart(self) -> None:

@@ -6,41 +6,13 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import tests.support as support
-from skypixel.domain.nbt import NBTData
-from skypixel.domain.types import JSON
 from skypixel.storage.database import Alert
 from skypixel.trackers import auctionhouse, ranktracker
+from tests.support import make_auction as auction
+from tests.support import make_item as item
 
 FIXTURE = Path(__file__).parent / "fixtures" / "auction_alerts.json"
-SELLER = "a" * 32
 POI = "b" * 32
-
-
-def auction(**fields: JSON) -> auctionhouse.Auction:
-    return {
-        "uuid": "auction-uuid",
-        "auctioneer": SELLER,
-        "item_name": "Test Item",
-        "starting_bid": 1_000,
-        "bin": True,
-        "tier": "EPIC",
-        "end": 1_700_000_000_000,
-        **fields,
-    }
-
-
-def item(
-    extra: dict[str, NBTData] | None = None,
-    color: int | None = None,
-    **fields: NBTData,
-) -> auctionhouse.Item:
-    tag: auctionhouse.Item = {
-        "ExtraAttributes": {"uuid": "item-uuid", "id": "TEST_HELMET", **(extra or {})}
-    }
-    if color is not None:
-        tag["display"] = {"color": color}
-    return {"tag": tag, **fields}
-
 
 # One case per alert rule, plus cases that hit the branches inside a rule and
 # one auction that matches several rules at once.

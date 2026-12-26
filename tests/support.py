@@ -11,7 +11,10 @@ if TYPE_CHECKING:
     from disnake.types.interactions import EditApplicationCommand
 
     from skypixel.clients.hypixel import SkyblockItem
+    from skypixel.domain.nbt import NBTData
+    from skypixel.domain.types import JSON
     from skypixel.storage.database import Alert, Database
+    from skypixel.trackers.auctionhouse import Auction, Item
 
 TEST_STORAGE = tempfile.TemporaryDirectory(prefix="skypixel-tests-")
 atexit.register(TEST_STORAGE.cleanup)
@@ -97,6 +100,32 @@ def make_inter(**kwargs: object) -> Mock:
     )
     inter.configure_mock(**kwargs)
     return inter
+
+
+def make_auction(**fields: JSON) -> Auction:
+    return {
+        "uuid": "auction-uuid",
+        "auctioneer": "a" * 32,
+        "item_name": "Test Item",
+        "starting_bid": 1_000,
+        "bin": True,
+        "tier": "EPIC",
+        "end": 1_700_000_000_000,
+        **fields,
+    }
+
+
+def make_item(
+    extra: dict[str, NBTData] | None = None,
+    color: int | None = None,
+    **fields: NBTData,
+) -> Item:
+    tag: Item = {
+        "ExtraAttributes": {"uuid": "item-uuid", "id": "TEST_HELMET", **(extra or {})}
+    }
+    if color is not None:
+        tag["display"] = {"color": color}
+    return {"tag": tag, **fields}
 
 
 def error_title(inter: Mock) -> str:
