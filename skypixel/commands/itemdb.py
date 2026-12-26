@@ -39,15 +39,22 @@ async def autocomplete_memento(
         for item_id in hypixel.MEMENTOS
         if text in memento_name(item_id).lower() or text in item_id.lower()
     )
-    return {memento_name(item_id)[:100]: item_id for item_id in islice(matches, 25)}
+    choices: dict[str, str] = {}
+    for item_id in islice(matches, 25):
+        name = memento_name(item_id)[:100]
+        # The five Cake Slices share one name. Send it, so the search finds all.
+        choices[name] = name if name in choices else item_id
+    return choices
 
 
-def find_memento(text: str) -> str | None:
-    """Match typed text to a memento ID or name, for users who skip the list."""
-    for item_id in hypixel.MEMENTOS:
-        if text.lower() in (item_id.lower(), memento_name(item_id).lower()):
-            return item_id
-    return None
+def find_mementos(text: str) -> list[str]:
+    """Return the IDs of the mementos with this ID or name."""
+    text = text.lower()
+    return [
+        item_id
+        for item_id in hypixel.MEMENTOS
+        if text in (item_id.lower(), memento_name(item_id).lower())
+    ]
 
 
 def gift_query(
@@ -326,15 +333,15 @@ class ItemDBCog(commands.Cog):
         recipient_name: Name of the recipient
         recipient_id: UUID of the recipient
         """
-        item_id = find_memento(memento) if memento else None
-        if memento and item_id is None:
+        item_ids = find_mementos(memento) if memento else hypixel.MEMENTOS
+        if memento and not item_ids:
             return await delivery.send_error(
                 inter, "Unknown Memento", "Pick a memento from the list."
             )
         return await self.do_search_command(
             inter,
             {
-                "itemId": item_id or {"$in": hypixel.MEMENTOS},
+                "itemId": {"$in": item_ids},
                 "extraAttributes.edition": edition,
                 "extraAttributes.recipient_name": player_filter(
                     recipient_rank, recipient_name

@@ -7,8 +7,9 @@ import disnake
 from pymongo.errors import PyMongoError
 
 import tests.support as support
+from skypixel.clients import hypixel
 from skypixel.commands.item_views import SoulSearchView, make_item_embed
-from skypixel.commands.itemdb import ItemDBCog
+from skypixel.commands.itemdb import ItemDBCog, autocomplete_memento
 from skypixel.commands.rank_views import RankListView
 from skypixel.commands.views import OwnedView
 from skypixel.domain.items import (
@@ -38,6 +39,34 @@ class ItemTests(unittest.IsolatedAsyncioTestCase):
         ):
             await cog.soul_search_cmd.callback(cog, inter)
         self.assertEqual(len(inter.send.call_args.kwargs["embeds"]), 1)
+
+    async def test_a_name_that_mementos_share_searches_all_of_them(self) -> None:
+        self.addCleanup(hypixel.initialize, support.ITEMS)
+        hypixel.initialize(
+            [
+                *support.ITEMS,
+                {"id": "SLICE_RED", "name": "Cake Slice", "category": "MEMENTO"},
+                {"id": "SLICE_BLUE", "name": "Cake Slice", "category": "MEMENTO"},
+            ]
+        )
+        cog = ItemDBCog(support.make_bot())
+        inter = support.make_inter()
+        for typed, expected in (
+            ("cake", ["SLICE_RED", "SLICE_BLUE"]),
+            ("slice_red", ["SLICE_RED"]),
+            ("test", ["TEST_MEMENTO"]),
+        ):
+            choices = await autocomplete_memento(inter, typed)
+            self.assertEqual(len(choices), 1)
+            with (
+                self.subTest(typed=typed),
+                patch.object(cog.item_db, "find_one", return_value=None) as find,
+            ):
+                for picked in choices.values():
+                    await cog.memento_search_cmd.callback(cog, inter, picked, 1)
+                find.assert_awaited_once_with(
+                    {"itemId": {"$in": expected}, "extraAttributes.edition": 1}
+                )
 
     async def test_lore_reply_is_deferred_and_fits_discord_limits(self) -> None:
         cog = ItemDBCog(support.make_bot())
