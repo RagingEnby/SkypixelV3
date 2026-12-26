@@ -2,6 +2,7 @@ import asyncio
 import logging
 import sqlite3
 import tempfile
+import time
 import unittest
 from contextlib import closing
 from pathlib import Path
@@ -187,13 +188,12 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_failed_send_is_retried_with_backoff(self) -> None:
         self.bot.get_channel.return_value = None
-        await self.bot.database.save("test", {}, [alerts.make_alert(1, "ping")])
-        created = (await self.bot.database.due_alerts(float("inf")))[0].created_at
         outbox = self.bot.notifications
         with (
-            patch.object(notifications.time, "time", return_value=created) as clock,
+            patch.object(notifications.time, "time", return_value=1000.0) as clock,
             patch.object(delivery.logger, "warning"),
         ):
+            await self.bot.database.save("test", {}, [alerts.make_alert(1, "ping")])
             for attempts, delay in enumerate((15, 30, 60, 120, 240, 480, 900, 900), 1):
                 await outbox.flush()
                 self.assertEqual(self.bot.get_channel.call_count, attempts)
@@ -202,25 +202,20 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(self.bot.get_channel.call_count, attempts)
                 clock.return_value += 1
 
-    async def test_alert_that_keeps_failing_is_dead_after_six_hours(self) -> None:
+    async def test_alert_that_keeps_failing_is_dead_after_thirty_tries(self) -> None:
         self.bot.get_channel.return_value = None
-        await self.bot.database.save("test", {}, [alerts.make_alert(1, "ping")])
-        created = (await self.bot.database.due_alerts(float("inf")))[0].created_at
         outbox = self.bot.notifications
+        # The alert is already a day old at its first try, as after a long mute.
+        yesterday = time.time() - 24 * 60 * 60
+        with patch.object(notifications.time, "time", return_value=yesterday):
+            await self.bot.database.save("test", {}, [alerts.make_alert(1, "ping")])
         with patch.object(delivery.logger, "warning"):
-            with patch.object(
-                notifications.time, "time", return_value=created + 6 * 60 * 60 - 1
-            ):
+            for _ in range(29):
                 await outbox.flush(due_only=False)
-            self.assertEqual(self.rows(), [(1, None, 1, 0, 0)])
-            with (
-                patch.object(
-                    notifications.time, "time", return_value=created + 6 * 60 * 60 + 1
-                ),
-                self.assertLogs(notifications.logger, level="ERROR"),
-            ):
+            self.assertEqual(self.rows(), [(1, None, 29, 0, 0)])
+            with self.assertLogs(notifications.logger, level="ERROR"):
                 await outbox.flush(due_only=False)
-        self.assertEqual(self.rows(), [(1, None, 2, 0, 1)])
+        self.assertEqual(self.rows(), [(1, None, 30, 0, 1)])
         self.bot.get_channel.return_value = self.channel
         await outbox.flush(due_only=False)
         self.channel.send.assert_not_awaited()

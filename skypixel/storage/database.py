@@ -61,9 +61,8 @@ CREATE INDEX outbox_due ON outbox (next_try) WHERE sent_at IS NULL AND dead = 0;
 
 # The SQL parameters that the outbox updates pass. int values fit float.
 type Parameters = tuple[float, ...]
-# One row of _due_alerts(): id, channel_id, thread_id, payload, attempts, and
-# created_at.
-type OutboxRow = tuple[int, int, int | None, str, int, float]
+# One row of _due_alerts(): id, channel_id, thread_id, payload, and attempts.
+type OutboxRow = tuple[int, int, int | None, str, int]
 
 
 class AlertPayload(TypedDict):
@@ -92,7 +91,6 @@ class PendingAlert:
     id: int
     alert: Alert
     attempts: int
-    created_at: float
 
 
 class Database:
@@ -182,13 +180,13 @@ class Database:
     def _due_alerts(self, now: float) -> list[PendingAlert]:
         with closing(self._connect()) as connection:
             rows: list[OutboxRow] = connection.execute(
-                "SELECT id, channel_id, thread_id, payload, attempts, created_at "
+                "SELECT id, channel_id, thread_id, payload, attempts "
                 "FROM outbox WHERE sent_at IS NULL AND dead = 0 AND next_try <= ? "
                 "ORDER BY id",
                 (now,),
             ).fetchall()
         alerts: list[PendingAlert] = []
-        for row_id, channel_id, thread_id, payload, attempts, created_at in rows:
+        for row_id, channel_id, thread_id, payload, attempts in rows:
             # Alert.payload() wrote this text.
             message: AlertPayload = json.loads(payload)
             alert = Alert(
@@ -197,7 +195,7 @@ class Database:
                 tuple(message["embeds"]),
                 thread_id,
             )
-            alerts.append(PendingAlert(row_id, alert, attempts, created_at))
+            alerts.append(PendingAlert(row_id, alert, attempts))
         return alerts
 
     async def due_alerts(self, now: float) -> list[PendingAlert]:

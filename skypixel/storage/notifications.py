@@ -32,12 +32,14 @@ class Outbox:
     message and retries the mark without sending it again.
 
     A message that cannot be sent is retried after 15 seconds, then after
-    twice as long each time, up to 15 minutes. After max_age seconds it is
-    marked dead and an error is logged, so a deleted channel cannot hold a
-    message forever. Sent and dead messages are deleted after a week.
+    twice as long each time, up to 15 minutes. After max_attempts, about six
+    hours of failures, it is marked dead and an error is logged, so a deleted
+    channel cannot hold a message forever. The limit counts tries and not the
+    alert's age, so an alert held while the bot was muted or down gets them all.
+    Sent and dead messages are deleted after a week.
     """
 
-    max_age: int = 6 * 60 * 60
+    max_attempts: int = 30
     retry_delay: int = 15
     max_retry_delay: int = 15 * 60
     poll_interval: int = 15
@@ -52,7 +54,6 @@ class Outbox:
 
     async def flush(self, *, due_only: bool = True) -> None:
         """Send the saved messages. Without due_only, ignore retry delays."""
-
         if delivery.is_discord_muted(self.bot):
             # Keep the alerts saved. The next flush after unmute sends them.
             return
@@ -82,12 +83,11 @@ class Outbox:
             await self._deliver(row)
 
     async def _deliver(self, row: PendingAlert) -> None:
-
         alert = row.alert
+        attempts = row.attempts + 1
         # send_to_channel() handles Discord errors. Treat any other error, such
         # as a dropped connection or a bad saved embed, as a failed send too,
         # so the alert backs off and expires instead of blocking its channel.
-        permanent_failure: bool = False
         try:
             result = await delivery.send_to_channel(
                 self.bot,
@@ -98,8 +98,9 @@ class Outbox:
                 raise_permanent=True,
             )
         except delivery.PermanentDeliveryError:
-            result = None
-            permanent_failure = True
+            # An external server removed the bot's access. Retrying cannot help.
+            await self.database.mark_dead(row.id, attempts)
+            return
         except Exception:
             logger.exception(
                 "Cannot send an alert to channel %s or thread %s.",
@@ -108,15 +109,11 @@ class Outbox:
             )
             result = None
         now = time.time()
-        attempts = row.attempts + 1
         if result is not None:
             self._sent[row.id] = now
             await self.database.mark_sent(row.id, now)
             del self._sent[row.id]
-        elif permanent_failure:
-            # An external server removed the bot's access. Retrying cannot help.
-            await self.database.mark_dead(row.id, attempts)
-        elif now - row.created_at > self.max_age:
+        elif attempts >= self.max_attempts:
             logger.error(
                 "Dropped an alert for channel %s or thread %s after %s failed sends.",
                 alert.channel_id,
@@ -125,9 +122,7 @@ class Outbox:
             )
             await self.database.mark_dead(row.id, attempts)
         else:
-            delay = min(
-                self.retry_delay * 2 ** min(row.attempts, 10), self.max_retry_delay
-            )
+            delay = min(self.retry_delay * 2**row.attempts, self.max_retry_delay)
             await self.database.mark_failed(row.id, attempts, now + delay)
 
     async def run(self) -> None:
