@@ -214,11 +214,14 @@ async def get_player_ranks() -> dict[str, PlayerRank]:
     }
 
 
-def send(rank: str, embed: disnake.Embed, ping: bool = True) -> list[Alert]:
+def send(embed: disnake.Embed, *ranks: str, ping: bool = True) -> list[Alert]:
+    """Send one alert to every channel that follows one of the ranks."""
+    logger.info("rank tracker alert: %s", embed.title)
     rank_channels = subscriptions.current().rank
-    if rank not in rank_channels:
-        rank = "special"
-    return alerts.broadcast(rank_channels[rank], embed=embed, ping=ping)
+    channels: dict[int, str] = {}
+    for rank in ranks:
+        channels.update(rank_channels[rank if rank in rank_channels else "special"])
+    return alerts.broadcast(channels, embed=embed, ping=ping)
 
 
 def shrunken_ranks(
@@ -277,8 +280,7 @@ class RankTrackerCog(PollingCog):
             rank,
             f"{formatting.esc_mrkdwn(name)} now has {format_rank(rank)} rank!",
         )
-        logger.info("rank tracker alert: %s", embed.title)
-        return send(rank, embed)
+        return send(embed, rank)
 
     def on_rank_change(
         self, uuid: str, name: str, before: str, after: str
@@ -291,13 +293,7 @@ class RankTrackerCog(PollingCog):
             f"{formatting.esc_mrkdwn(name)} went from {format_rank(before)} "
             f"to {format_rank(after)} rank!",
         )
-        logger.info("rank tracker alert: %s", embed.title)
-        rank_channels = subscriptions.current().rank
-        channels: dict[int, str] = {}
-        for rank in (before, after):
-            key = rank if rank in rank_channels else "special"
-            channels.update(rank_channels[key])
-        return alerts.broadcast(channels, embed=embed)
+        return send(embed, before, after)
 
     def on_rank_remove(self, uuid: str, name: str, rank: str) -> list[Alert]:
         embed = make_embed(
@@ -306,8 +302,7 @@ class RankTrackerCog(PollingCog):
             rank,
             f"{formatting.esc_mrkdwn(name)} has lost {format_rank(rank)} rank",
         )
-        logger.info("rank tracker alert: %s", embed.title)
-        return send(rank, embed)
+        return send(embed, rank)
 
     def on_name_change(
         self, uuid: str, before: str, after: str, rank: str
@@ -318,8 +313,7 @@ class RankTrackerCog(PollingCog):
             rank,
             f"{formatting.esc_mrkdwn(before)} changed their IGN to {formatting.esc_mrkdwn(after)}",
         )
-        logger.info("rank tracker alert: %s", embed.title)
-        return send(rank, embed, ping=False)
+        return send(embed, rank, ping=False)
 
     async def do_watchlist(self) -> None:
         for uuid, entry in list(self.watch_list.items()):
@@ -418,12 +412,6 @@ class RankTrackerCog(PollingCog):
                 inter,
                 "Player not found!",
                 f"I couldn't find the player `{player.replace('`', '')}`!",
-            )
-        if player_obj.id in self.watch_list:
-            return await delivery.send_error(
-                inter,
-                "Already Watching!",
-                f"`{player_obj.name}` is already in the watchlist.",
             )
         # The limit and presence are checked under the save lock, so two watch
         # commands at once cannot both take the last slot or overwrite each
@@ -554,43 +542,28 @@ class RankTrackerCog(PollingCog):
         rank_list = await get_rank_list(rank)
         rank_list.sort(key=lambda player: player["name"].lower())
         color = constants.RANK_COLORS.get(rank, constants.DEFAULT_EMBED_COLOR)
+        pages = [""]
+        for i, player in enumerate(rank_list):
+            if len(pages[-1]) >= 1000:
+                pages.append("")
+            pages[-1] += formatting.esc_mrkdwn(player["name"]) + (
+                ", " if i < len(rank_list) - 1 else ""
+            )
         embeds = [
             disnake.Embed(
                 title=f"{format_rank(rank)} Ranks! ({len(rank_list)})",
-                description="",
+                description=page,
                 color=color,
             )
+            for page in pages
         ]
-        index = 0
-        for i, player in enumerate(rank_list):
-            cur = embeds[index]
-            desc = cur.description or ""
-            if len(desc) >= 1000:
-                index += 1
-                embeds.append(
-                    disnake.Embed(
-                        title=f"{format_rank(rank)} Ranks! ({len(rank_list)})",
-                        description="",
-                        color=color,
-                    )
-                )
-                cur = embeds[index]
-                desc = cur.description or ""
-            desc += formatting.esc_mrkdwn(player["name"]) + (
-                ", " if i < len(rank_list) - 1 else ""
-            )
-            cur.description = desc
         if len(embeds) == 1:
             return await inter.send(embed=embed_utils.add_footer(embeds[0]))
         view = RankListView(embeds, inter)
         await inter.send(embed=view.embeds[view.page], view=view)
 
-    async def _get_raw_player_ranks(
-        self,
-    ) -> dict[str, PlayerRank] | None:
+    async def _get_raw_player_ranks(self) -> dict[str, PlayerRank]:
         existing: dict[str, PlayerRank] = self.data.to_dict()
-        if not existing:
-            return None
         raw_lists: dict[str, list[str]] = await get_raw_rank_lists()
         new_uuids: list[str] = [
             uuid
@@ -634,10 +607,10 @@ class RankTrackerCog(PollingCog):
         except HTTPError as error:
             if error.response is None or error.response.status_code != 429:  # pyright: ignore[reportUnknownMemberType]
                 raise
-            fallback = await self._get_raw_player_ranks()
-            if fallback is None:
+            # Without saved ranks, the fallback would look up every player.
+            if not self.data:
                 raise
-            player_ranks = fallback
+            player_ranks = await self._get_raw_player_ranks()
         if not self.data.to_dict():
             await self.data.replace(player_ranks)
             await edit_stat_channels(self.bot, player_ranks)
