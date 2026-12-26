@@ -9,21 +9,23 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import bson
-from pymongo import MongoClient
+from pymongo import AsyncMongoClient, MongoClient
 from pymongo.errors import BulkWriteError, ServerSelectionTimeoutError
 
 from skypixel.domain.types import Document
 from skypixel.storage import mongo
-from skypixel.storage.mongo import UploadQueue, spool_path
+from skypixel.storage.mongo import UploadQueue
 from skypixel.storage.spool import UploadSpool
 from tests import support
 
 
-def make_queue(directory: Path, uri: str = "mongodb://127.0.0.1:9") -> UploadQueue:
-    return UploadQueue(uri, "test", "items", spool_path(directory, "test", "items"))
+def make_queue(
+    directory: Path, client: AsyncMongoClient[Document] | None = None
+) -> UploadQueue:
+    return UploadQueue(client or MagicMock(), "test", "items", directory)
 
 
 class UploadSpoolTests(unittest.TestCase):
@@ -109,7 +111,6 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(queue.spool.count(), 2)
             with (
                 patch.object(mongo, "CLOSE_TIMEOUT", 0.05),
-                patch.object(queue.collection, "close", new_callable=AsyncMock),
                 self.assertLogs("skypixel.storage.mongo", level="WARNING"),
             ):
                 closing = time.monotonic()
@@ -192,12 +193,12 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("dropped 2 documents", logs.output[0])
         self.assertEqual(queue.dropped, 0)
 
-    async def test_an_empty_flush_does_not_open_a_client(self) -> None:
+    async def test_an_empty_flush_does_not_contact_mongodb(self) -> None:
         queue = make_queue(self.directory)
-        with patch("skypixel.storage.mongo.AsyncMongoClient") as factory:
+        with patch.object(queue.collection, "update_many") as write:
             await queue.flush()
             await queue.close()
-        factory.assert_not_called()
+        write.assert_not_called()
 
     async def test_a_full_spool_drops_new_documents(self) -> None:
         queue = make_queue(self.directory)
@@ -231,11 +232,9 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
         queue.append({"_id": "late"})
         with (
             patch.object(queue.collection, "update_many", side_effect=OSError),
-            patch.object(queue.collection, "close", new_callable=AsyncMock) as close,
             self.assertLogs("skypixel.storage.mongo", level="WARNING"),
         ):
             await queue.close()
-        close.assert_awaited_once()
         self.assertEqual(queue.spool.count(), 1)
         with self.assertRaises(RuntimeError):
             await queue.schedule_flush()
@@ -318,12 +317,10 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 queue.collection, "update_many", new_callable=AsyncMock
             ) as write,
-            patch.object(queue.collection, "close", new_callable=AsyncMock) as close,
             self.assertLogs("skypixel.storage.mongo", level="ERROR"),
         ):
             await queue.close()
         write.assert_awaited_once()
-        close.assert_awaited_once()
         self.assertEqual(queue.docs, [])
 
     async def test_a_save_during_a_memory_upload_loses_nothing(self) -> None:
@@ -364,11 +361,9 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
                 "update_many",
                 side_effect=ServerSelectionTimeoutError("down"),
             ),
-            patch.object(queue.collection, "close", new_callable=AsyncMock) as close,
             self.assertLogs("skypixel.storage.mongo", level="ERROR") as logs,
         ):
             await queue.close()
-        close.assert_awaited_once()
         self.assertIn("Lost 1 documents", logs.output[-1])
 
     async def test_close_limits_the_whole_upload_not_each_batch(self) -> None:
@@ -384,7 +379,6 @@ class SpooledUploadQueueTests(unittest.IsolatedAsyncioTestCase):
             patch.object(mongo, "BATCH_SIZE", 1),
             patch.object(mongo, "CLOSE_TIMEOUT", 0.3),
             patch.object(queue.collection, "update_many", side_effect=slow),
-            patch.object(queue.collection, "close", new_callable=AsyncMock),
             self.assertLogs("skypixel.storage.mongo", level="WARNING"),
         ):
             await queue.close()
@@ -444,7 +438,9 @@ class DisposableMongoTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_a_locked_server_times_out_and_the_batch_replays(self) -> None:
         self.admin.admin.command("fsync", lock=True)
-        queue = make_queue(self.directory, self.uri)
+        client: AsyncMongoClient[Document] = AsyncMongoClient(self.uri)
+        self.addAsyncCleanup(client.close)
+        queue = make_queue(self.directory, client)
         for index in range(5):
             queue.append({"_id": index, "value": index})
         with patch.object(mongo, "WRITE_TIMEOUT", 2):
@@ -463,7 +459,7 @@ class DisposableMongoTests(unittest.IsolatedAsyncioTestCase):
             await queue.close()
 
         self.admin.admin.command("fsyncUnlock")
-        restarted = make_queue(self.directory, self.uri)
+        restarted = make_queue(self.directory, client)
         restarted.append({"_id": 4, "value": 40})
         await restarted.flush()
         await restarted.flush()

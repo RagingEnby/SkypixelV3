@@ -7,7 +7,7 @@ from skypixel import alerts, embed_utils, subscriptions
 from skypixel.clients import http, hypixel
 from skypixel.domain.types import JSON, number_field, text_field
 from skypixel.storage.database import Alert, TrackerState
-from skypixel.storage.mongo import UploadQueue, spool_path
+from skypixel.storage.mongo import UploadQueue
 from skypixel.trackers.base import PollingCog
 
 if TYPE_CHECKING:
@@ -45,10 +45,10 @@ class FireSaleTrackerCog(PollingCog):
         super().__init__(bot)
         self.data: TrackerState[FireSale] = TrackerState(bot.database, "firesales")
         self.uploads: UploadQueue = UploadQueue(
-            bot.settings.mongodb_uri,
+            bot.services.mongo,
             "SkyBlock",
             "firesales",
-            spool_path(bot.settings.storage_dir, "SkyBlock", "firesales"),
+            bot.settings.storage_dir,
         )
 
     @staticmethod

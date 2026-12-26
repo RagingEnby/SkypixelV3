@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from skypixel.storage import json_store as storage
 from skypixel.storage.json_store import StorageError
@@ -53,9 +53,8 @@ class JsonFileTests(unittest.IsolatedAsyncioTestCase):
 
 class MongoStorageTests(unittest.IsolatedAsyncioTestCase):
     async def test_update_many_upserts_without_an_order(self) -> None:
-        collection = Collection("mongodb://localhost", "test", "items")
-        write = AsyncMock()
-        with patch.object(Collection, "collection", Mock(bulk_write=write)):
+        collection = Collection(MagicMock(), "test", "items")
+        with patch.object(collection.collection, "bulk_write", AsyncMock()) as write:
             await collection.update_many([{"_id": "item", "value": 1}])
         operation = write.call_args.args[0][0]
         self.assertEqual(operation._filter, {"_id": "item"})
@@ -63,36 +62,18 @@ class MongoStorageTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(operation._upsert)
         self.assertFalse(write.call_args.kwargs["ordered"])
 
-    async def test_close_is_idempotent(self) -> None:
-        client = Mock(close=AsyncMock())
-        with patch("skypixel.storage.mongo.AsyncMongoClient", return_value=client):
-            collection = Collection("mongodb://localhost", "test", "items")
-            _ = collection.client
-            await collection.close()
-            await collection.close()
-        client.close.assert_awaited_once()
-        with self.assertRaises(RuntimeError):
-            _ = collection.client
-
     async def test_reads_stop_after_the_time_limit(self) -> None:
-        collection = Collection("mongodb://localhost", "test", "items")
-        inner = Mock(count_documents=AsyncMock(), find=Mock())
-        with patch.object(Collection, "collection", inner):
+        collection = Collection(MagicMock(), "test", "items")
+        with (
+            patch.object(collection.collection, "find") as find,
+            patch.object(collection.collection, "find_one", AsyncMock()) as find_one,
+            patch.object(
+                collection.collection, "count_documents", AsyncMock()
+            ) as count,
+        ):
             collection.find({})
+            await collection.find_one({})
             await collection.count_documents({})
-        self.assertEqual(inner.find.call_args.kwargs["max_time_ms"], 30_000)
-        self.assertEqual(inner.count_documents.await_args.kwargs["maxTimeMS"], 30_000)
-
-    async def test_collections_share_one_client_until_the_last_one_closes(self) -> None:
-        client = Mock(close=AsyncMock())
-        with patch(
-            "skypixel.storage.mongo.AsyncMongoClient", return_value=client
-        ) as factory:
-            first = Collection("mongodb://localhost", "test", "one")
-            second = Collection("mongodb://localhost", "test", "two")
-            self.assertIs(first.client, second.client)
-            factory.assert_called_once()
-            await first.close()
-            client.close.assert_not_awaited()
-            await second.close()
-        client.close.assert_awaited_once()
+        self.assertEqual(find.call_args.kwargs["max_time_ms"], 30_000)
+        self.assertEqual(find_one.call_args.kwargs["max_time_ms"], 30_000)
+        self.assertEqual(count.call_args.kwargs["maxTimeMS"], 30_000)

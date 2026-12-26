@@ -15,7 +15,7 @@ from skypixel.domain import colors
 from skypixel.domain.nbt import ItemDecodeError, NBTData, decode_single
 from skypixel.domain.types import JSON, Document, number_field, text_field
 from skypixel.storage.database import Alert, TrackerState
-from skypixel.storage.mongo import UploadQueue, spool_path
+from skypixel.storage.mongo import UploadQueue
 from skypixel.trackers import ranktracker
 from skypixel.trackers.base import PollingCog
 
@@ -469,18 +469,17 @@ class AuctionTrackerCog(PollingCog):
 
     def __init__(self, bot: SkypixelBot) -> None:
         super().__init__(bot)
-        storage_dir = bot.settings.storage_dir
         self.active_uploads: UploadQueue = UploadQueue(
-            bot.settings.mongodb_uri,
+            bot.services.mongo,
             "SkyBlock",
             "auctions",
-            spool_path(storage_dir, "SkyBlock", "auctions"),
+            bot.settings.storage_dir,
         )
         self.ended_uploads: UploadQueue = UploadQueue(
-            bot.settings.mongodb_uri,
+            bot.services.mongo,
             "SkyBlock",
             "ended_auctions",
-            spool_path(storage_dir, "SkyBlock", "ended_auctions"),
+            bot.settings.storage_dir,
         )
         # Save the scan cursors so a quick restart picks up where it stopped.
         # After a long outage, start fresh instead of alerting on every

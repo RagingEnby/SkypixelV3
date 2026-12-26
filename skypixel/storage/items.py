@@ -1,3 +1,5 @@
+from pymongo import AsyncMongoClient
+
 from skypixel.domain.types import Document
 from skypixel.storage.mongo import QUERY_TIME_LIMIT_MS, Collection
 
@@ -67,8 +69,8 @@ def soul_rank_pipeline(query: Document) -> list[Document]:
 
 
 class ItemRepository(Collection):
-    def __init__(self, uri: str) -> None:
-        super().__init__(uri, "SkyBlock", "itemdb")
+    def __init__(self, client: AsyncMongoClient[Document]) -> None:
+        super().__init__(client, "SkyBlock", "itemdb")
 
     async def search_souls(self, query: Document) -> dict[str, int]:
         """Count souls by captured rank. Build the query with search_souls_query."""

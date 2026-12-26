@@ -8,7 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import disnake
 
@@ -41,9 +41,8 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
                     Mock(status=404, reason="Not Found"), "Unknown Channel"
                 )
             ),
-            settings=SimpleNamespace(
-                storage_dir=Path(self.directory.name), mongodb_uri="mongodb://localhost"
-            ),
+            services=SimpleNamespace(mongo=MagicMock()),
+            settings=SimpleNamespace(storage_dir=Path(self.directory.name)),
         )
         # The fake bot stands in for a SkypixelBot in the code under test.
         self.client: SkypixelBot = cast("SkypixelBot", self.bot)

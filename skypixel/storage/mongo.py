@@ -86,47 +86,13 @@ def _log_rejected(
     )
 
 
-# One client per URI. Each client keeps its own connection pool and monitor
-# threads, so the collections share one instead of opening four.
-_clients: dict[str, AsyncMongoClient[Document]] = {}
-_users: dict[str, int] = {}
-
-
-def _acquire_client(uri: str) -> AsyncMongoClient[Document]:
-    if uri not in _clients:
-        _clients[uri] = AsyncMongoClient(uri, serverSelectionTimeoutMS=10000)
-    _users[uri] = _users.get(uri, 0) + 1
-    return _clients[uri]
-
-
-async def _release_client(uri: str) -> None:
-    _users[uri] -= 1
-    if _users[uri] == 0:
-        del _users[uri]
-        await _clients.pop(uri).close()
-
-
 class Collection:
-    """Open the shared MongoDB connection when the collection is first used."""
+    """One MongoDB collection with a time limit on every read."""
 
-    def __init__(self, uri: str, db: str, collection: str) -> None:
-        self.uri: str = uri
-        self.db_name: str = db
-        self.collection_name: str = collection
-        self._client: AsyncMongoClient[Document] | None = None
-        self._closed: bool = False
-
-    @property
-    def client(self) -> AsyncMongoClient[Document]:
-        if self._closed:
-            raise RuntimeError("The database collection has shut down.")
-        if self._client is None:
-            self._client = _acquire_client(self.uri)
-        return self._client
-
-    @property
-    def collection(self) -> AsyncCollection[Document]:
-        return self.client[self.db_name][self.collection_name]
+    def __init__(
+        self, client: AsyncMongoClient[Document], db: str, collection: str
+    ) -> None:
+        self.collection: AsyncCollection[Document] = client[db][collection]
 
     # The methods below pass their arguments through to PyMongo, which types
     # them as Any too.
@@ -153,20 +119,6 @@ class Collection:
         ]
         await self.collection.bulk_write(operations, ordered=False)
 
-    async def close(self) -> None:
-        if self._closed:
-            return
-        self._closed = True
-        client, self._client = self._client, None
-        if client is not None:
-            await _release_client(self.uri)
-        logger.debug("Closed %s.%s", self.db_name, self.collection_name)
-
-
-def spool_path(storage_dir: Path, db: str, collection: str) -> Path:
-    """Return where the upload queue for one collection keeps its spool."""
-    return storage_dir / "upload-spool" / f"{db}.{collection}.db"
-
 
 class UploadQueue:
     """Collect documents and upsert them into one collection in batches.
@@ -183,10 +135,19 @@ class UploadQueue:
     # seen in November 2026 queued about 18,000 auction documents.
     max_spooled: int = 250_000
 
-    def __init__(self, uri: str, db: str, collection: str, spool_path: Path) -> None:
+    def __init__(
+        self,
+        client: AsyncMongoClient[Document],
+        db: str,
+        collection: str,
+        storage_dir: Path,
+    ) -> None:
+        self.name: str = collection
         self.docs: list[Document] = []
-        self.collection: Collection = Collection(uri, db, collection)
-        self.spool: UploadSpool = UploadSpool(spool_path)
+        self.collection: Collection = Collection(client, db, collection)
+        self.spool: UploadSpool = UploadSpool(
+            storage_dir / "upload-spool" / f"{db}.{collection}.db"
+        )
         self.dropped: int = 0
         self._flush_lock: asyncio.Lock = asyncio.Lock()
         # Keeps persist() and an upload from memory from removing documents
@@ -200,10 +161,6 @@ class UploadQueue:
         self._failing: bool = False
         self._spool_failing: bool = False
         self._closed: bool = False
-
-    @property
-    def name(self) -> str:
-        return self.collection.collection_name
 
     def append(self, doc: Document) -> None:
         if self._closed:
@@ -389,31 +346,28 @@ class UploadQueue:
             sender.cancel()
             with suppress(asyncio.CancelledError):
                 await sender
+        # The documents are safe once they are on disk. One short upload try is
+        # enough, and the next start sends whatever is left.
+        await self.persist()
         try:
-            # The documents are safe once they are on disk. One short upload
-            # try is enough, and the next start sends whatever is left.
-            await self.persist()
-            try:
-                # The PyMongo limit also reaches the server, and it caps the
-                # longer one for each batch.
-                async with asyncio.timeout(CLOSE_TIMEOUT):
-                    with pymongo.timeout(CLOSE_TIMEOUT):
-                        await self.flush()
-            except Exception:
-                if self.docs:
-                    logger.exception(
-                        "Lost %s documents for %s. Neither the disk nor MongoDB"
-                        " took them before shutdown.",
-                        len(self.docs),
-                        self.name,
-                    )
-                    return
-                logger.warning(
-                    "Cannot upload to %s before shutdown. The documents stay in"
-                    " %s for the next start.",
+            # The PyMongo limit also reaches the server, and it caps the longer
+            # one for each batch.
+            async with asyncio.timeout(CLOSE_TIMEOUT):
+                with pymongo.timeout(CLOSE_TIMEOUT):
+                    await self.flush()
+        except Exception:
+            if self.docs:
+                logger.exception(
+                    "Lost %s documents for %s. Neither the disk nor MongoDB"
+                    " took them before shutdown.",
+                    len(self.docs),
                     self.name,
-                    self.spool.path,
-                    exc_info=True,
                 )
-        finally:
-            await self.collection.close()
+                return
+            logger.warning(
+                "Cannot upload to %s before shutdown. The documents stay in"
+                " %s for the next start.",
+                self.name,
+                self.spool.path,
+                exc_info=True,
+            )
