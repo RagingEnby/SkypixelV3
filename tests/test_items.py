@@ -15,8 +15,8 @@ from skypixel.commands.rank_views import RankListView
 from skypixel.commands.views import OwnedView
 from skypixel.domain.items import (
     fix_item,
-    make_player_regex,
     make_playername_regex,
+    make_rank_regex,
     player_filter,
 )
 from skypixel.domain.types import Document, PrefixRank
@@ -97,22 +97,17 @@ class ItemTests(unittest.IsolatedAsyncioTestCase):
         )
         for rank, text, expected in cases:
             with self.subTest(rank=rank, text=text):
-                pattern = make_player_regex(rank, "Player")["$regex"]
-                assert isinstance(pattern, str)
+                query = player_filter(rank, "Player")
+                assert query is not None
                 self.assertEqual(
-                    bool(re.search(pattern, text, re.IGNORECASE)), expected
+                    bool(re.search(query["$regex"], text, re.IGNORECASE)), expected
                 )
-        self.assertEqual(
-            make_player_regex(None, "Player"), make_playername_regex("Player")
-        )
+        self.assertEqual(player_filter(None, "Player"), make_playername_regex("Player"))
 
     def test_player_filter_is_none_without_a_rank_or_name(self) -> None:
         self.assertIsNone(player_filter(None, None))
         self.assertIsNone(player_filter(None, ""))
-        self.assertEqual(player_filter("NON", None), make_player_regex("NON", None))
-        self.assertEqual(
-            player_filter("[VIP]", "Player"), make_player_regex("[VIP]", "Player")
-        )
+        self.assertEqual(player_filter("NON", None), make_rank_regex("NON"))
 
     async def test_non_object_query_gets_an_error_without_a_database_call(self) -> None:
         cog = ItemDBCog(support.make_bot())

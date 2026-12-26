@@ -1,4 +1,3 @@
-import logging
 import time
 from typing import TYPE_CHECKING
 
@@ -15,7 +14,6 @@ if TYPE_CHECKING:
     from skypixel.app import SkypixelBot
 
 
-logger: logging.Logger = logging.getLogger(__name__)
 URL: str = "https://api.hypixel.net/v2/skyblock/firesales"
 
 # One fire sale without its item_id, such as {"amount": 1, "price": 100, ...}.
