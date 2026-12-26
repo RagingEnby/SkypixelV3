@@ -50,6 +50,50 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cog.shrunken_polls, 0)
         self.assertIsNone(cog.shrunken_changes)
 
+    async def test_first_rank_poll_saves_the_players_without_alerts(self) -> None:
+        cog = ranktracker.RankTrackerCog(support.make_bot())
+        lists = {
+            "staff": [{"id": "a", "name": "Alice"}],
+            "innit": [{"id": "b", "name": "Bob"}],
+        }
+        channels = {"staff": {1: "staff"}, "special": {2: "special"}}
+        with (
+            patch.object(ranktracker, "RANK_LIST_CACHE", None),
+            patch.object(ranktracker, "POI_UUIDS", set[str]()),
+            patch.object(ranktracker.http, "get_json", return_value=lists),
+            patch.object(
+                subscriptions, "_current", subscriptions.Subscriptions(rank=channels)
+            ),
+        ):
+            await cog.poll()
+        self.assertEqual(support.queued_alerts(cog.bot.database), [])
+        self.assertEqual(
+            cog.data.to_dict(),
+            {
+                "a": {"rank": "staff", "name": "Alice"},
+                "b": {"rank": "innit", "name": "Bob"},
+            },
+        )
+
+    async def test_unconfirmed_partial_lists_are_refetched_and_not_counted(
+        self,
+    ) -> None:
+        cog = ranktracker.RankTrackerCog(support.make_bot())
+        cog.data.data = {str(i): {"name": f"P{i}", "rank": "staff"} for i in range(6)}
+        partial = {"staff": [{"id": "0", "name": "P0"}]}
+        with (
+            patch.object(ranktracker, "RANK_LIST_CACHE", None),
+            patch.object(ranktracker, "POI_UUIDS", set[str]()),
+            patch.object(ranktracker.http, "get_json", return_value=partial) as fetch,
+            self.assertLogs(ranktracker.logger, level="ERROR"),
+        ):
+            for polls in (1, 2):
+                await cog.poll()
+                self.assertEqual(fetch.await_count, polls)
+                self.assertIsNone(ranktracker.get_cached_rank_count("staff"))
+                self.assertEqual(support.queued_alerts(cog.bot.database), [])
+                self.assertEqual(len(cog.data), 6)
+
     async def test_healthy_response_resets_pending_rank_removals(self) -> None:
         cog = ranktracker.RankTrackerCog(support.make_bot())
         before: dict[str, ranktracker.PlayerRank] = {
