@@ -2,7 +2,6 @@ import io
 import json
 import zlib
 from base64 import b64decode, b64encode
-from binascii import Error as Base64Error
 from contextlib import suppress
 from typing import TypeGuard, overload
 
@@ -90,24 +89,22 @@ def ensure_all_decoded(data: NBTData) -> NBTData:
     return data
 
 
-def decode(item_bytes: object) -> list[dict[str, NBTData]]:
-    """Decode base64 item data. Anything other than a str raises ItemDecodeError."""
+def decode_single(item_bytes: object) -> dict[str, NBTData]:
+    """Decode the first item in base64 item data.
+
+    Anything other than a str raises ItemDecodeError.
+    """
     if not isinstance(item_bytes, str):
         raise ItemDecodeError("Expected base64 item data as text.")
     try:
         raw = b64decode(item_bytes, validate=True)
-    except (Base64Error, ValueError) as error:
+    except ValueError as error:
         raise ItemDecodeError("The item data is not valid base64.") from error
-    items = raw_decode(raw)
+    item = next(filter(None, raw_decode(raw)), None)
+    if item is None:
+        raise ItemDecodeError("The item data contains no items.")
     try:
-        return [ensure_all_decoded(item) for item in items if item]
+        return ensure_all_decoded(item)
     except RecursionError as error:
         # Deeply nested petInfo JSON or NBT can exceed the recursion limit.
         raise ItemDecodeError("The item data is nested too deeply.") from error
-
-
-def decode_single(item_bytes: object) -> dict[str, NBTData]:
-    items = decode(item_bytes)
-    if not items:
-        raise ItemDecodeError("The item data contains no items.")
-    return items[0]
