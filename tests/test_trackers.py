@@ -1,12 +1,10 @@
 # pyright: reportPrivateUsage=false
 import asyncio
 import threading
-import time
 import unittest
 from collections.abc import Generator
 from contextlib import contextmanager
 from types import SimpleNamespace
-from typing import cast
 from unittest.mock import AsyncMock, Mock, patch
 
 import bson
@@ -38,94 +36,33 @@ class ProbeCog(PollingCog):
 
 
 class PollingTests(unittest.IsolatedAsyncioTestCase):
-    async def test_rank_status_uses_cached_special_rank_lists(self) -> None:
-        bot = Mock(change_presence=AsyncMock(), guilds=[])
-        cog = StatusUpdaterCog(bot)
-        players = [{"id": "one", "name": "One"}, {"id": "two", "name": "Two"}]
-        with (
-            patch.object(ranktracker, "RANK_LIST_CACHE", {"staff": players}),
-            patch.object(ranktracker, "RANK_LIST_CACHE_TIME", time.monotonic()),
-            patch.object(
-                ranktracker, "get_rank_counts", new_callable=AsyncMock
-            ) as counts,
-        ):
-            await cog._rank_status("staff")
-        counts.assert_not_awaited()
-        activity = bot.change_presence.await_args.kwargs["activity"]
-        self.assertEqual(activity.state, "Tracking 2 [ዞ] players")
-
-    async def test_rank_status_handles_an_empty_special_rank(self) -> None:
-        bot = Mock(change_presence=AsyncMock(), guilds=[])
-        cog = StatusUpdaterCog(bot)
-        with (
-            patch.object(
-                ranktracker,
-                "RANK_LIST_CACHE",
-                cast("ranktracker.RankLists", {"staff": []}),
-            ),
-            patch.object(ranktracker, "RANK_LIST_CACHE_TIME", time.monotonic()),
-            patch.object(
-                ranktracker, "get_rank_counts", new_callable=AsyncMock
-            ) as counts,
-        ):
-            await cog._rank_status("youtube")
-        counts.assert_not_awaited()
-        activity = bot.change_presence.await_args.kwargs["activity"]
-        self.assertEqual(activity.state, "Tracking 0 [YOUTUBE] players")
-
-    async def test_rank_status_uses_counts_without_a_fresh_rank_list(self) -> None:
-        caches: tuple[ranktracker.RankLists | None, ...] = (None, {"staff": []})
-        for rank_lists in caches:
-            with self.subTest(cache=rank_lists):
-                bot = Mock(change_presence=AsyncMock())
-                cog = StatusUpdaterCog(bot)
-                with (
-                    patch.object(ranktracker, "RANK_LIST_CACHE", rank_lists),
-                    patch.object(ranktracker, "RANK_LIST_CACHE_TIME", float("-inf")),
-                    patch.object(
-                        ranktracker, "get_rank_lists", new_callable=AsyncMock
-                    ) as lists,
-                    patch.object(
-                        ranktracker, "get_rank_counts", return_value={"staff": 3}
-                    ) as counts,
-                ):
-                    await cog._rank_status("staff")
-                lists.assert_not_awaited()
-                counts.assert_awaited_once_with()
+    async def test_rank_status_counts_cached_lists_until_they_are_too_old(self) -> None:
+        lists: ranktracker.RankLists = {
+            "staff": [{"id": "a", "name": "A"}, {"id": "b", "name": "B"}]
+        }
+        limit = ranktracker.RANK_STATUS_MAX_AGE_SECONDS
+        cases: tuple[tuple[ranktracker.RankLists | None, float, str, str, int], ...] = (
+            (lists, limit - 1, "staff", "Tracking 2 [ዞ] players", 0),
+            (lists, 0, "youtube", "Tracking 0 [YOUTUBE] players", 0),
+            (lists, limit, "staff", "Tracking 3 [ዞ] players", 1),
+            (None, 0, "staff", "Tracking 3 [ዞ] players", 1),
+            (None, 0, "youtube", "Tracking 0 [YOUTUBE] players", 1),
+        )
+        for cached, age, rank, text, requests in cases:
+            bot = Mock(change_presence=AsyncMock())
+            with (
+                self.subTest(cached=cached, age=age, rank=rank),
+                patch.object(ranktracker, "RANK_LIST_CACHE", cached),
+                patch.object(ranktracker, "RANK_LIST_CACHE_TIME", 1000.0),
+                patch.object(ranktracker.time, "monotonic", return_value=1000.0 + age),
+                patch.object(
+                    ranktracker, "get_rank_counts", return_value={"staff": 3}
+                ) as counts,
+            ):
+                await StatusUpdaterCog(bot)._rank_status(rank)
                 activity = bot.change_presence.await_args.kwargs["activity"]
-                self.assertEqual(activity.state, "Tracking 3 [ዞ] players")
-
-    async def test_rank_status_uses_lists_older_than_the_tracker_ttl(self) -> None:
-        bot = Mock(change_presence=AsyncMock())
-        cog = StatusUpdaterCog(bot)
-        age = ranktracker.RANK_LIST_CACHE_TTL_SECONDS + 60
-        with (
-            patch.object(
-                ranktracker,
-                "RANK_LIST_CACHE",
-                {"staff": [{"id": "a", "name": "A"}, {"id": "b", "name": "B"}]},
-            ),
-            patch.object(ranktracker, "RANK_LIST_CACHE_TIME", time.monotonic() - age),
-            patch.object(
-                ranktracker, "get_rank_counts", new_callable=AsyncMock
-            ) as counts,
-        ):
-            self.assertIsNone(ranktracker._fresh_rank_lists())
-            await cog._rank_status("staff")
-        counts.assert_not_awaited()
-        activity = bot.change_presence.await_args.kwargs["activity"]
-        self.assertEqual(activity.state, "Tracking 2 [ዞ] players")
-
-    async def test_rank_status_shows_zero_for_a_rank_missing_from_counts(self) -> None:
-        bot = Mock(change_presence=AsyncMock())
-        cog = StatusUpdaterCog(bot)
-        with (
-            patch.object(ranktracker, "RANK_LIST_CACHE", None),
-            patch.object(ranktracker, "get_rank_counts", return_value={"staff": 3}),
-        ):
-            await cog._rank_status("youtube")
-        activity = bot.change_presence.await_args.kwargs["activity"]
-        self.assertEqual(activity.state, "Tracking 0 [YOUTUBE] players")
+                self.assertEqual(activity.state, text)
+                self.assertEqual(counts.await_count, requests)
 
     async def test_rank_counts_reject_a_malformed_response(self) -> None:
         malformed: tuple[JSON, ...] = ([], {"staff": "3"})
@@ -324,31 +261,10 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([record.levelname for record in logs.records], ["WARNING"])
         self.assertEqual(state.data, {"first": {"name": "First", "rankname": None}})
 
-    async def test_invalidation_during_a_fetch_expires_the_fetched_lists(self) -> None:
-        data: ranktracker.RankLists = {"staff": [{"id": "abc", "name": "Player"}]}
-
-        async def fetch(url: str, **_kwargs: object) -> ranktracker.RankLists:
-            ranktracker.invalidate_rank_lists()
-            return data
-
-        with (
-            patch.object(ranktracker, "RANK_LIST_CACHE", None),
-            patch.object(ranktracker, "RANK_LIST_GENERATION", 0),
-            patch.object(ranktracker, "RANK_LIST_CACHE_LOCK", asyncio.Lock()),
-            patch.object(ranktracker.http, "get_json", side_effect=fetch) as get,
-            patch.object(ranktracker, "edit_stat_channels", new_callable=AsyncMock),
-        ):
-            self.assertEqual(await ranktracker.get_rank_lists(), data)
-            await ranktracker.get_rank_lists()
-        self.assertEqual(get.await_count, 2)
-
     async def test_empty_rank_response_does_not_replace_the_cache(self) -> None:
         cached = {"staff": [{"id": "abc", "name": "Player"}]}
         with (
             patch.object(ranktracker, "RANK_LIST_CACHE", cached),
-            patch.object(ranktracker, "RANK_LIST_CACHE_TIME", 0),
-            patch.object(ranktracker, "time", SimpleNamespace(monotonic=lambda: 86401)),
-            patch.object(ranktracker, "RANK_LIST_CACHE_LOCK", asyncio.Lock()),
             patch.object(
                 ranktracker.http,
                 "get_json",
@@ -359,53 +275,6 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 await ranktracker.get_rank_lists()
             self.assertEqual(ranktracker.RANK_LIST_CACHE, cached)
-
-    async def test_concurrent_reads_fetch_once_and_do_not_mutate_the_cache(
-        self,
-    ) -> None:
-        data = {"staff": [{"id": "abc", "name": "Player"}]}
-        with (
-            patch.object(ranktracker, "RANK_LIST_CACHE", None),
-            patch.object(ranktracker, "RANK_LIST_CACHE_TIME", 0.0),
-            patch.object(ranktracker, "RANK_LIST_CACHE_LOCK", asyncio.Lock()),
-            patch.object(
-                ranktracker.http,
-                "get_json",
-                new_callable=AsyncMock,
-                return_value=data,
-            ) as fetch,
-            patch.object(ranktracker, "edit_stat_channels", new_callable=AsyncMock),
-        ):
-            snapshots = await asyncio.gather(
-                ranktracker.get_rank_lists(), ranktracker.get_rank_lists()
-            )
-            snapshots[0]["staff"][0]["name"] = "Changed"
-            self.assertEqual(ranktracker.RANK_LIST_CACHE, data)
-            self.assertEqual(snapshots[1]["staff"][0]["name"], "Player")
-            assert ranktracker.RANK_LIST_CACHE is not None
-            self.assertNotIn("special", ranktracker.RANK_LIST_CACHE)
-        fetch.assert_awaited_once()
-
-    async def test_rank_cache_expires_after_its_ttl(self) -> None:
-        cached = {"staff": [{"id": "abc", "name": "Player"}]}
-        ttl = ranktracker.RANK_LIST_CACHE_TTL_SECONDS
-        with (
-            patch.object(ranktracker, "RANK_LIST_CACHE", cached),
-            patch.object(ranktracker, "RANK_LIST_CACHE_TIME", 100.0),
-            patch.object(
-                ranktracker,
-                "time",
-                SimpleNamespace(monotonic=lambda: 100.0 + ttl - 1),
-            ),
-            patch.object(ranktracker.http, "get_json", new_callable=AsyncMock) as fetch,
-            patch.object(ranktracker, "edit_stat_channels", new_callable=AsyncMock),
-        ):
-            self.assertEqual(await ranktracker.get_rank_lists(), cached)
-            fetch.assert_not_awaited()
-            ranktracker.time.monotonic = lambda: 100.0 + ttl
-            fetch.return_value = {"staff": []}
-            self.assertEqual(await ranktracker.get_rank_lists(), {"staff": []})
-            fetch.assert_awaited_once()
 
     async def test_channel_counts_do_not_add_a_synthetic_player_rank(self) -> None:
         data: ranktracker.RankLists = {"innit": [{"id": "abc", "name": "Player"}]}

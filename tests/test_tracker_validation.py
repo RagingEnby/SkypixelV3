@@ -59,13 +59,16 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
         channels = {"staff": {1: "staff"}, "special": {2: "special"}}
         with (
             patch.object(ranktracker, "RANK_LIST_CACHE", None),
-            patch.object(ranktracker, "POI_UUIDS", set[str]()),
+            patch.object(ranktracker, "RANK_LIST_CACHE_TIME", float("-inf")),
+            patch.object(ranktracker, "POI_UUIDS", {"old"}),
             patch.object(ranktracker.http, "get_json", return_value=lists),
             patch.object(
                 subscriptions, "_current", subscriptions.Subscriptions(rank=channels)
             ),
         ):
             await cog.poll()
+            self.assertEqual(ranktracker.get_cached_rank_count("staff"), 1)
+            self.assertEqual(ranktracker.POI_UUIDS, {"a", "b"})
         self.assertEqual(support.queued_alerts(cog.bot.database), [])
         self.assertEqual(
             cog.data.to_dict(),

@@ -53,15 +53,11 @@ RANK_URL: str = URL + "/{}"
 COUNTS_URL: str = RANK_URL.format("counts")
 RAW_URL: str = RANK_URL.format("raw")
 RANKNAME_URL: str = http.API_URL + "/hypixel/rank/{}"
-# Keep this below the rank tracker's poll interval so every poll refetches.
-RANK_LIST_CACHE_TTL_SECONDS: int = 180
 # The bot status only shows a count, so it accepts lists up to two polls old
 # instead of calling the counts endpoint between polls.
 RANK_STATUS_MAX_AGE_SECONDS: int = 600
 RANK_LIST_CACHE: RankLists | None = None
 RANK_LIST_CACHE_TIME: float = 0.0
-RANK_LIST_CACHE_LOCK: asyncio.Lock = asyncio.Lock()
-RANK_LIST_GENERATION: int = 0
 POI_UUIDS: set[str] = set()
 WATCH_LIST_LIMIT: int = 25
 
@@ -92,20 +88,11 @@ def watched_rankname(entry: WatchEntry) -> str | None:
     return entry.get("rankname") if isinstance(entry, dict) else entry
 
 
-def _fresh_rank_lists(
-    max_age: float = RANK_LIST_CACHE_TTL_SECONDS,
-) -> RankLists | None:
-    if time.monotonic() - RANK_LIST_CACHE_TIME >= max_age:
-        return None
-    return RANK_LIST_CACHE
-
-
 def invalidate_rank_lists() -> None:
-    """Refetch the player lists on the next read, even during a fetch."""
-    global RANK_LIST_CACHE, RANK_LIST_GENERATION
-    # Tests patch these names, so they keep their uppercase spelling.
+    """Keep the bot status from counting the last fetched lists."""
+    global RANK_LIST_CACHE
+    # Tests patch this name, so it keeps its uppercase spelling.
     RANK_LIST_CACHE = None  # pyright: ignore[reportConstantRedefinition]
-    RANK_LIST_GENERATION += 1  # pyright: ignore[reportConstantRedefinition]
 
 
 _rankname_inflight: SharedRequests[str] = SharedRequests("rankname")
@@ -148,10 +135,10 @@ async def get_rank_counts() -> dict[str, int]:
 
 
 def get_cached_rank_count(rank: str) -> int | None:
-    rank_lists: RankLists | None = _fresh_rank_lists(RANK_STATUS_MAX_AGE_SECONDS)
-    if rank_lists is None:
+    age = time.monotonic() - RANK_LIST_CACHE_TIME
+    if RANK_LIST_CACHE is None or age >= RANK_STATUS_MAX_AGE_SECONDS:
         return None
-    return len(rank_lists.get(rank, []))
+    return len(RANK_LIST_CACHE.get(rank, []))
 
 
 async def get_rank_list(rank: SpecialRank) -> list[RankPlayer]:
@@ -192,29 +179,13 @@ async def edit_stat_channels(bot: SkypixelBot, rank_data: RankLists) -> None:
 
 async def get_rank_lists() -> RankLists:
     global RANK_LIST_CACHE, RANK_LIST_CACHE_TIME
-    async with RANK_LIST_CACHE_LOCK:
-        rank_lists = _fresh_rank_lists()
-        if rank_lists is None:
-            generation = RANK_LIST_GENERATION
-            fetched = await http.get_json(
-                URL, retry_statuses=http.RETRY_STATUSES - {429}
-            )
-            if not _is_rank_lists(fetched):
-                raise ValueError("The rank API did not return player lists.")
-            rank_lists = RANK_LIST_CACHE = fetched  # pyright: ignore[reportConstantRedefinition]
-            RANK_LIST_CACHE_TIME = (  # pyright: ignore[reportConstantRedefinition]
-                time.monotonic()
-                if generation == RANK_LIST_GENERATION
-                else float("-inf")
-            )
-        data = {
-            rank: [player.copy() for player in players]
-            for rank, players in rank_lists.items()
-        }
-        POI_UUIDS.clear()
-        POI_UUIDS.update(
-            player["id"] for players in data.values() for player in players
-        )
+    data = await http.get_json(URL, retry_statuses=http.RETRY_STATUSES - {429})
+    if not _is_rank_lists(data):
+        raise ValueError("The rank API did not return player lists.")
+    RANK_LIST_CACHE = data  # pyright: ignore[reportConstantRedefinition]
+    RANK_LIST_CACHE_TIME = time.monotonic()  # pyright: ignore[reportConstantRedefinition]
+    POI_UUIDS.clear()
+    POI_UUIDS.update(player["id"] for players in data.values() for player in players)
     return data
 
 
@@ -382,7 +353,6 @@ class RankTrackerCog(PollingCog):
                     )
                     continue
                 if rankname != last_rankname:
-                    invalidate_rank_lists()
                     await self.watch_list.remove_and_save(uuid, expected=entry)
             except HTTPError as error:
                 # curl_cffi leaves HTTPError.response untyped, so read it with getattr.
