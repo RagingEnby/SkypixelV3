@@ -2,7 +2,6 @@
 
 import logging
 import re
-from collections.abc import Mapping
 from functools import lru_cache
 from typing import Literal
 
@@ -177,8 +176,6 @@ for hex_code_ in sorted(CRYSTAL_COLORS):
     MISC_HEXES[f"Crystal #{hex_code_}"] = hex_code_
 for hex_code_ in sorted(FAIRY_COLORS):
     MISC_HEXES[f"Fairy #{hex_code_}"] = hex_code_
-for hex_code_ in sorted(OG_FAIRY_COLORS):
-    MISC_HEXES[f"OG Fairy #{hex_code_}"] = hex_code_
 for hex_code_ in sorted(SPOOK_COLORS):
     MISC_HEXES[f"Great Spook #{hex_code_}"] = hex_code_
 
@@ -196,14 +193,8 @@ ARMOR_COLORS: dict[
     "chestplate": {},
     "leggings": {},
     "boots": {},
-    "other": {k: colorcompare.hex_to_lab(v) for k, v in MISC_HEXES.items()},
+    "other": {},
 }
-
-for piece, hexes in OG_FAIRY.items():
-    for hex_code_ in hexes:
-        ARMOR_COLORS[piece][f"OG Fairy #{hex_code_}"] = colorcompare.hex_to_lab(
-            hex_code_
-        )
 
 
 def configure(items: list[SkyblockItem]) -> None:
@@ -228,6 +219,7 @@ def configure(items: list[SkyblockItem]) -> None:
                 for color in OG_FAIRY[armor_type]
             )
     for item in items:
+        name = item.get("name", item_id(item))
         material = item.get("material")
         armor_type = (
             material.removeprefix("LEATHER_").lower()
@@ -236,35 +228,21 @@ def configure(items: list[SkyblockItem]) -> None:
         )
         if armor_type in ARMOR_COLORS and item.get("color"):
             try:
-                color = item["color"]
-                if not isinstance(color, str):
-                    # A color that is not text has no split(), as before.
-                    raise AttributeError("Invalid RGB color.")
-                rgb = tuple(map(int, color.split(",")))
+                rgb = tuple(map(int, str(item["color"]).split(",")))
                 if len(rgb) != 3 or any(value < 0 or value > 255 for value in rgb):
                     raise ValueError("Invalid RGB color.")
                 DEFAULT_HEXES[item_id(item)] = colorcompare.rgb_to_hex(rgb)
-                name = item.get("name", item_id(item))
                 if isinstance(name, str):
                     ARMOR_COLORS[armor_type][name] = colorcompare.rgb_to_lab(rgb)
-            except (ValueError, TypeError, AttributeError):  # fmt: skip
+            except ValueError:
                 logger.warning("Skipped an invalid default color for %s.", item["id"])
         description = item.get("description")
         dye = (
             DYE_PATTERN.fullmatch(description) if isinstance(description, str) else None
         )
-        name = item.get("name", item_id(item))
         if item_id(item).startswith("DYE_") and dye and isinstance(name, str):
             ARMOR_COLORS["other"][name] = colorcompare.hex_to_lab(dye.group(1))
     get_top_5.cache_clear()
-
-
-def is_crystal(item_id: str, hex_code: str) -> bool:
-    return hex_code in CRYSTAL_COLORS and item_id not in constants.CRYSTAL_IDS
-
-
-def is_fairy(item_id: str, hex_code: str) -> bool:
-    return hex_code in FAIRY_COLORS and item_id not in constants.FAIRY_IDS
 
 
 def is_og_fairy(item_id: str, hex_code: str) -> bool:
@@ -280,18 +258,6 @@ def is_og_fairy(item_id: str, hex_code: str) -> bool:
         if armor_type.upper() in item_id or category == armor_type.upper():
             return hex_code in OG_FAIRY[armor_type]
     return False
-
-
-def is_spook(item_id: str, hex_code: str) -> bool:
-    return hex_code in SPOOK_COLORS and item_id not in constants.SPOOK_IDS
-
-
-def is_bleached(hex_code: str) -> bool:
-    return hex_code == MISC_HEXES["Bleached"]
-
-
-def is_glitched(item_id: str, hex_code: str) -> bool:
-    return GLITCHED_COLORS.get(item_id) == hex_code
 
 
 def is_variant(item_id: str, hex_code: str) -> bool:
@@ -316,25 +282,21 @@ def is_variant(item_id: str, hex_code: str) -> bool:
     return False
 
 
-def get_exotic_type(
-    item_id: str, hex_code: str, extra_attributes: Mapping[str, object] | None = None
-) -> ExoticType | None:
+def get_exotic_type(item_id: str, hex_code: str) -> ExoticType | None:
     hex_code = hex_code.upper()
-    if (extra_attributes and extra_attributes.get("dye_item")) or is_variant(
-        item_id, hex_code
-    ):
+    if is_variant(item_id, hex_code):
         return None
-    if is_glitched(item_id, hex_code):
+    if GLITCHED_COLORS.get(item_id) == hex_code:
         return "glitched"
-    if is_bleached(hex_code):
+    if hex_code == MISC_HEXES["Bleached"]:
         return "bleached"
-    if is_crystal(item_id, hex_code):
+    if hex_code in CRYSTAL_COLORS:
         return "crystal"
     if is_og_fairy(item_id, hex_code):
         return "og_fairy"
-    if is_fairy(item_id, hex_code):
+    if hex_code in FAIRY_COLORS:
         return "fairy"
-    if is_spook(item_id, hex_code):
+    if hex_code in SPOOK_COLORS:
         return "spook"
     return "exotic"
 

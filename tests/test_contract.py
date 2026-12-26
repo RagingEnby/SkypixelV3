@@ -69,9 +69,6 @@ class ContractTests(unittest.TestCase):
         for item_id, color, expected in examples:
             with self.subTest(item_id=item_id, color=color):
                 self.assertEqual(colors.get_exotic_type(item_id, color), expected)
-        self.assertIsNone(
-            colors.get_exotic_type("TEST_HELMET", "123456", {"dye_item": "DYE"})
-        )
 
     def test_alpha_status_format(self) -> None:
         # The status leaves out player fields that flatten_status does not read.

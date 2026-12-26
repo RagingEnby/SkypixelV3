@@ -161,6 +161,10 @@ class AuctionAlertTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(expected[name])
                 self.assertEqual(await run_case(name), expected[name])
 
+    def test_a_dyed_item_is_not_exotic(self) -> None:
+        dyed = item({"dye_item": "DYE"}, color=0x123456)
+        self.assertIsNone(auctionhouse.AuctionInfo.read(auction(), dyed).exotic_type)
+
 
 async def record() -> None:
     results = {name: await run_case(name) for name in CASES}
