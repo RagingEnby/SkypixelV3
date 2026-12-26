@@ -155,7 +155,7 @@ class FireSaleInitializationTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(firesaletracker, "get_fire_sales", return_value={}),
             patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
-            support.fail_saves(cog.bot.database, OSError()),
+            support.fail_next_save(cog.bot.database, OSError()),
         ):
             with self.assertRaises(OSError):
                 await cog.poll()

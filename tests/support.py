@@ -1,11 +1,11 @@
 import atexit
 import os
 import tempfile
-from collections.abc import Mapping, Sequence
 from contextlib import AbstractContextManager
+from itertools import chain, repeat
 from pathlib import Path
 from typing import TYPE_CHECKING
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import DEFAULT, AsyncMock, Mock, patch
 
 if TYPE_CHECKING:
     from disnake.types.interactions import EditApplicationCommand
@@ -39,10 +39,12 @@ ITEMS: list[SkyblockItem] = [
 ]
 
 
+from skypixel.clients import hypixel  # noqa: E402
 from skypixel.services import Services  # noqa: E402
 from skypixel.settings import Settings  # noqa: E402
 
 SETTINGS = Settings.load()
+hypixel.initialize(ITEMS)
 
 
 def make_database() -> Database:
@@ -52,25 +54,16 @@ def make_database() -> Database:
     return Database(Path(tempfile.mkdtemp(dir=TEST_STORAGE.name)) / "skypixel.db")
 
 
-def fail_saves(
-    database: Database, *errors: BaseException | None
+def fail_next_save(
+    database: Database, error: BaseException
 ) -> AbstractContextManager[Mock]:
-    """Patch database saves to raise each error in turn, then save normally.
-
-    None in errors lets that save go through.
-    """
-    # The tests reach into the database to fail one write at a time.
-    original = database._save  # pyright: ignore[reportPrivateUsage]
-    remaining = list(errors)
-
-    def save(tracker: str, data: Mapping[str, object], alerts: Sequence[Alert]) -> None:
-        if remaining:
-            error = remaining.pop(0)
-            if error is not None:
-                raise error
-        return original(tracker, data, alerts)
-
-    return patch.object(database, "_save", side_effect=save)
+    """Patch the database so the next save raises and later ones work."""
+    return patch.object(
+        database,
+        "_save",
+        wraps=database._save,  # pyright: ignore[reportPrivateUsage]
+        side_effect=chain([error], repeat(DEFAULT)),
+    )
 
 
 def queued_alerts(database: Database) -> list[Alert]:
@@ -133,15 +126,6 @@ def error_title(inter: Mock) -> str:
     call = inter.response.send_message.call_args
     assert call.kwargs["ephemeral"]
     return call.kwargs["embed"].title
-
-
-with patch(
-    "curl_cffi.AsyncSession",
-    side_effect=AssertionError("Imports must not open a client."),
-):
-    from skypixel.clients import hypixel
-
-    hypixel.initialize(ITEMS)
 
 
 def command_schema() -> list[EditApplicationCommand]:

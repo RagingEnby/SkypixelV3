@@ -426,7 +426,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
                 subscriptions.Subscriptions(fire_sale={1: "ping"}),
             ),
             patch.object(cog.uploads, "schedule_flush", new_callable=AsyncMock),
-            support.fail_saves(cog.bot.database, OSError()),
+            support.fail_next_save(cog.bot.database, OSError()),
         ):
             with self.assertRaises(OSError):
                 await cog.poll()
@@ -454,7 +454,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
                 subscriptions, "_current", subscriptions.Subscriptions(rank=channels)
             ),
             patch.object(ranktracker, "edit_stat_channels"),
-            support.fail_saves(cog.bot.database, OSError("disk full")),
+            support.fail_next_save(cog.bot.database, OSError("disk full")),
         ):
             with self.assertRaises(OSError):
                 await cog.poll()
