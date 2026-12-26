@@ -29,8 +29,8 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         await state.replace({"player": {"rank": "staff", "name": "Player"}})
         reloaded = TrackerState(Database(self.path), "ranks")
         self.assertTrue(reloaded.exists)
-        self.assertEqual(reloaded.to_dict(), state.to_dict())
-        self.assertEqual(TrackerState(self.database, "zones").to_dict(), {})
+        self.assertEqual(reloaded.data, state.data)
+        self.assertEqual(TrackerState(self.database, "zones").data, {})
 
     async def test_database_uses_wal_mode(self) -> None:
         with closing(sqlite3.connect(self.path)) as connection:
@@ -44,10 +44,10 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(self.database, "_save", side_effect=OSError):
             with self.assertRaises(OSError):
                 await state.replace({"new": 2})
-        self.assertEqual(state.to_dict(), {"old": 1})
-        self.assertEqual(TrackerState(self.database, "motd").to_dict(), {"old": 1})
+        self.assertEqual(state.data, {"old": 1})
+        self.assertEqual(TrackerState(self.database, "motd").data, {"old": 1})
         await state.replace({"new": 2})
-        self.assertEqual(TrackerState(self.database, "motd").to_dict(), {"new": 2})
+        self.assertEqual(TrackerState(self.database, "motd").data, {"new": 2})
 
     async def test_failed_save_rolls_back_the_state_and_its_alerts(self) -> None:
         state = TrackerState(self.database, "version")
@@ -93,18 +93,10 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             release.set()
             await asyncio.gather(first, second)
             await state.remove_and_save("first")
-        self.assertEqual(state.to_dict(), {"second": 2})
+        self.assertEqual(state.data, {"second": 2})
         self.assertEqual(
-            TrackerState(self.database, "rankwatchlist").to_dict(), {"second": 2}
+            TrackerState(self.database, "rankwatchlist").data, {"second": 2}
         )
-
-    async def test_mapping_views_follow_loaded_and_replaced_data(self) -> None:
-        await TrackerState(self.database, "alpha").replace({"old": 1})
-        state = TrackerState(self.database, "alpha")
-        self.assertEqual(list(state.items()), [("old", 1)])
-        state.data = {"new": 2}
-        self.assertEqual(list(state.keys()), ["new"])
-        self.assertEqual(list(state.values()), [2])
 
     async def test_cancelled_save_commits_before_releasing_the_lock(self) -> None:
         state = TrackerState(self.database, "jobs")
@@ -138,7 +130,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(asyncio.CancelledError):
                 await first
             await second
-        self.assertEqual(TrackerState(self.database, "jobs").to_dict(), {"second": 2})
+        self.assertEqual(TrackerState(self.database, "jobs").data, {"second": 2})
 
     async def test_a_failed_write_keeps_the_caller_cancelled(self) -> None:
         started = asyncio.Event()
@@ -214,7 +206,7 @@ class MigrationTests(unittest.TestCase):
         with self.assertLogs(database_module.logger, level="INFO") as logs:
             database = self.open()
         for name, data in files.items():
-            self.assertEqual(TrackerState(database, name).to_dict(), data)
+            self.assertEqual(TrackerState(database, name).data, data)
         self.assertFalse(TrackerState(database, "items").exists)
         after = {
             path.name: path.read_bytes()
@@ -235,7 +227,7 @@ class MigrationTests(unittest.TestCase):
         database = self.open()
         jobs = TrackerState(database, "jobs")
         self.assertTrue(jobs.exists)
-        self.assertEqual(jobs.to_dict(), {})
+        self.assertEqual(jobs.data, {})
         self.assertFalse(TrackerState(database, "firesales").exists)
 
     def test_pending_alerts_are_imported_and_delivered_ones_are_skipped(self) -> None:
@@ -321,4 +313,4 @@ class MigrationTests(unittest.TestCase):
         self.assertTrue(firesaletracker.FireSaleTrackerCog(bot).data.exists)
         with self.assertLogs(ranktracker.logger, level="WARNING"):
             ranks = ranktracker.RankTrackerCog(bot)
-        self.assertEqual(ranks.data.to_dict(), {})
+        self.assertEqual(ranks.data.data, {})

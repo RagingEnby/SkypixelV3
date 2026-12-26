@@ -273,7 +273,7 @@ class DirectMessageLogTests(unittest.IsolatedAsyncioTestCase):
             constants.DEFAULT_EMBED_COLOR,
         )
         message.channel.send.assert_awaited_once_with(DM_NOTICE)
-        self.assertEqual(cog.dm_notices.to_dict(), {"1": True})
+        self.assertEqual(cog.dm_notices.data, {"1": True})
         with patch.object(delivery, "send_to_channel", new_callable=AsyncMock):
             await cog.on_message(message)
         message.channel.send.assert_awaited_once()

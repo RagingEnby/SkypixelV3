@@ -60,9 +60,9 @@ class AlphaTrackerCog(PollingCog):
 
     async def poll(self) -> None:
         status = await get_alpha_data()
-        if status != self.data.to_dict():
+        if status != self.data.data:
             alerts: list[Alert] = []
-            if self.data.to_dict():
-                logger.info("%s != %s", status, self.data.to_dict())
-                alerts = self.on_status_update(self.data.to_dict(), status)
+            if self.data.data:
+                logger.info("%s != %s", status, self.data.data)
+                alerts = self.on_status_update(self.data.data, status)
             await self.data.replace(status, alerts)

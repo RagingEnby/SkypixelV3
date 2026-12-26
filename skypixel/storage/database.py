@@ -23,7 +23,6 @@ from collections.abc import (
     Generator,
     Iterator,
     Mapping,
-    MutableMapping,
     Sequence,
 )
 from contextlib import closing, contextmanager
@@ -131,7 +130,7 @@ class Database:
         with closing(self._connect()) as connection:
             connection.execute("PRAGMA journal_mode=WAL")
             if _user_version(connection) == 0:
-                self._create(connection, Path(legacy_dir) if legacy_dir else None)
+                self._create(Path(legacy_dir) if legacy_dir else None)
 
     def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(self.path, timeout=30, isolation_level=None)
@@ -147,12 +146,10 @@ class Database:
             connection.execute("BEGIN IMMEDIATE")
             yield connection
 
-    def _create(self, connection: sqlite3.Connection, legacy_dir: Path | None) -> None:
+    def _create(self, legacy_dir: Path | None) -> None:
         """Create the tables and import the JSON files in one transaction."""
-        connection.execute("BEGIN IMMEDIATE")
-        try:
+        with self._transaction() as connection:
             if _user_version(connection) != 0:
-                connection.execute("ROLLBACK")
                 return
             # executescript() would commit the open transaction first.
             for statement in SCHEMA.split(";"):
@@ -166,10 +163,6 @@ class Database:
                 else ([], [])
             )
             connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-        except BaseException:
-            connection.execute("ROLLBACK")
-            raise
-        connection.execute("COMMIT")
         logger.info("Created the state database at %s.", self.path)
         for line in imported:
             logger.info(line)
@@ -401,21 +394,13 @@ def _import_legacy(
     return imported, files
 
 
-class _Marker:
-    def __init__(self, name: str) -> None:
-        self.name: str = name
-
-    def __repr__(self) -> str:
-        return self.name
-
-
 # Values for the expected argument of TrackerState.set_and_save and
 # remove_and_save. MISSING stands for an absent key, ANY_VALUE for no check.
-MISSING: Final[_Marker] = _Marker("MISSING")
-ANY_VALUE: Final[_Marker] = _Marker("ANY_VALUE")
+MISSING: Final[object] = object()
+ANY_VALUE: Final[object] = object()
 
 
-class TrackerState[V = JSON](MutableMapping[str, V]):
+class TrackerState[V = JSON](Mapping[str, V]):
     """One tracker's state, kept in memory and saved to the database.
 
     The in-memory copy changes only after a save commits, so a failed save
@@ -438,20 +423,11 @@ class TrackerState[V = JSON](MutableMapping[str, V]):
     def __getitem__(self, key: str) -> V:
         return self.data[key]
 
-    def __setitem__(self, key: str, value: V) -> None:
-        self.data[key] = value
-
-    def __delitem__(self, key: str) -> None:
-        del self.data[key]
-
     def __iter__(self) -> Iterator[str]:
         return iter(self.data)
 
     def __len__(self) -> int:
         return len(self.data)
-
-    def to_dict(self) -> dict[str, V]:
-        return self.data
 
     async def replace(self, data: dict[str, V], alerts: Sequence[Alert] = ()) -> None:
         """Save new state and the alerts it caused in one transaction."""

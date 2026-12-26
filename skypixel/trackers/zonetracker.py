@@ -30,7 +30,6 @@ class ZoneTrackerCog(PollingCog):
         self.data: TrackerState[list[str]] = TrackerState(bot.database, "zones")
         if not self.data.get("zones"):
             logger.warning("The saved zone list is empty.")
-            self.data["zones"] = []
 
     def on_new_zone(self, zones: set[str]) -> list[Alert]:
         logger.debug("new zones detected: %s", zones)
@@ -43,10 +42,8 @@ class ZoneTrackerCog(PollingCog):
         return alerts.broadcast(subscriptions.current().zone, embed=embed)
 
     async def poll(self) -> None:
-        zones = await get_zones()
-        new = {zone for zone in zones if zone not in self.data["zones"]}
+        known = self.data.get("zones") or []
+        new = await get_zones() - set(known)
         if new:
-            alerts = self.on_new_zone(new) if self.data.get("zones") else []
-            await self.data.replace(
-                {**self.data, "zones": self.data["zones"] + sorted(new)}, alerts
-            )
+            alerts = self.on_new_zone(new) if known else []
+            await self.data.replace({**self.data, "zones": known + sorted(new)}, alerts)

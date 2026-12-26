@@ -263,7 +263,7 @@ class RankTrackerCog(PollingCog):
         self.watch_list: TrackerState[WatchEntry] = TrackerState(
             bot.database, "rankwatchlist"
         )
-        if stored := self.data.to_dict():
+        if stored := self.data.data:
             POI_UUIDS.update(stored)
         else:
             logger.warning("The saved rank lists are empty.")
@@ -545,7 +545,7 @@ class RankTrackerCog(PollingCog):
         await inter.send(embed=view.embeds[view.page], view=view)
 
     async def _get_raw_player_ranks(self) -> dict[str, PlayerRank]:
-        existing: dict[str, PlayerRank] = self.data.to_dict()
+        existing: dict[str, PlayerRank] = self.data.data
         raw_lists: dict[str, list[str]] = await get_raw_rank_lists()
         new_uuids: list[str] = [
             uuid
@@ -593,12 +593,12 @@ class RankTrackerCog(PollingCog):
             if not self.data:
                 raise
             player_ranks = await self._get_raw_player_ranks()
-        if not self.data.to_dict():
+        if not self.data.data:
             await self.data.replace(player_ranks)
             await edit_stat_channels(self.bot, player_ranks)
             logger.info("Saved the first rank lists without alerts.")
             return
-        if shrunken := shrunken_ranks(self.data.to_dict(), player_ranks):
+        if shrunken := shrunken_ranks(self.data.data, player_ranks):
             new_ranks = {uuid: player["rank"] for uuid, player in player_ranks.items()}
             changes = frozenset(
                 (uuid, old["rank"], new_ranks.get(uuid))
@@ -643,6 +643,6 @@ class RankTrackerCog(PollingCog):
             if uuid not in player_ranks:
                 alerts += self.on_rank_remove(uuid, data["name"], data["rank"])
         # Most polls find no change. Skip the write for those.
-        if player_ranks != self.data.to_dict():
+        if player_ranks != self.data.data:
             await self.data.replace(player_ranks, alerts)
         await edit_stat_channels(self.bot, player_ranks)

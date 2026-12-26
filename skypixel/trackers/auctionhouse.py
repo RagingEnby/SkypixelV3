@@ -512,7 +512,7 @@ class AuctionTrackerCog(PollingCog):
             "active": self.last_scanned_active,
             "ended": self.last_scanned_ended,
         }
-        if alerts or cursors != self.cursors.to_dict():
+        if alerts or cursors != self.cursors.data:
             # A failed save keeps the records in memory. Go on anyway, because
             # a broken spool file must not stop the alerts.
             await finish_tasks(

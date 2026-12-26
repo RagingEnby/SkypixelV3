@@ -298,7 +298,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
             ),
         ):
             await cog.do_watchlist()
-        self.assertEqual(state.to_dict(), {})
+        self.assertEqual(state.data, {})
         self.assertEqual(state.remove_and_save.await_count, 2)
 
     async def test_watchlist_scan_keeps_an_entry_changed_during_lookup(self) -> None:
@@ -315,7 +315,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
 
         with patch.object(ranktracker, "get_rankname", side_effect=lookup):
             await cog.do_watchlist()
-        self.assertEqual(state.to_dict(), {"a": new})
+        self.assertEqual(state.data, {"a": new})
 
     async def test_rank_poll_falls_back_to_raw_uuids_on_429(self) -> None:
         cog = ranktracker.RankTrackerCog(support.make_bot())
@@ -359,7 +359,7 @@ class RankCacheTests(unittest.IsolatedAsyncioTestCase):
         rename.assert_not_called()
         stats.assert_awaited_once()
         self.assertEqual(
-            cog.data.to_dict(),
+            cog.data.data,
             {
                 "u1": {"name": "Alice", "rank": "staff"},
                 "u3": {"name": "Charlie", "rank": "staff"},
@@ -458,11 +458,11 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.assertRaises(OSError):
                 await cog.poll()
-            self.assertEqual(cog.data.to_dict(), before)
+            self.assertEqual(cog.data.data, before)
             self.assertEqual(support.queued_alerts(cog.bot.database), [])
             await cog.poll()
             await cog.poll()
-        self.assertEqual(cog.data.to_dict(), after)
+        self.assertEqual(cog.data.data, after)
         alerts = support.queued_alerts(cog.bot.database)
         self.assertEqual(
             [(alert.channel_id, alert.content) for alert in alerts],
@@ -496,7 +496,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             await cog.poll()
         cog.data.replace.assert_not_awaited()
         stats.assert_awaited_once()
-        self.assertEqual(cog.data.to_dict(), ranks)
+        self.assertEqual(cog.data.data, ranks)
 
     async def test_fire_sale_alert_build_failure_keeps_the_sale_for_retry(self) -> None:
         cog = firesaletracker.FireSaleTrackerCog(support.make_bot())
@@ -596,7 +596,7 @@ class TrackerStateTests(unittest.IsolatedAsyncioTestCase):
             await cog.poll()
         send.assert_not_called()
         cog.data.replace.assert_awaited_once()
-        self.assertEqual(cog.data.to_dict(), sales)
+        self.assertEqual(cog.data.data, sales)
 
     async def test_auction_fetch_rejects_a_malformed_response(self) -> None:
         with patch.object(
@@ -682,7 +682,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
             notify.assert_not_called()
             await cog.poll()
         notify.assert_called_once()
-        self.assertEqual(cog.data.to_dict(), {})
+        self.assertEqual(cog.data.data, {})
 
     async def test_first_run_saves_jobs_without_notifications(self) -> None:
         cog = jobtracker.JobTrackerCog(support.make_bot())
@@ -750,7 +750,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
             ),
         ):
             await cog.watch.callback(cog, inter, "Player")
-        self.assertEqual(state.to_dict(), {"a": "rank"})
+        self.assertEqual(state.data, {"a": "rank"})
         self.assertEqual(support.error_title(inter), "Watchlist Full!")
 
     async def test_unwatch_during_a_rank_lookup_is_kept(self) -> None:
@@ -765,7 +765,7 @@ class JobTrackerTests(unittest.IsolatedAsyncioTestCase):
 
         with patch.object(ranktracker, "get_rankname", side_effect=lookup):
             await cog.do_watchlist()
-        self.assertEqual(state.to_dict(), {})
+        self.assertEqual(state.data, {})
 
     async def test_auction_items_decode_off_the_event_loop(self) -> None:
         cog = auctionhouse.AuctionTrackerCog(support.make_bot())

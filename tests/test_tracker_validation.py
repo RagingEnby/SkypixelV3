@@ -36,7 +36,7 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
                 await cog.poll()
                 self.assertEqual(cog.shrunken_polls, 1)
                 self.assertLessEqual(set(before), ranktracker.POI_UUIDS)
-            self.assertEqual(cog.data.to_dict(), before)
+            self.assertEqual(cog.data.data, before)
             remove.assert_not_called()
             counts.assert_not_awaited()
             await cog.poll()
@@ -44,7 +44,7 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
             await cog.poll()
         self.assertEqual(invalidate.call_count, 4)
         self.assertEqual(remove.call_count, 5)
-        self.assertEqual(cog.data.to_dict(), snapshots[-1])
+        self.assertEqual(cog.data.data, snapshots[-1])
         counts.assert_awaited_once_with(cog.bot, snapshots[-1])
         self.assertEqual(cog.shrunken_polls, 0)
         self.assertIsNone(cog.shrunken_changes)
@@ -70,7 +70,7 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(ranktracker.POI_UUIDS, {"a", "b"})
         self.assertEqual(support.queued_alerts(cog.bot.database), [])
         self.assertEqual(
-            cog.data.to_dict(),
+            cog.data.data,
             {
                 "a": {"rank": "staff", "name": "Alice"},
                 "b": {"rank": "innit", "name": "Bob"},
@@ -120,7 +120,7 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
             await cog.poll()
         remove.assert_not_called()
         self.assertEqual(cog.shrunken_polls, 1)
-        self.assertEqual(cog.data.to_dict(), before)
+        self.assertEqual(cog.data.data, before)
 
 
 class FireSaleInitializationTests(unittest.IsolatedAsyncioTestCase):
