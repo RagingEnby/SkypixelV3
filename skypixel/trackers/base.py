@@ -17,7 +17,6 @@ class PollingCog(commands.Cog):
     def __init__(self, bot: SkypixelBot) -> None:
         self.bot: SkypixelBot = bot
         self.task: asyncio.Task[None] | None = None
-        self._close_lock: asyncio.Lock = asyncio.Lock()
         self._closed: bool = False
         self._logger: logging.Logger = logging.getLogger(type(self).__module__)
 
@@ -44,15 +43,13 @@ class PollingCog(commands.Cog):
         pass
 
     async def close(self) -> None:
-        async with self._close_lock:
-            if self._closed:
-                return
-            self._closed = True
-            try:
-                if self.task is not None:
-                    self.task.cancel()
-                    with suppress(asyncio.CancelledError):
-                        await self.task
-            finally:
-                self.task = None
-                await self.close_resources()
+        """Stop polling. SkypixelBot.close() calls this once."""
+        self._closed = True
+        try:
+            if self.task is not None:
+                self.task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await self.task
+        finally:
+            self.task = None
+            await self.close_resources()

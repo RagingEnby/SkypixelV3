@@ -25,13 +25,9 @@ class Services:
             settings.mongodb_uri, serverSelectionTimeoutMS=10000
         )
         self.item_db: ItemRepository = ItemRepository(self.mongo)
-        self._closed: bool = False
 
     async def close(self) -> list[BaseException]:
         """Close every client and return the errors instead of raising them."""
-        if self._closed:
-            return []
-        self._closed = True
         results = await asyncio.gather(
             self.mongo.close(),
             mojang.close(),
