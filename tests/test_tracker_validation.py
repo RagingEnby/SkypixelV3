@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import tests.support as support
 from skypixel import subscriptions
-from skypixel.trackers import firesaletracker, ranktracker
+from skypixel.trackers import firesaletracker, ranktracker, zonetracker
 
 
 class RankValidationTests(unittest.IsolatedAsyncioTestCase):
@@ -119,6 +119,14 @@ class RankValidationTests(unittest.IsolatedAsyncioTestCase):
         remove.assert_not_called()
         self.assertEqual(cog.shrunken_polls, 1)
         self.assertEqual(cog.data.data, before)
+
+
+class ZoneTests(unittest.IsolatedAsyncioTestCase):
+    async def test_new_zones_are_listed_in_order(self) -> None:
+        cog = zonetracker.ZoneTrackerCog(support.make_bot())
+        alert = cog.on_new_zone({f"zone_{letter}" for letter in "hgfedcba"})[0]
+        listed = str(alert.embeds[0].get("description")).split("```")[1].split()
+        self.assertEqual(listed, [f"zone_{letter}" for letter in "abcdefgh"])
 
 
 class FireSaleInitializationTests(unittest.IsolatedAsyncioTestCase):

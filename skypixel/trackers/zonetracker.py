@@ -36,7 +36,7 @@ class ZoneTrackerCog(PollingCog):
         embed = embed_utils.make_embed(
             "New SkyBlock Zone Added!",
             "New areas/zones have been added to SkyBlock's API.\n```\n{}\n```".format(
-                "\n".join(zones)
+                "\n".join(sorted(zones))
             ),
         )
         return alerts.broadcast(subscriptions.current().zone, [embed])
