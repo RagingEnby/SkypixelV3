@@ -80,32 +80,15 @@ async def make_item_embed(item: Document) -> disnake.Embed:
             inline=False,
         )
 
-    if item.get("extraAttributes"):
-        extra_attributes_text = "\n".join(
-            [f"{k}: {v}" for k, v in item["extraAttributes"].items()]
-        )
-        embed.add_field(
-            name="Extra Attributes",
-            value=f"```\n{extra_attributes_text}```",
-            inline=True,
-        )
-
-    if item.get("enchantments"):
-        enchantments_text = "\n".join(
-            [f"{k}: {v}" for k, v in item["enchantments"].items()]
-        )
-        embed.add_field(
-            name="Enchantments", value=f"```\n{enchantments_text}```", inline=True
-        )
-
-    if item.get("attributes"):
-        attributes_text = "\n".join(
-            [f"{k}: {v}" for k, v in item["attributes"].items()]
-        )
-        embed.add_field(
-            name="Attributes", value=f"```\n{attributes_text}```", inline=False
-        )
-    else:
+    for key, name, inline in (
+        ("extraAttributes", "Extra Attributes", True),
+        ("enchantments", "Enchantments", True),
+        ("attributes", "Attributes", False),
+    ):
+        if item.get(key):
+            text = "\n".join([f"{k}: {v}" for k, v in item[key].items()])
+            embed.add_field(name=name, value=f"```\n{text}```", inline=inline)
+    if not item.get("attributes"):
         embed.add_field(name="", value=" ", inline=False)
 
     if item.get("extraAttributes", {}).get("captured_date"):
@@ -122,14 +105,9 @@ async def make_item_embed(item: Document) -> disnake.Embed:
             inline=True,
         )
 
-    if item.get("rarity"):
-        embed.add_field(name="Rarity", value=item["rarity"], inline=True)
-
-    if item.get("soulbound"):
-        embed.add_field(name="Soulbound", value=item["soulbound"], inline=True)
-
-    if item.get("reforge"):
-        embed.add_field(name="Reforge", value=item["reforge"], inline=True)
+    for key in ("rarity", "soulbound", "reforge"):
+        if item.get(key):
+            embed.add_field(name=key.capitalize(), value=item[key], inline=True)
 
     if item.get("colour"):
         exotic_text = f" ({item['exoticType']})" if item.get("exoticType") else ""
@@ -181,15 +159,12 @@ class SoulSearchView(OwnedView):
         self.main_embed: disnake.Embed = main_embed
         self.item_db: Collection = item_db
         self.index: int = 0
-        self.item_cache: dict[int, Document] = {}
         self.embed_cache: dict[int, disnake.Embed] = {}
         self._page_lock: asyncio.Lock = asyncio.Lock()
         self.update_buttons()
 
     async def get_current_item(self) -> Document | None:
         index = self.index
-        if index in self.item_cache:
-            return self.item_cache[index]
         cursor = self.item_db.find(self.query).sort(
             [
                 ("extraAttributes.captured_date", pymongo.DESCENDING),
@@ -198,13 +173,7 @@ class SoulSearchView(OwnedView):
         )
         cursor.skip(index).limit(1)
         try:
-            item = await cursor.next()
-            self.item_cache[index] = item
-            while len(self.item_cache) > self.cache_limit:
-                oldest = next(iter(self.item_cache))
-                self.item_cache.pop(oldest)
-                self.embed_cache.pop(oldest, None)
-            return item
+            return await cursor.next()
         except StopAsyncIteration:
             logger.info("Soul search results ended at item %s.", index)
             self.count = index
@@ -226,6 +195,8 @@ class SoulSearchView(OwnedView):
                     continue
                 embed = await make_item_embed(item)
                 self.embed_cache[index] = embed
+                if len(self.embed_cache) > self.cache_limit:
+                    self.embed_cache.pop(next(iter(self.embed_cache)))
             # Set the footer on each show, since the count can shrink after
             # the embed was cached.
             embed.set_footer(text=f"Item {index + 1}/{self.count}")

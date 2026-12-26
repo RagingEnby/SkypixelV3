@@ -1,4 +1,3 @@
-# pyright: reportPrivateUsage=false
 import asyncio
 import re
 import unittest
@@ -20,7 +19,7 @@ from skypixel.domain.items import (
     player_filter,
 )
 from skypixel.domain.types import Document, PrefixRank
-from skypixel.storage.items import ItemRepository, soul_rank_pipeline
+from skypixel.storage.items import soul_rank_pipeline
 
 # The tests pass small fakes where the code expects Discord interactions.
 type Inter = disnake.Interaction[disnake.Client]
@@ -47,17 +46,13 @@ class ItemTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_lore_reply_is_deferred_and_fits_discord_limits(self) -> None:
         cog = ItemDBCog(support.make_bot())
-        inter = SimpleNamespace(
-            component=SimpleNamespace(custom_id="view_lore|item"),
-            response=SimpleNamespace(defer=AsyncMock()),
-            send=AsyncMock(),
-        )
+        inter = support.make_inter(component=Mock(custom_id="view_lore|item"))
         with patch.object(
             cog.item_db,
-            "get_item",
+            "find_one",
             return_value={"itemId": "ITEM", "lore": ["x" * 5000]},
         ):
-            await cog.on_button_click(cast(MessageInter, inter))
+            await cog.on_button_click(inter)
         inter.response.defer.assert_awaited_once_with(ephemeral=True, with_message=True)
         self.assertLessEqual(
             len(inter.send.call_args.kwargs["embed"].description), 4096
@@ -112,7 +107,7 @@ class ItemTests(unittest.IsolatedAsyncioTestCase):
     async def test_non_object_query_gets_an_error_without_a_database_call(self) -> None:
         cog = ItemDBCog(support.make_bot())
         inter = support.make_inter()
-        with patch.object(cog.item_db, "search", new_callable=AsyncMock) as search:
+        with patch.object(cog.item_db, "find_one", new_callable=AsyncMock) as search:
             await cog.do_search_command(inter, [])
         search.assert_not_awaited()
         self.assertEqual(support.error_title(inter), "Invalid Query")
@@ -120,29 +115,10 @@ class ItemTests(unittest.IsolatedAsyncioTestCase):
     async def test_raw_search_rejects_users_other_than_the_owner(self) -> None:
         cog = ItemDBCog(support.make_bot(is_owner=AsyncMock(return_value=False)))
         inter = support.make_inter()
-        with patch.object(cog.item_db, "search", new_callable=AsyncMock) as search:
+        with patch.object(cog.item_db, "find_one", new_callable=AsyncMock) as search:
             await cog.search.callback(cog, inter, '{"$where": "sleep(1000)"}')
         search.assert_not_awaited()
         self.assertEqual(support.error_title(inter), "Not Owner")
-
-    async def test_item_cache_has_a_size_limit_and_expires(self) -> None:
-        repository = ItemRepository(support.SETTINGS.mongodb_uri)
-        repository.cache_limit = 2
-        repository.cache_items([{"_id": "a"}, {"_id": "b"}, {"_id": "c"}])
-        self.assertEqual(set(repository.cache), {"b", "c"})
-        with patch.object(
-            repository,
-            "find_one",
-            new_callable=AsyncMock,
-            return_value={"_id": "b", "fresh": True},
-        ) as fetch:
-            self.assertEqual(await repository.get_item("b"), {"_id": "b"})
-            fetch.assert_not_awaited()
-            repository._cached_at["b"] -= repository.cache_ttl
-            fresh = await repository.get_item("b")
-            assert fresh is not None
-            self.assertTrue(fresh["fresh"])
-        fetch.assert_awaited_once()
 
     async def test_soul_pipeline_keeps_the_query_and_rank_grouping(self) -> None:
         query = {"itemId": "CAKE_SOUL"}
@@ -319,7 +295,6 @@ class ViewTests(unittest.IsolatedAsyncioTestCase):
             for index in range(5):
                 view.index = index
                 await view.get_current_embed()
-        self.assertEqual(set(view.item_cache), {3, 4})
         self.assertEqual(
             cursor.sort.call_args.args[0],
             [("extraAttributes.captured_date", -1), ("_id", 1)],

@@ -72,10 +72,7 @@ class ItemDBCog(commands.Cog):
         self.bot: SkypixelBot = bot
 
     async def do_search_command(
-        self,
-        inter: disnake.AppCmdInter[disnake.Client],
-        query: JSON | Document,
-        limit: int = 1,
+        self, inter: disnake.AppCmdInter[disnake.Client], query: JSON | Document
     ) -> None:
         # The owner's search command passes parsed JSON, which can be any type.
         if not isinstance(query, dict):
@@ -88,17 +85,16 @@ class ItemDBCog(commands.Cog):
                 inter, "Invalid Query", "You must provide search arguments!"
             )
         logger.info("searching item db for: %s", json.dumps(search_query, indent=2))
-        results = await self.item_db.search(search_query, limit=limit)
-        if not results:
+        result = await self.item_db.find_one(search_query)
+        if result is None:
             return await inter.send(
                 embed=embed_utils.make_error(
                     "No Results Found",
                     "Your search yielded no items. Try broadening your search.",
                 )
             )
-        self.item_db.cache_items(results)
-        embed = await make_item_embed(results[0])
-        view = make_item_view(results[0])
+        embed = await make_item_embed(result)
+        view = make_item_view(result)
         return await inter.send(embed=embed, view=view)
 
     @commands.slash_command(
@@ -158,7 +154,6 @@ class ItemDBCog(commands.Cog):
         """
         query = search_souls_query(
             {
-                "itemId": "CAKE_SOUL",
                 "extraAttributes.captured_player": player_filter(
                     captured_rank, captured_player
                 ),
@@ -422,7 +417,7 @@ class ItemDBCog(commands.Cog):
             return
         await inter.response.defer(ephemeral=True, with_message=True)
         uuid = button_id.partition("|")[2]
-        item = await self.item_db.get_item(uuid)
+        item = await self.item_db.find_one({"_id": uuid})
         if not item:
             return await inter.send(
                 embed=embed_utils.make_error(

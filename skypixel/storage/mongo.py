@@ -224,13 +224,6 @@ class Collection:
             await _release_client(self.uri)
         logger.debug("Closed %s.%s", self.db_name, self.collection_name)
 
-    async def search(
-        self, query: Document, projection: Document | None = None, limit: int = 50
-    ) -> list[Document]:
-        if limit < 1:
-            raise ValueError("The search limit must be positive.")
-        return await self.find(query, projection=projection).to_list(length=limit)
-
 
 def spool_path(storage_dir: Path, db: str, collection: str) -> Path:
     """Return where the upload queue for one collection keeps its spool."""
