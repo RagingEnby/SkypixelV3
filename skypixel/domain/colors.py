@@ -256,7 +256,6 @@ def configure(items: list[SkyblockItem]) -> None:
         name = item.get("name", item_id(item))
         if item_id(item).startswith("DYE_") and dye and isinstance(name, str):
             ARMOR_COLORS["other"][name] = colorcompare.hex_to_lab(dye.group(1))
-    find_closest_pieces.cache_clear()
     get_top_5.cache_clear()
 
 
@@ -340,13 +339,8 @@ def get_exotic_type(
     return "exotic"
 
 
-@lru_cache(maxsize=1024)
-def find_closest_pieces(armor_type: ArmorType, color: str | int) -> dict[str, float]:
-    lab = (
-        colorcompare.hex_to_lab(color)
-        if isinstance(color, str)
-        else colorcompare.int_to_lab(color)
-    )
+def find_closest_pieces(armor_type: ArmorType, color: str) -> dict[str, float]:
+    lab = colorcompare.hex_to_lab(color)
     candidates = {**ARMOR_COLORS[armor_type], **ARMOR_COLORS["other"]}
     matches: dict[str, float] = {}
     for name, candidate_lab in candidates.items():
@@ -355,7 +349,7 @@ def find_closest_pieces(armor_type: ArmorType, color: str | int) -> dict[str, fl
 
 
 @lru_cache(maxsize=1024)
-def get_top_5(armor_type: ArmorType, color: str | int) -> dict[str, float]:
+def get_top_5(armor_type: ArmorType, color: str) -> dict[str, float]:
     top_5: dict[str, float] = {}
     groups: set[str] = set()
     for name, distance in find_closest_pieces(armor_type, color).items():

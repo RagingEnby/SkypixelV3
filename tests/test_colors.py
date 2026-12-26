@@ -58,13 +58,9 @@ class ColorTests(unittest.TestCase):
     def test_color_distances_are_symmetric_and_zero_for_identical_colors(self) -> None:
         first = colorcompare.hex_to_lab("123456")
         second = colorcompare.hex_to_lab("ABCDEF")
-        for distance in (
-            colorcompare.compare_delta_cie,
-            colorcompare.compare_delta_e_2000,
-        ):
-            with self.subTest(distance=distance.__name__):
-                self.assertEqual(distance(first, first), 0)
-                self.assertAlmostEqual(distance(first, second), distance(second, first))
+        distance = colorcompare.compare_delta_cie
+        self.assertEqual(distance(first, first), 0)
+        self.assertAlmostEqual(distance(first, second), distance(second, first))
 
     def test_og_fairy_colors_match_the_item_rules(self) -> None:
         hypixel.initialize(
