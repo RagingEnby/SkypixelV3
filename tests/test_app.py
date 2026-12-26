@@ -6,11 +6,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
-from typing import cast
 from unittest.mock import AsyncMock, Mock, patch
 
-import disnake
 from disnake.ext import commands
 
 import tests.support as support
@@ -19,11 +16,6 @@ from skypixel.clients import http, hypixel, mojang
 
 
 class SettingsTests(unittest.TestCase):
-    def test_test_settings_use_temporary_storage_and_fixture_credentials(self) -> None:
-        self.assertEqual(support.SETTINGS.storage_dir, Path(support.TEST_STORAGE.name))
-        self.assertEqual(support.SETTINGS.bot_token, "test-token")
-        self.assertEqual(support.SETTINGS.mongodb_uri, "mongodb://127.0.0.1:9")
-
     def test_settings_load_from_the_environment(self) -> None:
         with patch.dict(
             os.environ,
@@ -68,14 +60,12 @@ class SettingsTests(unittest.TestCase):
         self.assertIn("SKYPIXEL_MONGODB_URI", str(error.exception))
 
     def test_api_url_loads_from_the_environment_and_is_validated(self) -> None:
-        with patch.dict(
-            os.environ, {"SKYPIXEL_API_URL": "http://api.local:9000/"}, clear=True
-        ):
-            self.assertEqual(settings.Settings.load().api_url, "http://api.local:9000")
-        with self.assertRaises(settings.ConfigurationError):
-            settings.Settings(
-                bot_token="token", mongodb_uri="uri", api_url="api.local"
-            ).validate()
+        with patch.dict(os.environ, {"SKYPIXEL_API_URL": "http://api.local:9000/"}):
+            self.assertEqual(settings.load_api_url(), "http://api.local:9000")
+            support.SETTINGS.validate()
+        with patch.dict(os.environ, {"SKYPIXEL_API_URL": "api.local"}):
+            with self.assertRaises(settings.ConfigurationError):
+                support.SETTINGS.validate()
 
 
 class AppTests(unittest.IsolatedAsyncioTestCase):
@@ -131,13 +121,14 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(bot.notifications, "run", side_effect=run),
             patch.object(http, "close", new_callable=AsyncMock),
-            patch.object(app.subscriptions, "check_channels"),
+            patch.object(app.subscriptions, "check_channels") as check,
         ):
             await bot.on_ready()
             await started.wait()
             task = bot._notification_task
             await bot.on_ready()
             self.assertIs(bot._notification_task, task)
+            check.assert_called_once_with(bot)
             await bot.close()
             assert task is not None
             self.assertTrue(task.cancelled())
@@ -182,15 +173,6 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             return bot
 
         with (
-            patch.object(
-                app.Settings,
-                "load",
-                return_value=Mock(
-                    bot_token="token",
-                    mongodb_uri="uri",
-                    storage_dir=Path(support.TEST_STORAGE.name),
-                ),
-            ),
             patch.object(app, "configure_logging"),
             patch.object(app, "error_inbox_client", None),
             patch.object(hypixel, "load_items", side_effect=load_items),
@@ -198,20 +180,11 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         ):
             await app.run()
         self.assertEqual(events, ["items", "commands"])
-        bot.start.assert_awaited_once_with("token")
+        bot.start.assert_awaited_once_with("test-token")
         bot.close.assert_awaited_once()
 
     async def test_startup_failure_closes_the_http_session(self) -> None:
         with (
-            patch.object(
-                app.Settings,
-                "load",
-                return_value=Mock(
-                    bot_token="token",
-                    mongodb_uri="uri",
-                    storage_dir=Path(support.TEST_STORAGE.name),
-                ),
-            ),
             patch.object(app, "configure_logging"),
             patch.object(app, "error_inbox_client", None),
             patch.object(
@@ -226,50 +199,27 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
                 await app.run()
         close.assert_awaited_once()
 
-    async def test_guild_installed_commands_do_not_need_a_patron_check(self) -> None:
-        inter = SimpleNamespace(
-            authorizing_integration_owners=SimpleNamespace(user_id=None, guild_id=1)
-        )
-        bot = Mock()
-        self.assertTrue(
-            await checks.patron_only_check(
-                bot, cast(disnake.Interaction[disnake.Client], inter)
-            )
-        )
-        bot.get_guild.assert_not_called()
+    async def test_server_installed_commands_do_not_need_a_patron_check(self) -> None:
+        # A command can be installed by the server alone or by the user as well.
+        for user_id in (None, 1):
+            with self.subTest(user_id=user_id):
+                owners = Mock(user_id=user_id, guild_id=2)
+                inter = Mock(authorizing_integration_owners=owners)
+                bot = Mock()
+                self.assertTrue(await checks.patron_only_check(bot, inter))
+                bot.get_guild.assert_not_called()
 
     async def test_user_installed_commands_keep_the_patron_role_check(self) -> None:
         member = Mock(get_role=Mock(return_value=None))
         bot = Mock(
             get_guild=Mock(return_value=Mock(get_member=Mock(return_value=member)))
         )
-        inter = SimpleNamespace(
-            authorizing_integration_owners=SimpleNamespace(user_id=1, guild_id=None),
-            author=SimpleNamespace(id=1),
-        )
-        with self.assertRaises(checks.UserNotAPatron):
-            await checks.patron_only_check(
-                bot, cast(disnake.Interaction[disnake.Client], inter)
-            )
-        inter.authorizing_integration_owners.guild_id = 0
-        with self.assertRaises(checks.UserNotAPatron):
-            await checks.patron_only_check(
-                bot, cast(disnake.Interaction[disnake.Client], inter)
-            )
-
-    async def test_server_install_authorizes_a_command_installed_both_ways(
-        self,
-    ) -> None:
-        inter = SimpleNamespace(
-            authorizing_integration_owners=SimpleNamespace(user_id=1, guild_id=2)
-        )
-        bot = Mock()
-        self.assertTrue(
-            await checks.patron_only_check(
-                bot, cast(disnake.Interaction[disnake.Client], inter)
-            )
-        )
-        bot.get_guild.assert_not_called()
+        for guild_id in (None, 0):
+            with self.subTest(guild_id=guild_id):
+                owners = Mock(user_id=1, guild_id=guild_id)
+                inter = Mock(authorizing_integration_owners=owners, author=Mock(id=1))
+                with self.assertRaises(checks.UserNotAPatron):
+                    await checks.patron_only_check(bot, inter)
 
 
 class ImportTests(unittest.TestCase):

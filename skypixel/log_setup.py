@@ -3,8 +3,6 @@ import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-HANDLER_NAME: str = "skypixel"
-
 
 def redact(text: str, secrets: tuple[str, ...]) -> str:
     for secret in secrets:
@@ -20,13 +18,6 @@ class RedactingFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         return redact(super().format(record), self.secrets)
-
-
-def _remove_own_handlers(logger: logging.Logger) -> None:
-    for handler in list(logger.handlers):
-        if handler.get_name() == HANDLER_NAME:
-            logger.removeHandler(handler)
-            handler.close()
 
 
 def _file_handler(path: Path) -> RotatingFileHandler:
@@ -49,8 +40,6 @@ def configure_logging(storage_dir: Path, *, secrets: tuple[str, ...] = ()) -> No
     # DEBUG records every gateway payload and fills 10 MB in about 2.5 hours.
     disnake_logger.setLevel(logging.INFO)
     disnake_logger.propagate = False
-    _remove_own_handlers(root)
-    _remove_own_handlers(disnake_logger)
 
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(logging.INFO)
@@ -60,5 +49,4 @@ def configure_logging(storage_dir: Path, *, secrets: tuple[str, ...] = ()) -> No
         (disnake_logger, _file_handler(storage_dir / "disnake.log")),
     ):
         handler.setFormatter(formatter)
-        handler.set_name(HANDLER_NAME)
         logger.addHandler(handler)

@@ -145,16 +145,11 @@ def load(path: Path | None = None) -> Subscriptions:
 _current: Subscriptions | None = None
 
 
-def install(subscriptions: Subscriptions) -> Subscriptions:
-    global _current
-    _current = subscriptions
-    return subscriptions
-
-
 def current() -> Subscriptions:
     """Return the loaded subscriptions, loading the configured file on first use."""
+    global _current
     if _current is None:
-        return install(load())
+        _current = load()
     return _current
 
 

@@ -3,14 +3,11 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import Mock, patch
 
 import disnake
-from disnake.ext import commands
 
-import tests.support as support
-from skypixel import app, subscriptions
-from skypixel.clients import http, mojang
+from skypixel import subscriptions
 from skypixel.settings import ConfigurationError
 
 VALID: str = """
@@ -64,7 +61,7 @@ class LoadTests(unittest.TestCase):
                 subscriptions.configured_path(), subscriptions.DEFAULT_PATH
             )
 
-    def test_current_loads_once_and_install_replaces_it(self) -> None:
+    def test_current_loads_once(self) -> None:
         path = self.write(VALID)
         with (
             patch.object(subscriptions, "_current", None),
@@ -72,9 +69,6 @@ class LoadTests(unittest.TestCase):
         ):
             first = subscriptions.current()
             self.assertIs(subscriptions.current(), first)
-            replacement = subscriptions.Subscriptions()
-            subscriptions.install(replacement)
-            self.assertIs(subscriptions.current(), replacement)
 
     def test_missing_file_names_the_path_and_variable(self) -> None:
         path = Path(tempfile.gettempdir()) / "skypixel-missing-subscriptions.toml"
@@ -157,7 +151,7 @@ def channel(
     return result
 
 
-class ChannelCheckTests(unittest.IsolatedAsyncioTestCase):
+class ChannelCheckTests(unittest.TestCase):
     def test_problem_channels_are_logged_and_good_ones_are_not(self) -> None:
         channels = {
             1: channel(),
@@ -205,18 +199,3 @@ class ChannelCheckTests(unittest.IsolatedAsyncioTestCase):
             subscriptions.channel_problems(bot, config),
             ["channel 1 (version): the bot is not cached as a member of Guild"],
         )
-
-    async def test_on_ready_checks_the_channels_once(self) -> None:
-        bot = app.SkypixelBot(
-            support.SETTINGS, command_sync_flags=commands.CommandSyncFlags.none()
-        )
-        with (
-            patch.object(bot.notifications, "run", new_callable=AsyncMock),
-            patch.object(subscriptions, "check_channels") as check,
-            patch.object(http, "close", new_callable=AsyncMock),
-            patch.object(mojang, "close", new_callable=AsyncMock),
-        ):
-            await bot.on_ready()
-            await bot.on_ready()
-            check.assert_called_once_with(bot)
-            await bot.close()

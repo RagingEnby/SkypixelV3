@@ -10,6 +10,7 @@ import disnake
 from disnake.ext import commands
 
 from skypixel import checks, constants, subscriptions
+from skypixel.clients import hypixel
 from skypixel.commands import owner
 from skypixel.commands.guild import GuildCog
 from skypixel.commands.itemdb import ItemDBCog
@@ -157,7 +158,8 @@ def create_bot(
 async def run() -> None:
     settings = Settings.load()
     settings.validate()
-    subscriptions.install(subscriptions.load())
+    # Load the subscriptions now, so a mistake in the file stops the start.
+    subscriptions.current()
     secrets: tuple[str, ...] = (settings.bot_token, settings.mongodb_uri)
     configure_logging(settings.storage_dir, secrets=secrets)
     if error_inbox_client is not None:
@@ -173,7 +175,7 @@ async def run() -> None:
     installed_signals: list[signal.Signals] = []
     loop = asyncio.get_running_loop()
     try:
-        await services.load_catalog(settings.storage_dir)
+        await hypixel.load_items(settings.storage_dir)
         bot = create_bot(settings, services)
 
         def stop() -> None:

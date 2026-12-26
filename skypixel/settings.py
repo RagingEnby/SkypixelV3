@@ -37,7 +37,6 @@ class Settings:
     bot_token: str = field(default="", repr=False)
     mongodb_uri: str = field(default="", repr=False)
     storage_dir: Path = Path("storage")
-    api_url: str = DEFAULT_API_URL
 
     @classmethod
     def load(cls) -> Self:
@@ -45,7 +44,6 @@ class Settings:
             bot_token=os.environ.get("SKYPIXEL_BOT_TOKEN", ""),
             mongodb_uri=os.environ.get("SKYPIXEL_MONGODB_URI", ""),
             storage_dir=Path(os.environ.get("SKYPIXEL_STORAGE_DIR", "storage")),
-            api_url=load_api_url(),
         )
 
     def validate(self) -> None:
@@ -59,7 +57,7 @@ class Settings:
                 "Set the required credentials in the environment or .env: "
                 + ", ".join(missing)
             )
-        if not self.api_url.startswith(("http://", "https://")):
+        if not load_api_url().startswith(("http://", "https://")):
             raise ConfigurationError(
                 "SKYPIXEL_API_URL must start with http:// or https://."
             )

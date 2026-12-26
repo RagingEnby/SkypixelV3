@@ -225,6 +225,8 @@ class LoggingTests(unittest.TestCase):
     def test_only_the_bot_logs_debug_messages(self) -> None:
         root = logging.getLogger()
         level = root.level
+        loggers = (root, logging.getLogger("disnake"))
+        before = [handler for logger in loggers for handler in logger.handlers]
         with tempfile.TemporaryDirectory() as directory:
             try:
                 configure_logging(Path(directory))
@@ -235,9 +237,9 @@ class LoggingTests(unittest.TestCase):
                     logging.getLogger("skypixel.trackers").isEnabledFor(logging.DEBUG)
                 )
             finally:
-                for logger in (root, logging.getLogger("disnake")):
+                for logger in loggers:
                     for handler in list(logger.handlers):
-                        if handler.get_name() == "skypixel":
+                        if handler not in before:
                             logger.removeHandler(handler)
                             handler.close()
                 root.setLevel(level)
