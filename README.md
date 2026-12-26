@@ -12,7 +12,7 @@ The bot reads its settings from environment variables. On startup it also loads 
 To pause Discord output, create an empty file named `muted` in the storage folder. Tracker alerts wait in the outbox and go out after you delete the file. Other messages, such as guild join logs, are skipped while the file exists.
 
 # Running it
-Skypixel needs [uv](https://docs.astral.sh/uv/), a Discord bot token, and a MongoDB database.
+Skypixel needs [uv](https://docs.astral.sh/uv/), a Discord bot token, and a MongoDB database. Turn on the Server Members Intent for the bot in the Discord developer portal, or it cannot log in.
 
 1. Fill in `.env` as described above.
 2. Run `uv run main.py`.
