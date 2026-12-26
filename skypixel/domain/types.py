@@ -44,7 +44,6 @@ PrefixRank = Literal[
 
 
 class Dye(TypedDict):
-    item: str
     colorName: str
     hex: int
     image: str
