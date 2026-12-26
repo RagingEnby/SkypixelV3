@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
 import disnake
+from pymongo.errors import PyMongoError
 
 import tests.support as support
 from skypixel.commands.item_views import SoulSearchView, make_item_embed
@@ -51,6 +52,17 @@ class ItemTests(unittest.IsolatedAsyncioTestCase):
         self.assertLessEqual(
             len(inter.send.call_args.kwargs["embed"].description), 4096
         )
+        self.assertTrue(inter.send.call_args.kwargs["ephemeral"])
+
+    async def test_a_failed_lore_lookup_is_logged_and_answered(self) -> None:
+        cog = ItemDBCog(support.make_bot())
+        inter = support.make_inter(component=Mock(custom_id="view_lore|item"))
+        with (
+            patch.object(cog.item_db, "find_one", side_effect=PyMongoError),
+            self.assertLogs("skypixel.commands.views", level="ERROR"),
+        ):
+            await cog.on_button_click(inter)
+        self.assertEqual(inter.send.call_args.kwargs["embed"].title, "Unknown Error")
         self.assertTrue(inter.send.call_args.kwargs["ephemeral"])
 
     async def test_old_fields_are_repaired_without_changing_the_cached_item(

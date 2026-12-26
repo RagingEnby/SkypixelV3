@@ -5,10 +5,12 @@ from typing import TYPE_CHECKING
 
 import disnake
 from disnake.ext import commands
+from pymongo.errors import PyMongoError
 
 from skypixel import constants, delivery, embed_utils, formatting
 from skypixel.clients import hypixel
 from skypixel.commands.item_views import SoulSearchView, make_item_embed, make_item_view
+from skypixel.commands.views import report_callback_error
 from skypixel.domain.items import PrefixRank, player_filter, search_souls_query
 from skypixel.domain.types import JSON, Document
 from skypixel.storage.items import ItemRepository
@@ -417,7 +419,10 @@ class ItemDBCog(commands.Cog):
             return
         await inter.response.defer(ephemeral=True, with_message=True)
         uuid = button_id.partition("|")[2]
-        item = await self.item_db.find_one({"_id": uuid})
+        try:
+            item = await self.item_db.find_one({"_id": uuid})
+        except PyMongoError as error:
+            return await report_callback_error(error, inter)
         if not item:
             return await inter.send(
                 embed=embed_utils.make_error(
