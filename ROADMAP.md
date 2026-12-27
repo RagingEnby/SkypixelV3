@@ -1,6 +1,6 @@
 # Cleanup roadmap
 
-This follows the audit of `main` at 89ac1b1, which found 23 bugs and 188 separate removals. Work is on the `chore/slop-cleanup` branch. Nothing here has been deployed.
+This follows the audit of `main` at 89ac1b1, which found 23 bugs and 188 separate removals.
 
 Each step ends with the full checks from the README passing.
 
