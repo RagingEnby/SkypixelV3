@@ -38,7 +38,7 @@ EXOTIC_AUCTIONS_THREADS: dict[ExoticType, int] = {
     "exotic": 1425549071636107346,
 }
 
-ITEM_IMAGE: str = "https://sky.shiiyu.moe/api/item/{}"
+ITEM_IMAGE: str = "https://api.ragingenby.dev/render/skyblock/{}.webp"
 LEATHER_IMAGE: str = "https://api.ragingenby.dev/render/leather/{}/{}.png"
 MC_HEAD_IMAGE: str = "https://cravatar.eu/helmavatar/{}/600.png"
 MC_TEXT_IMAGE: str = "https://api.ragingenby.dev/render/text.png?scale=4&text={}"
