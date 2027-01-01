@@ -72,7 +72,7 @@ ping = ""
 channel = 1396953342932029612
 ping = ""
 
-# Alpha server openings.
+# Alpha server status changes (version, max players, MOTD).
 
 [[alpha]]
 channel = 1210999395865202688
@@ -115,10 +115,6 @@ channel = 1121130539097784401
 ping = "<@&1122272183733977249>"
 
 [[rank.youtube]]
-channel = 1173855870568902747
-ping = "<@&1177329153607991428>"
-
-[[rank.youtube]]
 channel = 1365021125628919898
 ping = "<@&1400910189678301276>"
 
@@ -133,10 +129,6 @@ channel = 1364997652323897415
 ping = "<@&1122272183733977249>"
 
 [[rank.staff]]
-channel = 1173855870568902747
-ping = "<@&1177329153607991428>"
-
-[[rank.staff]]
 channel = 1365021125628919898
 ping = "<@&1400910189678301276>"
 
@@ -149,10 +141,6 @@ ping = "<@&1444771346671341589>"
 [[rank.special]]
 channel = 1269021624338878464
 ping = "<@&1122272183733977249>"
-
-[[rank.special]]
-channel = 1173855870568902747
-ping = "<@&1177329153607991428>"
 
 [[rank.special]]
 channel = 1365021125628919898

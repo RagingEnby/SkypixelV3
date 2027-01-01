@@ -12,13 +12,13 @@ The bot reads its settings from environment variables. On startup it also loads 
 To pause Discord output, create an empty file named `muted` in the storage folder. Tracker alerts wait in the outbox and go out after you delete the file. Other messages, such as guild join logs, are skipped while the file exists.
 
 # Running it
-Skypixel needs Go 1.26.8 or newer, a Discord bot token, and a MongoDB database.
+Skypixel needs Go 1.26.8 or newer, a Discord bot token, and a MongoDB database. Turn on the Server Members Intent for the bot in the Discord developer portal, or it cannot log in.
 
 1. Fill in `.env` as described above.
 2. Run `go build -o bin/skypixel ./cmd/skypixel` from the repo root.
 3. Run `bin/skypixel` from the repo root.
 
-The bot keeps its state and logs in `storage/`. Only one bot can use a storage folder at a time. The bot locks `skypixel.lock` in that folder at startup, so a second bot exits with an error while the first still runs.
+The bot keeps its state and logs in `storage/`. Only one bot can use a storage folder at a time. The bot locks `skypixel.lock` in that folder at startup, so a second bot exits with an error while the first still runs. Do not delete `storage/upload-spool/` while MongoDB is down, because it holds the records that still have to be uploaded.
 
 The channel and role IDs in `internal/constants/` belong to the live bot's servers. Change them before you run your own copy.
 
