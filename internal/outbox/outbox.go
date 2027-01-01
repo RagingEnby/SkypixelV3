@@ -25,7 +25,7 @@ const LoggerName string = "skypixel.storage.notifications"
 
 // Default timings, in seconds, from the Python Outbox class.
 const (
-	DefaultMaxAge        float64       = 6 * 60 * 60
+	DefaultMaxAttempts   int           = 30
 	DefaultRetryDelay    float64       = 15
 	DefaultMaxRetryDelay float64       = 15 * 60
 	DefaultPollInterval  time.Duration = 15 * time.Second
@@ -58,13 +58,15 @@ type Sender interface {
 // message and retries the mark without sending it again.
 //
 // A message that cannot be sent is retried after 15 seconds, then after
-// twice as long each time, up to 15 minutes. After MaxAge seconds it is
-// marked dead and an error is logged, so a deleted channel cannot hold a
-// message forever. Sent and dead messages are deleted after a week.
+// twice as long each time, up to 15 minutes. After MaxAttempts, about six
+// hours of failures, it is marked dead and an error is logged, so a deleted
+// channel cannot hold a message forever. The limit counts tries and not the
+// alert's age, so an alert held while the bot was muted or down gets them
+// all. Sent and dead messages are deleted after a week.
 type Outbox struct {
-	// MaxAge is how many seconds an alert may keep failing before it is
-	// marked dead.
-	MaxAge float64
+	// MaxAttempts is how many times an alert may fail before it is marked
+	// dead.
+	MaxAttempts int
 	// RetryDelay is the first retry delay in seconds.
 	RetryDelay float64
 	// MaxRetryDelay caps the retry delay, in seconds.
@@ -101,7 +103,7 @@ func New(db *store.DB, sender Sender, logger *slog.Logger) *Outbox {
 		logger = slog.Default()
 	}
 	return &Outbox{
-		MaxAge:        DefaultMaxAge,
+		MaxAttempts:   DefaultMaxAttempts,
 		RetryDelay:    DefaultRetryDelay,
 		MaxRetryDelay: DefaultMaxRetryDelay,
 		PollInterval:  DefaultPollInterval,
@@ -253,7 +255,7 @@ func (o *Outbox) deliver(ctx context.Context, row store.PendingAlert) error {
 	case permanentFailure:
 		// An external server removed the bot's access. Retrying cannot help.
 		return o.db.MarkDead(ctx, row.ID, attempts)
-	case now-row.CreatedAt > o.MaxAge:
+	case attempts >= o.MaxAttempts:
 		o.logger.Error(fmt.Sprintf("Dropped an alert for channel %d or thread %s after %d failed sends.", row.ChannelID, delivery.ThreadText(row.ThreadID), attempts))
 		return o.db.MarkDead(ctx, row.ID, attempts)
 	default:

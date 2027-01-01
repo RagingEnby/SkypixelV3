@@ -438,29 +438,24 @@ func TestFailedSendIsRetriedWithBackoff(t *testing.T) {
 	}
 }
 
-func TestAlertThatKeepsFailingIsDeadAfterSixHours(t *testing.T) {
+func TestAlertIsDeadAfterThirtyTriesAtAnyAge(t *testing.T) {
 	h := newHarness(t)
 	h.discord.Uncache(1)
 	h.save(embeds.MakeAlert(1, text("ping"), 0))
-	pending, err := h.db.DueAlerts(context.Background(), math.Inf(1))
-	if err != nil {
-		t.Fatal(err)
+	// A day passed since the alert was saved, as after a long mute.
+	now := store.Now() + 24*60*60
+	h.outbox.Now = func() float64 { return now }
+	for range 29 {
+		h.mustFlush(false)
 	}
-	created := pending[0].CreatedAt
-	if h.outbox.MaxAge != 6*60*60 {
-		t.Fatalf("max age %v", h.outbox.MaxAge)
-	}
-	h.outbox.Now = func() float64 { return created + 6*60*60 - 1 }
-	h.mustFlush(false)
-	if got := h.rows(); !reflect.DeepEqual(got, []row{{1, 0, 1, false, false}}) {
+	if got := h.rows(); !reflect.DeepEqual(got, []row{{1, 0, 29, false, false}}) {
 		t.Fatalf("rows %+v", got)
 	}
-	h.outbox.Now = func() float64 { return created + 6*60*60 + 1 }
 	h.mustFlush(false)
-	if got := h.logs.Messages(slog.LevelError); !reflect.DeepEqual(got, []string{"Dropped an alert for channel 1 or thread None after 2 failed sends."}) {
+	if got := h.logs.Messages(slog.LevelError); !reflect.DeepEqual(got, []string{"Dropped an alert for channel 1 or thread None after 30 failed sends."}) {
 		t.Fatalf("errors %q", got)
 	}
-	if got := h.rows(); !reflect.DeepEqual(got, []row{{1, 0, 2, false, true}}) {
+	if got := h.rows(); !reflect.DeepEqual(got, []row{{1, 0, 30, false, true}}) {
 		t.Fatalf("rows %+v", got)
 	}
 	h.discord.Cache(deliverytest.TextChannel(1, ""))
@@ -711,10 +706,10 @@ func TestForbiddenInTheDevServerRetriesTheAlert(t *testing.T) {
 	}
 }
 
-func TestMuteDuringFlushPreservesExpiredAlerts(t *testing.T) {
+func TestMuteDuringFlushPreservesOldAlerts(t *testing.T) {
 	h := newHarness(t)
 	h.save(store.Alert{ChannelID: 1, Content: text("first")}, store.Alert{ChannelID: 1, Content: text("second")})
-	now := store.Now() + DefaultMaxAge + 1
+	now := store.Now() + 24*60*60
 	h.outbox.Now = func() float64 { return now }
 	muteFile := filepath.Join(h.dir, delivery.MutedFile)
 	h.discord.OnSend(func(int64, *discordgo.MessageSend) (*discordgo.Message, error) {
