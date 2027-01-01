@@ -561,9 +561,13 @@ func (v *SoulSearchView) changeItem(ctx context.Context, inter pageInteraction, 
 	}
 	v.pageMu.Lock()
 	defer v.pageMu.Unlock()
+	shown := v.index
 	v.index = max(0, min(v.index+offset, v.count-1))
 	embed, err := v.currentEmbed(ctx)
 	if err != nil {
+		// The message still shows the old item, so the next press has to
+		// start from there.
+		v.index = shown
 		return err
 	}
 	v.updateButtons()

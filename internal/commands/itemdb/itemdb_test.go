@@ -90,6 +90,51 @@ func TestMissingLoreItemGetsAnError(t *testing.T) {
 	}
 }
 
+func TestFailedLoreLookupIsMarkedForAnErrorReply(t *testing.T) {
+	failure := errors.New("server selection timeout")
+	db := &fakeDB{getItem: func(string) (types.Document, error) { return nil, failure }}
+	cog := newTestCog(t, db, nil, nil)
+	err := cog.ViewLore(context.Background(), &fakeInter{}, "view_lore|item")
+	// OnButtonClick answers the user when it gets this error.
+	var lookup *lookupError
+	if !errors.As(err, &lookup) || !errors.Is(err, failure) {
+		t.Fatalf("err %v", err)
+	}
+}
+
+func TestMementosWithTheSameNameAreFoundTogether(t *testing.T) {
+	cat := testCatalog(t, `{"items": [
+		{"id": "TEST_MEMENTO", "name": "Test Memento", "category": "MEMENTO", "material": "PAPER"},
+		{"id": "SLICE_RED", "name": "Cake Slice", "category": "MEMENTO", "material": "PAPER"},
+		{"id": "SLICE_BLUE", "name": "Cake Slice", "category": "MEMENTO", "material": "PAPER"}
+	]}`)
+	cases := []struct {
+		typed string
+		want  any
+	}{
+		{"cake", bson.D{{Key: "$in", Value: bson.A{"SLICE_RED", "SLICE_BLUE"}}}},
+		{"slice_red", "SLICE_RED"},
+		{"test", "TEST_MEMENTO"},
+	}
+	for _, test := range cases {
+		db := &fakeDB{}
+		cog := newTestCog(t, db, nil, cat)
+		choices := cog.MementoChoices(test.typed)
+		if len(choices) != 1 {
+			t.Fatalf("%s: %d choices, want 1", test.typed, len(choices))
+		}
+		number := int64(1)
+		options := MementoSearchOptions{Memento: choices[0].Value.(string), Edition: &number}
+		if err := cog.MementoSearch(context.Background(), &fakeInter{}, options); err != nil {
+			t.Fatal(err)
+		}
+		want := []any{bson.D{{Key: "itemId", Value: test.want}, {Key: "extraAttributes.edition", Value: number}}}
+		if !reflect.DeepEqual(db.searches, want) {
+			t.Errorf("%s: searched %v, want %v", test.typed, db.searches, want)
+		}
+	}
+}
+
 func TestNonObjectQueryGetsAnErrorWithoutADatabaseCall(t *testing.T) {
 	db := &fakeDB{}
 	cog := newTestCog(t, db, nil, nil)
@@ -305,6 +350,19 @@ func TestSoulButtonsDeferAndSerializeConcurrentPageLoads(t *testing.T) {
 	}
 	if second.edits[0].View != view.View || len(second.edits[0].Embeds) != 2 {
 		t.Fatalf("edit %+v", second.edits[0])
+	}
+}
+
+func TestFailedPageLoadStaysOnTheSameSoul(t *testing.T) {
+	failure := errors.New("server selection timeout")
+	db := &fakeDB{find: func(any, mongostore.FindOptions) ([]types.Document, error) { return nil, failure }}
+	view := newSoulView(t, 3, db)
+	inter := &fakeInter{}
+	if err := view.changeItem(context.Background(), inter, 1); !errors.Is(err, failure) {
+		t.Fatalf("err %v", err)
+	}
+	if view.Index() != 0 || len(inter.edits) != 0 {
+		t.Fatalf("index %d after %d edits", view.Index(), len(inter.edits))
 	}
 }
 

@@ -410,12 +410,20 @@ func TestGoldenMementoAutocomplete(t *testing.T) {
 		for i, choice := range choices {
 			got[i] = [2]string{choice.Name, choice.Value.(string)}
 		}
-		if !slices.Equal(got, test.Choices) {
-			t.Fatalf("%q: choices\n got %q\nwant %q", test.Text, got, test.Choices)
+		want := slices.Clone(test.Choices)
+		for i, choice := range want {
+			// The recorded bot sent the last ID of a shared name. Python's
+			// c0354c4 made it send the name, so the search finds them all.
+			if choice[1] == "LONG_MEMENTO_2" {
+				want[i][1] = choice[0]
+			}
 		}
-		itemID, ok := cog.FindMemento(test.Text)
-		if ok != (test.Find != nil) || (ok && itemID != *test.Find) {
-			t.Fatalf("%q: find %q %v, want %v", test.Text, itemID, ok, test.Find)
+		if !slices.Equal(got, want) {
+			t.Fatalf("%q: choices\n got %q\nwant %q", test.Text, got, want)
+		}
+		found := cog.FindMementos(test.Text)
+		if (len(found) > 0) != (test.Find != nil) || (len(found) > 0 && found[0] != *test.Find) {
+			t.Fatalf("%q: find %q, want %v", test.Text, found, test.Find)
 		}
 	}
 }

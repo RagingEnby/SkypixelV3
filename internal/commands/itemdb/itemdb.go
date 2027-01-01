@@ -6,6 +6,7 @@ package itemdb
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"slices"
 	"strconv"
@@ -526,15 +527,15 @@ func (c *Cog) ElevatorSearch(ctx context.Context, inter commandInteraction, opts
 	return c.DoSearch(ctx, inter, GiftQuery("ANCIENT_ELEVATOR", "extraAttributes.sender", opts), 1)
 }
 
-// MementoQuery builds the query of /itemdb memento-search. itemID is the
-// memento, or "" for any memento.
-func (c *Cog) MementoQuery(itemID string, opts MementoSearchOptions) bson.D {
-	var itemFilter any = itemID
-	if itemID == "" {
-		mementos := c.mementos()
-		list := make(bson.A, len(mementos))
-		for i, memento := range mementos {
-			list[i] = memento
+// MementoQuery builds the query of /itemdb memento-search for these IDs.
+func (c *Cog) MementoQuery(itemIDs []string, opts MementoSearchOptions) bson.D {
+	var itemFilter any
+	if len(itemIDs) == 1 {
+		itemFilter = itemIDs[0]
+	} else {
+		list := make(bson.A, len(itemIDs))
+		for i, itemID := range itemIDs {
+			list[i] = itemID
 		}
 		itemFilter = bson.D{{Key: "$in", Value: list}}
 	}
@@ -548,14 +549,13 @@ func (c *Cog) MementoQuery(itemID string, opts MementoSearchOptions) bson.D {
 // MementoSearch is /itemdb memento-search. A typed memento must match a
 // memento's ID or name.
 func (c *Cog) MementoSearch(ctx context.Context, inter commandInteraction, opts MementoSearchOptions) error {
-	itemID := ""
+	itemIDs := c.mementos()
 	if opts.Memento != "" {
-		var ok bool
-		if itemID, ok = c.FindMemento(opts.Memento); !ok {
+		if itemIDs = c.FindMementos(opts.Memento); len(itemIDs) == 0 {
 			return delivery.SendError(ctx, inter, "Unknown Memento", "Pick a memento from the list.")
 		}
 	}
-	return c.DoSearch(ctx, inter, c.MementoQuery(itemID, opts), 1)
+	return c.DoSearch(ctx, inter, c.MementoQuery(itemIDs, opts), 1)
 }
 
 // RacingHelmQuery builds the query of /itemdb racinghelm-search.
@@ -602,8 +602,9 @@ func (c *Cog) MementoName(itemID string) string {
 const maxChoices = 25
 
 // MementoChoices offers up to 25 mementos whose name or ID contains the
-// typed text. Choice names are cut to 100 characters; mementos with the
-// same cut name share one choice with the later ID, as Python's dict did.
+// typed text. Choice names are cut to 100 characters. Mementos with the same
+// name, such as the five Cake Slices of the Century, share one choice. It
+// sends the name, so the search finds all of them.
 func (c *Cog) MementoChoices(text string) []*discordgo.ApplicationCommandOptionChoice {
 	text = strings.ToLower(text)
 	choices := []*discordgo.ApplicationCommandOptionChoice{}
@@ -620,7 +621,7 @@ func (c *Cog) MementoChoices(text string) []*discordgo.ApplicationCommandOptionC
 		matches++
 		name = cutRunes(name, 100)
 		if choice, ok := byName[name]; ok {
-			choice.Value = itemID
+			choice.Value = name
 			continue
 		}
 		choice := &discordgo.ApplicationCommandOptionChoice{Name: name, Value: itemID}
@@ -630,16 +631,16 @@ func (c *Cog) MementoChoices(text string) []*discordgo.ApplicationCommandOptionC
 	return choices
 }
 
-// FindMemento matches typed text to a memento ID or name, for users who skip
-// the list.
-func (c *Cog) FindMemento(text string) (string, bool) {
+// FindMementos returns the IDs of the mementos with this ID or name.
+func (c *Cog) FindMementos(text string) []string {
 	text = strings.ToLower(text)
+	var itemIDs []string
 	for _, itemID := range c.mementos() {
 		if text == strings.ToLower(itemID) || text == strings.ToLower(c.MementoName(itemID)) {
-			return itemID, true
+			itemIDs = append(itemIDs, itemID)
 		}
 	}
-	return "", false
+	return itemIDs
 }
 
 // cutRunes returns the first n code points of text, as text[:n] does in
@@ -661,8 +662,22 @@ func cutRunes(text string, n int) string {
 // OnButtonClick answers the "View Lore" button under an item embed with the
 // item's lore, visible only to the user who pressed it.
 func (c *Cog) OnButtonClick(ctx context.Context, inter *bot.Interaction) error {
-	return c.ViewLore(ctx, inter, inter.CustomID())
+	err := c.ViewLore(ctx, inter, inter.CustomID())
+	var lookup *lookupError
+	if errors.As(err, &lookup) {
+		// Without a reply, the private "thinking" message would stay forever.
+		bot.ReportCallbackError(ctx, lookup.err, inter)
+		return nil
+	}
+	return err
 }
+
+// lookupError is a failed database lookup after the button was acknowledged.
+type lookupError struct{ err error }
+
+func (e *lookupError) Error() string { return e.err.Error() }
+
+func (e *lookupError) Unwrap() error { return e.err }
 
 // ViewLore is OnButtonClick for any interaction. Other buttons are ignored.
 func (c *Cog) ViewLore(ctx context.Context, inter buttonInteraction, customID string) error {
@@ -675,7 +690,7 @@ func (c *Cog) ViewLore(ctx context.Context, inter buttonInteraction, customID st
 	_, uuid, _ := strings.Cut(customID, "|")
 	item, err := c.items.GetItem(ctx, uuid)
 	if err != nil {
-		return err
+		return &lookupError{err}
 	}
 	if len(item) == 0 {
 		return inter.Send(ctx, bot.Message{
