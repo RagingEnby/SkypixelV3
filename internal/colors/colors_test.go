@@ -155,6 +155,9 @@ func TestExoticRules(t *testing.T) {
 		{"TEST_HELMET", "123456", types.Exotic},
 		{"SHARK_SCALE", "FFDC51", types.Glitched},
 		{"VELVET_TOP_HAT", "123456", ""},
+		{"STARRED_REAPER_CHESTPLATE", "FF0000", ""},
+		{"STARRED_REAPER_LEGGINGS", "FF0000", ""},
+		{"STARRED_REAPER_BOOTS", "FF0000", ""},
 	}
 	for _, tc := range cases {
 		got, ok := table.ExoticType(tc.itemID, tc.hexCode, nil)
