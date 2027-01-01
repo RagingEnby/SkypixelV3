@@ -73,8 +73,8 @@ type Catalog interface {
 	ItemImage(itemID, color string, durability *int) string
 }
 
-// Uploads collects documents for MongoDB. *mongostore.UploadQueue
-// implements it.
+// Uploads collects documents for MongoDB. Flush puts them on disk and does
+// not wait for MongoDB. *uploadspool.Spool implements it.
 type Uploads interface {
 	Append(doc bson.D) error
 	Flush(ctx context.Context) error

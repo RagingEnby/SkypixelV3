@@ -103,7 +103,10 @@ type fakeUploads struct {
 	closes     int
 	// onFlush runs at the start of Flush.
 	onFlush func()
+	saveErr error
 }
+
+func (f *fakeUploads) Save(context.Context) error { return f.saveErr }
 
 func (f *fakeUploads) Append(doc bson.D) error {
 	f.mu.Lock()

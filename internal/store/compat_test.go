@@ -715,6 +715,7 @@ func (noPOI) Contains(string) bool { return false }
 type noUploads struct{}
 
 func (noUploads) Append(bson.D) error         { return nil }
+func (noUploads) Save(context.Context) error  { return nil }
 func (noUploads) Flush(context.Context) error { return nil }
 func (noUploads) Close(context.Context) error { return nil }
 

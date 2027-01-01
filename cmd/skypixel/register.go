@@ -11,7 +11,7 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/commands/logger"
 	"github.com/RagingEnby/SkypixelV3/internal/commands/owner"
 	"github.com/RagingEnby/SkypixelV3/internal/commands/rankviews"
-	"github.com/RagingEnby/SkypixelV3/internal/mongostore"
+	"github.com/RagingEnby/SkypixelV3/internal/logging"
 	"github.com/RagingEnby/SkypixelV3/internal/trackers/alpha"
 	"github.com/RagingEnby/SkypixelV3/internal/trackers/auctionhouse"
 	"github.com/RagingEnby/SkypixelV3/internal/trackers/firesale"
@@ -21,6 +21,7 @@ import (
 	"github.com/RagingEnby/SkypixelV3/internal/trackers/status"
 	"github.com/RagingEnby/SkypixelV3/internal/trackers/version"
 	"github.com/RagingEnby/SkypixelV3/internal/trackers/zone"
+	"github.com/RagingEnby/SkypixelV3/internal/uploadspool"
 )
 
 // cog is one entry of app.load_cogs: the Python cog class and the function
@@ -136,11 +137,17 @@ func addAlpha(ctx context.Context, w *wiring) error {
 	return nil
 }
 
+// uploads returns the disk-backed upload queue for one collection.
+func uploads(b *bot.Bot, db, collection string) *uploadspool.Spool {
+	return uploadspool.New(b.Settings.StorageDir, db, collection,
+		b.Services.Mongo.UploadQueue(b.Settings.MongoDBURI, db, collection),
+		logging.Named(b.Root(), uploadspool.LoggerName))
+}
+
 func addAuction(ctx context.Context, w *wiring) error {
 	b := w.bot
-	uri := b.Settings.MongoDBURI
-	active := b.Services.Mongo.UploadQueue(uri, auctionhouse.UploadDatabase, auctionhouse.ActiveCollection)
-	ended := b.Services.Mongo.UploadQueue(uri, auctionhouse.UploadDatabase, auctionhouse.EndedCollection)
+	active := uploads(b, auctionhouse.UploadDatabase, auctionhouse.ActiveCollection)
+	ended := uploads(b, auctionhouse.UploadDatabase, auctionhouse.EndedCollection)
 	tracker, err := auctionhouse.New(ctx, auctionhouse.Deps{
 		ItemDB:        b.Services.Items,
 		DB:            b.DB,
@@ -162,17 +169,17 @@ func addAuction(ctx context.Context, w *wiring) error {
 
 func addFireSale(ctx context.Context, w *wiring) error {
 	b := w.bot
-	uploads := b.Services.Mongo.UploadQueue(b.Settings.MongoDBURI, firesale.Database, firesale.Collection)
+	sales := uploads(b, firesale.Database, firesale.Collection)
 	tracker, err := firesale.New(ctx, firesale.Deps{
 		DB:            b.DB,
 		HTTP:          b.Services.HTTP,
 		Catalog:       b.Services.Catalog,
-		Uploads:       uploads,
+		Uploads:       sales,
 		Subscriptions: b.Subscriptions,
 		Logger:        b.Root(),
 	})
 	if err != nil {
-		return closeQueues(ctx, err, uploads)
+		return closeQueues(ctx, err, sales)
 	}
 	w.addPoller(tracker)
 	return nil
@@ -180,7 +187,7 @@ func addFireSale(ctx context.Context, w *wiring) error {
 
 // closeQueues closes upload queues that a failed tracker never took and
 // joins their errors to err.
-func closeQueues(ctx context.Context, err error, queues ...*mongostore.UploadQueue) error {
+func closeQueues(ctx context.Context, err error, queues ...*uploadspool.Spool) error {
 	errs := []error{err}
 	for _, queue := range queues {
 		errs = append(errs, queue.Close(context.WithoutCancel(ctx)))

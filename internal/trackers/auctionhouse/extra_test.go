@@ -437,7 +437,7 @@ func TestNewChecksItsDependencies(t *testing.T) {
 		{"no HTTP client", func(d *Deps) { d.HTTP = nil }, "auctionhouse: Deps.HTTP is required"},
 		{"no catalog", func(d *Deps) { d.Catalog = nil }, "auctionhouse: Deps.Catalog is required"},
 		{"no rank lookup", func(d *Deps) { d.Ranks = nil }, "auctionhouse: Deps.Players, Deps.Ranks, and Deps.POI are required"},
-		{"no upload queue", func(d *Deps) { d.EndedUploads = nil }, "auctionhouse: Deps.Mongo or both upload queues are required"},
+		{"no upload queue", func(d *Deps) { d.EndedUploads = nil }, "auctionhouse: Deps.ActiveUploads and Deps.EndedUploads are required"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

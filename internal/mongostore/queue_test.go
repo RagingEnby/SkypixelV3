@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -225,6 +226,53 @@ func TestWriteConcernErrorsKeepTheBatchForRetry(t *testing.T) {
 	if want := []bson.D{doc("pending")}; !reflect.DeepEqual(queued(queue), want) {
 		t.Errorf("queue = %v", queued(queue))
 	}
+}
+
+func TestTransientWriteErrorsKeepTheBatchForRetry(t *testing.T) {
+	failure := mongo.BulkWriteException{WriteErrors: []mongo.BulkWriteError{
+		{WriteError: mongo.WriteError{Index: 0, Code: 2, Message: "bad document"}},
+		{WriteError: mongo.WriteError{Index: 1, Code: 14031, Message: "out of disk space"}},
+	}}
+	writer := &fakeWriter{update: func([]bson.D) error { return failure }}
+	queue, logs := newTestQueue(writer)
+	mustAppend(t, queue, doc(0))
+	mustAppend(t, queue, doc(1))
+	var bulkErr mongo.BulkWriteException
+	if err := queue.Flush(t.Context()); !errors.As(err, &bulkErr) {
+		t.Fatalf("err = %v", err)
+	}
+	if want := []bson.D{doc(0), doc(1)}; !reflect.DeepEqual(queued(queue), want) {
+		t.Errorf("queue = %v", queued(queue))
+	}
+	if strings.Contains(logs.String(), "rejected") {
+		t.Errorf("logs = %s", logs.String())
+	}
+}
+
+// lockedWriter holds each write until its context ends, like a server under
+// fsyncLock.
+type lockedWriter struct{ fakeWriter }
+
+func (*lockedWriter) UpdateMany(ctx context.Context, _ []bson.D) (*mongo.BulkWriteResult, error) {
+	<-ctx.Done()
+	return nil, ctx.Err()
+}
+
+func TestALockedServerStopsTheUploadAfterAMinute(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		queue := newUploadQueue(&lockedWriter{}, slog.New(slog.DiscardHandler))
+		mustAppend(t, queue, doc("pending"))
+		start := time.Now()
+		if err := queue.Flush(context.Background()); !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("err = %v", err)
+		}
+		if took := time.Since(start); took != time.Minute {
+			t.Errorf("Flush took %v, want 1m", took)
+		}
+		if want := []bson.D{doc("pending")}; !reflect.DeepEqual(queued(queue), want) {
+			t.Errorf("queue = %v", queued(queue))
+		}
+	})
 }
 
 func TestFullQueueDropsNewDocuments(t *testing.T) {

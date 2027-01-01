@@ -81,10 +81,14 @@ type POI interface {
 	Contains(uuid string) bool
 }
 
-// Uploads queues documents for MongoDB. *mongostore.UploadQueue implements
-// it.
+// Uploads queues documents for MongoDB. *uploadspool.Spool implements it.
 type Uploads interface {
 	Append(doc bson.D) error
+	// Save puts the queued documents on disk. A scan saves them before it
+	// moves its cursor. A crash between the two can repeat an upload, but it
+	// cannot lose one.
+	Save(ctx context.Context) error
+	// Flush starts the upload and does not wait for MongoDB.
 	Flush(ctx context.Context) error
 	Close(ctx context.Context) error
 }
@@ -98,11 +102,7 @@ type Deps struct {
 	Players Players
 	Ranks   Ranks
 	POI     POI
-	// Mongo and MongoURI make the two upload queues, as the Python cog made
-	// them from bot.settings.mongodb_uri. ActiveUploads and EndedUploads,
-	// when set, are used instead.
-	Mongo         *mongostore.Clients
-	MongoURI      string
+	// ActiveUploads and EndedUploads take the auctions each scanner found.
 	ActiveUploads Uploads
 	EndedUploads  Uploads
 	// Logger is the bot's root logger. nil means slog.Default().
@@ -128,8 +128,8 @@ type Tracker struct {
 	players Players
 	ranks   Ranks
 	poi     POI
-	active  *uploadSpool
-	ended   *uploadSpool
+	active  Uploads
+	ended   Uploads
 	logger  *slog.Logger
 	now     func() time.Time
 	items   *itemCache
@@ -180,18 +180,8 @@ func New(ctx context.Context, deps Deps) (*Tracker, error) {
 		return nil, errors.New("auctionhouse: Deps.Catalog is required")
 	case deps.Players == nil || deps.Ranks == nil || deps.POI == nil:
 		return nil, errors.New("auctionhouse: Deps.Players, Deps.Ranks, and Deps.POI are required")
-	}
-	active, ended := deps.ActiveUploads, deps.EndedUploads
-	if active == nil || ended == nil {
-		if deps.Mongo == nil {
-			return nil, errors.New("auctionhouse: Deps.Mongo or both upload queues are required")
-		}
-		if active == nil {
-			active = deps.Mongo.UploadQueue(deps.MongoURI, UploadDatabase, ActiveCollection)
-		}
-		if ended == nil {
-			ended = deps.Mongo.UploadQueue(deps.MongoURI, UploadDatabase, EndedCollection)
-		}
+	case deps.ActiveUploads == nil || deps.EndedUploads == nil:
+		return nil, errors.New("auctionhouse: Deps.ActiveUploads and Deps.EndedUploads are required")
 	}
 	cursors, err := store.NewState[json.RawMessage](ctx, deps.DB, StateName)
 	if err != nil {
@@ -220,8 +210,8 @@ func New(ctx context.Context, deps Deps) (*Tracker, error) {
 		players:         deps.Players,
 		ranks:           deps.Ranks,
 		poi:             deps.POI,
-		active:          newUploadSpool(deps.DB.Path(), ActiveCollection, active),
-		ended:           newUploadSpool(deps.DB.Path(), EndedCollection, ended),
+		active:          deps.ActiveUploads,
+		ended:           deps.EndedUploads,
 		logger:          logging.Named(root, LoggerName),
 		now:             now,
 		items:           newItemCache(cacheSize),
@@ -314,9 +304,8 @@ func (t *Tracker) Poll(ctx context.Context) (time.Duration, error) {
 		endedDelay, endedErr = t.scanEnded(ctx)
 	})
 	wg.Wait()
-	// Save these before the uploads, which can take long while MongoDB is
-	// down. A shutdown then would lose them, because the API lists ended
-	// auctions for only a minute.
+	// Save these first. A shutdown before the save would lose them, because
+	// the API lists ended auctions for only a minute.
 	if err := safego.Call(func() error { return t.saveFinals(ctx) }); err != nil && ctx.Err() == nil {
 		t.logger.Warn("Cannot save the final bids of ended auctions.", "error", err)
 	}
@@ -325,7 +314,7 @@ func (t *Tracker) Poll(ctx context.Context) (time.Duration, error) {
 			return 0, ctx.Err()
 		}
 		// The queues keep failed batches, so the next poll retries them.
-		// Scanning keeps its own schedule while MongoDB is down.
+		// Scanning keeps its own schedule when an upload cannot start.
 		t.logger.Error("Cannot upload auction records.", "error", err)
 	}
 	if err := t.saveCursors(ctx, nil); err != nil {
@@ -491,7 +480,7 @@ func (t *Tracker) scanActivePages(ctx context.Context, first *Page, cursor int64
 	if err != nil {
 		return err
 	}
-	if err := t.active.checkpoint(ctx); err != nil {
+	if err := t.active.Save(ctx); err != nil {
 		return fmt.Errorf("save active auction uploads: %w", err)
 	}
 	t.mu.Lock()
@@ -560,7 +549,7 @@ func (t *Tracker) scanEnded(ctx context.Context) (time.Duration, error) {
 		for i, record := range kept {
 			t.logAuction(record.doc, items[i], true)
 		}
-		if err := t.ended.checkpoint(ctx); err != nil {
+		if err := t.ended.Save(ctx); err != nil {
 			return 0, fmt.Errorf("save ended auction uploads: %w", err)
 		}
 		t.mu.Lock()

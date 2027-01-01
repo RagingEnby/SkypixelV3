@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -22,7 +23,34 @@ const (
 	DefaultMaxQueueDocs int = 50_000
 	// maxLoggedIDs limits the _id values listed in one log message.
 	maxLoggedIDs int = 10
+	// WriteTimeout limits one batch. A locked server (fsyncLock) holds a
+	// write without failing it, and the upload would wait forever. The driver
+	// also sends the limit to the server, so an abandoned write does not run
+	// later. The batch stays queued and the next upload sends it again.
+	WriteTimeout time.Duration = time.Minute
 )
+
+// transientWriteErrors are the write error codes that mean the server did not
+// finish the write, not that the document is bad. A batch with one of these is
+// kept and sent again.
+var transientWriteErrors = map[int]bool{
+	6:     true, // HostUnreachable
+	7:     true, // HostNotFound
+	50:    true, // MaxTimeMSExpired
+	89:    true, // NetworkTimeout
+	91:    true, // ShutdownInProgress
+	112:   true, // WriteConflict
+	189:   true, // PrimarySteppedDown
+	262:   true, // ExceededTimeLimit
+	371:   true, // UserWritesBlocked
+	9001:  true, // SocketException
+	10107: true, // NotWritablePrimary
+	11600: true, // InterruptedAtShutdown
+	11602: true, // InterruptedDueToReplStateChange
+	13435: true, // NotPrimaryNoSecondaryOk
+	13436: true, // NotPrimaryOrSecondary
+	14031: true, // OutOfDiskSpace
+}
 
 // ErrQueueClosed is returned by Append after Close.
 var ErrQueueClosed = errors.New("the upload queue has shut down")
@@ -145,13 +173,15 @@ func (q *UploadQueue) flushQueue(ctx context.Context) error {
 		if len(batch) == 0 {
 			return nil
 		}
-		_, err := q.collection.UpdateMany(ctx, batch)
+		err := q.write(ctx, batch)
 		if err != nil {
 			var bulkErr mongo.BulkWriteException
 			if errors.As(err, &bulkErr) {
 				// The batch is unordered, so MongoDB wrote every document it did
 				// not reject. Retrying would only repeat the rejected documents.
-				if len(bulkErr.WriteErrors) == 0 {
+				// But a timeout or a full disk says nothing about the document,
+				// so keep those batches.
+				if len(bulkErr.WriteErrors) == 0 || slices.ContainsFunc(bulkErr.WriteErrors, isTransient) {
 					return err
 				}
 				ids := make([]any, 0, min(len(bulkErr.WriteErrors), maxLoggedIDs))
@@ -195,6 +225,16 @@ func (q *UploadQueue) flushQueue(ctx context.Context) error {
 		q.mu.Unlock()
 	}
 }
+
+// write sends one batch and gives up after WriteTimeout.
+func (q *UploadQueue) write(ctx context.Context, batch []bson.D) error {
+	ctx, cancel := context.WithTimeout(ctx, WriteTimeout)
+	defer cancel()
+	_, err := q.collection.UpdateMany(ctx, batch)
+	return err
+}
+
+func isTransient(err mongo.BulkWriteError) bool { return transientWriteErrors[err.Code] }
 
 // encodable reports whether the driver can encode doc as BSON.
 func encodable(doc bson.D) bool {
