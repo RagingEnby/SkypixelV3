@@ -44,6 +44,8 @@ const cdn string = "https://cdn.discordapp.com"
 
 // Sender posts a message in a channel. *delivery.Deliverer implements it.
 type Sender interface {
+	// Muted reports whether Discord output is muted.
+	Muted() bool
 	SendToChannel(ctx context.Context, channelID int64, opts delivery.SendOptions) (*discordgo.Message, error)
 }
 
@@ -389,7 +391,12 @@ func DMLogEmbed(message *discordgo.Message) *discordgo.MessageEmbed {
 }
 
 // sendNotice tells each user once that the bot's owner can read their DMs.
+// While the bot is muted it sends nothing, and the user gets the notice with
+// their next message after the mute.
 func (c *Cog) sendNotice(ctx context.Context, message *discordgo.Message) error {
+	if c.delivery.Muted() {
+		return nil
+	}
 	key := message.Author.ID
 	c.mu.Lock()
 	if c.notices.Has(key) || c.sending[key] {

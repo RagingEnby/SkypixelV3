@@ -34,9 +34,10 @@ type sent struct {
 }
 
 type fakeSender struct {
-	mu   sync.Mutex
-	sent []sent
-	err  error
+	muted bool
+	mu    sync.Mutex
+	sent  []sent
+	err   error
 }
 
 func (f *fakeSender) SendToChannel(_ context.Context, channelID int64, opts delivery.SendOptions) (*discordgo.Message, error) {
@@ -45,6 +46,8 @@ func (f *fakeSender) SendToChannel(_ context.Context, channelID int64, opts deli
 	f.sent = append(f.sent, sent{channelID, opts})
 	return &discordgo.Message{}, f.err
 }
+
+func (f *fakeSender) Muted() bool { return f.muted }
 
 func (f *fakeSender) all() []sent {
 	f.mu.Lock()
@@ -571,6 +574,20 @@ func TestNoticeFailureIsLoggedAndRetriedLater(t *testing.T) {
 	}
 	if !cog.notices.Has("1") || len(cog.dms.all()) != 2 {
 		t.Errorf("saved %v after %d sends", cog.notices.Has("1"), len(cog.dms.all()))
+	}
+}
+
+func TestNoticeWaitsWhileTheBotIsMuted(t *testing.T) {
+	cog := newCog(t, fakeGuilds{})
+	cog.sender.muted = true
+	for _, want := range []int{0, 1} {
+		if err := cog.Message(context.Background(), dmMessage("hi")); err != nil {
+			t.Fatal(err)
+		}
+		if got := len(cog.dms.all()); got != want {
+			t.Errorf("muted %v: %d notices, want %d", cog.sender.muted, got, want)
+		}
+		cog.sender.muted = false
 	}
 }
 
