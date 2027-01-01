@@ -28,40 +28,33 @@ var markdownPattern = regexp.MustCompile(
 		`|([_\\~|*` + "`" + `]|^>(?:>>)?[` + pySpaceClass + `]|\[.+\]\(.+\)))`,
 )
 
-// codeLength returns the byte length of the Minecraft format code that starts
-// at text[index], or 0 when there is none. A code is § or & and one of
-// 0-9, a-f, A-F, k, l, m, n, o, r.
-func codeLength(text string, index int) int {
-	prefix := 0
-	switch text[index] {
-	case '&':
-		prefix = 1
-	case 0xc2:
-		// § is C2 A7 in UTF-8.
-		if index+1 < len(text) && text[index+1] == 0xa7 {
-			prefix = 2
-		}
-	}
-	if prefix == 0 || index+prefix >= len(text) {
-		return 0
-	}
-	switch c := text[index+prefix]; {
-	case c >= '0' && c <= '9', c >= 'a' && c <= 'f', c >= 'A' && c <= 'F',
-		c == 'k', c == 'l', c == 'm', c == 'n', c == 'o', c == 'r':
-		return prefix + 1
-	}
-	return 0
+// codeLength is the byte length of a Minecraft format code: § is C2 A7 in
+// UTF-8, and one more character follows it.
+const codeLength int = 3
+
+// isCode reports whether c can follow § in a format code.
+func isCode(c byte) bool {
+	return c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F' ||
+		c == 'k' || c == 'l' || c == 'm' || c == 'n' || c == 'o' || c == 'r'
 }
 
 // firstCode returns the index of the first format code at or after start, or
-// -1 when there is none.
+// -1 when there is none. Game text only uses §, so "Q&A" holds no code.
 func firstCode(text string, start int) int {
-	for index := start; index < len(text); index++ {
-		if c := text[index]; (c == '&' || c == 0xc2) && codeLength(text, index) > 0 {
+	for index := start; index+codeLength <= len(text); index++ {
+		if text[index] == 0xc2 && text[index+1] == 0xa7 && isCode(text[index+2]) {
 			return index
 		}
 	}
 	return -1
+}
+
+// rankCodePattern also matches &, which the rank API writes its codes with.
+var rankCodePattern = regexp.MustCompile(`[§&][0-9a-fA-Fklmnor]`)
+
+// CleanRankname deletes the color codes from a rank API name.
+func CleanRankname(rankname string) string {
+	return rankCodePattern.ReplaceAllString(rankname, "")
 }
 
 // RemoveColorCodes deletes every Minecraft format code from text.
@@ -75,7 +68,7 @@ func RemoveColorCodes(text string) string {
 	position := 0
 	for index >= 0 {
 		out.WriteString(text[position:index])
-		position = index + codeLength(text, index)
+		position = index + codeLength
 		index = firstCode(text, position)
 	}
 	out.WriteString(text[position:])
@@ -96,7 +89,7 @@ func ToANSI(text string) string {
 	position := 0
 	for index >= 0 {
 		writeObfuscated(&out, text[position:index], obfuscated)
-		position = index + codeLength(text, index)
+		position = index + codeLength
 		code := text[position-1]
 		if code >= 'A' && code <= 'F' {
 			code += 'a' - 'A'

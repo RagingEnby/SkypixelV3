@@ -116,8 +116,14 @@ func TestDisplayHelpers(t *testing.T) {
 	if got := Commaize(1234567); got != "1,234,567" {
 		t.Errorf("Commaize = %q", got)
 	}
-	if got := RemoveColorCodes("§c[ADMIN] &aPlayer"); got != "[ADMIN] Player" {
+	if got := CleanRankname("§c[ADMIN] &aPlayer"); got != "[ADMIN] Player" {
+		t.Errorf("CleanRankname = %q", got)
+	}
+	if got := RemoveColorCodes("§cLIVE Q&A"); got != "LIVE Q&A" {
 		t.Errorf("RemoveColorCodes = %q", got)
+	}
+	if got := ToANSI("LIVE Q&A"); got != "LIVE Q&A" {
+		t.Errorf("ToANSI = %q", got)
 	}
 	if got := NormalizeTimestamp(1700000000000); got != 1700000000 {
 		t.Errorf("NormalizeTimestamp = %d", got)

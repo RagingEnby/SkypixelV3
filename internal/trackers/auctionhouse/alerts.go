@@ -553,7 +553,7 @@ func (t *Tracker) playerName(ctx context.Context, identifier string) (string, er
 func (t *Tracker) poiAuthorName(ctx context.Context, uuid string) (string, error) {
 	rankname, err := t.ranks.Rankname(ctx, uuid)
 	if err == nil {
-		return format.RemoveColorCodes(rankname), nil
+		return format.CleanRankname(rankname), nil
 	}
 	if ctx.Err() != nil {
 		return "", ctx.Err()

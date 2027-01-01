@@ -119,7 +119,7 @@ func (c *Cog) Update(ctx context.Context, inter commandInteraction, player strin
 	c.ranks.Invalidate()
 	embed := embeds.AddFooter(&discordgo.MessageEmbed{
 		Type:        discordgo.EmbedTypeRich,
-		Description: fmt.Sprintf("Successfully updated `%s`", format.RemoveColorCodes(rankname)),
+		Description: fmt.Sprintf("Successfully updated `%s`", format.CleanRankname(rankname)),
 		Color:       constants.ColorCodes["a"],
 	})
 	embed.Image = &discordgo.MessageEmbedImage{URL: catalog.ToMCText(rankname)}

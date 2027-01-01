@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"math"
 	"os"
+	"regexp"
+	"slices"
 	"strconv"
 	"testing"
 	"unicode"
@@ -110,6 +112,14 @@ func floatFromHex(t *testing.T, bits string) float64 {
 	return math.Float64frombits(value)
 }
 
+// ampersandCode matches what the recorded Python functions read as a code and
+// the bot no longer does, outside rank names. Python dropped it in 5ca6a11.
+var ampersandCode = regexp.MustCompile(`&[0-9a-fA-Fklmnor]`)
+
+func withoutAmpersandCodes(cases [][2]string) [][2]string {
+	return slices.DeleteFunc(slices.Clone(cases), func(test [2]string) bool { return ampersandCode.MatchString(test[0]) })
+}
+
 func TestGoldenText(t *testing.T) {
 	g := loadGolden(t)
 	checks := []struct {
@@ -117,8 +127,9 @@ func TestGoldenText(t *testing.T) {
 		cases    [][2]string
 		function func(string) string
 	}{
-		{"RemoveColorCodes", g.RemoveColorCodes, RemoveColorCodes},
-		{"ToANSI", g.ToANSI, ToANSI},
+		{"CleanRankname", g.RemoveColorCodes, CleanRankname},
+		{"RemoveColorCodes", withoutAmpersandCodes(g.RemoveColorCodes), RemoveColorCodes},
+		{"ToANSI", withoutAmpersandCodes(g.ToANSI), ToANSI},
 		{"EscapeMarkdown", g.EscapeMarkdown, EscapeMarkdown},
 		{"PyReprString", g.Repr, PyReprString},
 	}
@@ -133,6 +144,9 @@ func TestGoldenText(t *testing.T) {
 		}
 	}
 	for _, test := range g.ANSIBlock {
+		if slices.ContainsFunc(test.Lines, ampersandCode.MatchString) {
+			continue
+		}
 		if got := ANSIBlock(test.Lines); got != test.Want {
 			t.Errorf("ANSIBlock(%q) = %q, want %q", test.Lines, got, test.Want)
 		}
