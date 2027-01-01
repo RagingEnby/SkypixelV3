@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"sync"
 	"testing"
@@ -509,6 +510,10 @@ func TestGolden(t *testing.T) {
 	}
 }
 
+// skyCryptImage matches the item image URLs Python used. Go uses the
+// RagingEnbyAPI item render instead.
+var skyCryptImage = regexp.MustCompile(`https://sky\.shiiyu\.moe/api/item/([^"]*)`)
+
 func checkAlerts(t *testing.T, got []store.Alert, want []goldenAlert) {
 	t.Helper()
 	if len(got) != len(want) {
@@ -522,8 +527,9 @@ func checkAlerts(t *testing.T, got []store.Alert, want []goldenAlert) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if g, w := normalize(t, payload), normalize(t, want[i].Payload); !reflect.DeepEqual(g, w) {
-			t.Errorf("alert %d:\n got %s\nwant %s", i, payload, want[i].Payload)
+		wantPayload := skyCryptImage.ReplaceAll(want[i].Payload, []byte("https://api.ragingenby.dev/render/skyblock/$1.webp"))
+		if g, w := normalize(t, payload), normalize(t, wantPayload); !reflect.DeepEqual(g, w) {
+			t.Errorf("alert %d:\n got %s\nwant %s", i, payload, wantPayload)
 		}
 	}
 }

@@ -20,7 +20,7 @@ var ExoticAuctionsThreads = map[types.ExoticType]int64{
 // URL templates. Each %s takes the value that Python's str.format put in {}.
 const (
 	// ItemImage takes an item id.
-	ItemImage string = "https://sky.shiiyu.moe/api/item/%s"
+	ItemImage string = "https://api.ragingenby.dev/render/skyblock/%s.webp"
 	// LeatherImage takes an armor slot and a six-digit hex color.
 	LeatherImage string = "https://api.ragingenby.dev/render/leather/%s/%s.png"
 	// MCHeadImage takes a player UUID.

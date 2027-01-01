@@ -289,11 +289,11 @@ func TestGetItemImage(t *testing.T) {
 		{types.Document{"itemId": "CAKE_SOUL", "extraAttributes": bson.D{{Key: "soul_durability", Value: int32(1)}}},
 			"https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/red.png?raw=true"},
 		{types.Document{"itemId": "CAKE_SOUL", "extraAttributes": bson.M{"soul_durability": 2.5}},
-			"https://sky.shiiyu.moe/api/item/CAKE_SOUL"},
+			"https://api.ragingenby.dev/render/skyblock/CAKE_SOUL.webp"},
 		{types.Document{"itemId": "TEST_HELMET", "colour": "FF0000"},
 			"https://api.ragingenby.dev/render/leather/helmet/FF0000.png"},
 		{types.Document{"itemId": "TEST_HELMET", "colour": ""},
-			"https://sky.shiiyu.moe/api/item/TEST_HELMET"},
+			"https://api.ragingenby.dev/render/skyblock/TEST_HELMET.webp"},
 	}
 	for _, tc := range cases {
 		got, err := GetItemImage(cat, tc.item)

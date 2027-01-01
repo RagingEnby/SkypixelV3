@@ -11,6 +11,7 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/bwmarrin/discordgo"
@@ -134,12 +135,18 @@ func isCreditFooter(text string) bool {
 
 // sameEmbed compares an embed with the Python embed's to_dict. Both go
 // through discordgo's JSON form. A random credit footer counts as equal to
-// any other credit footer.
+// any other credit footer. Item images come from RagingEnbyAPI instead of
+// the SkyCrypt URLs Python used.
 func sameEmbed(t *testing.T, label string, got *discordgo.MessageEmbed, wantRaw json.RawMessage) {
 	t.Helper()
 	var want discordgo.MessageEmbed
 	if err := json.Unmarshal(wantRaw, &want); err != nil {
 		t.Fatal(err)
+	}
+	if want.Thumbnail != nil {
+		if itemID, ok := strings.CutPrefix(want.Thumbnail.URL, "https://sky.shiiyu.moe/api/item/"); ok {
+			want.Thumbnail.URL = "https://api.ragingenby.dev/render/skyblock/" + itemID + ".webp"
+		}
 	}
 	clone := *got
 	if want.Footer != nil && got.Footer != nil && isCreditFooter(want.Footer.Text) && isCreditFooter(got.Footer.Text) {

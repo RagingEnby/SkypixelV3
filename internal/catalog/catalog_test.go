@@ -371,14 +371,14 @@ func TestItemImage(t *testing.T) {
 	}{
 		{"CAKE_SOUL", "", intPtr(1), "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/red.png?raw=true"},
 		{"CAKE_SOUL", "FF0000", intPtr(15), "https://github.com/RagingEnby/SkypixelRepo/blob/main/cakesouls/images/white.png?raw=true"},
-		{"CAKE_SOUL", "", intPtr(16), "https://sky.shiiyu.moe/api/item/CAKE_SOUL"},
-		{"CAKE_SOUL", "", nil, "https://sky.shiiyu.moe/api/item/CAKE_SOUL"},
+		{"CAKE_SOUL", "", intPtr(16), "https://api.ragingenby.dev/render/skyblock/CAKE_SOUL.webp"},
+		{"CAKE_SOUL", "", nil, "https://api.ragingenby.dev/render/skyblock/CAKE_SOUL.webp"},
 		{"TEST_HELMET", "FF0000", nil, "https://api.ragingenby.dev/render/leather/helmet/FF0000.png"},
-		{"TEST_HELMET", "", nil, "https://sky.shiiyu.moe/api/item/TEST_HELMET"},
-		{"TEST_MEMENTO", "FF0000", nil, "https://sky.shiiyu.moe/api/item/TEST_MEMENTO"},
-		{"UNKNOWN", "FF0000", nil, "https://sky.shiiyu.moe/api/item/UNKNOWN"},
-		{"NO_MATERIAL", "FF0000", nil, "https://sky.shiiyu.moe/api/item/NO_MATERIAL"},
-		{"EMPTY_MATERIAL", "FF0000", nil, "https://sky.shiiyu.moe/api/item/EMPTY_MATERIAL"},
+		{"TEST_HELMET", "", nil, "https://api.ragingenby.dev/render/skyblock/TEST_HELMET.webp"},
+		{"TEST_MEMENTO", "FF0000", nil, "https://api.ragingenby.dev/render/skyblock/TEST_MEMENTO.webp"},
+		{"UNKNOWN", "FF0000", nil, "https://api.ragingenby.dev/render/skyblock/UNKNOWN.webp"},
+		{"NO_MATERIAL", "FF0000", nil, "https://api.ragingenby.dev/render/skyblock/NO_MATERIAL.webp"},
+		{"EMPTY_MATERIAL", "FF0000", nil, "https://api.ragingenby.dev/render/skyblock/EMPTY_MATERIAL.webp"},
 		{"LEATHER_ODD", "abc", nil, "https://api.ragingenby.dev/render/leather/chestplate/abc.png"},
 	}
 	for _, tc := range cases {

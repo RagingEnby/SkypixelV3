@@ -100,7 +100,7 @@ func (c alertCase) run(t *testing.T) (*fixture, []store.Alert) {
 // pythonEmbed returns a Python embed dict as Go writes it. disnake writes a
 // color of 0, which discordgo leaves out; Discord shows both the same way. Go
 // names Python's Created At field Creation Date, and shows only the relative
-// time in it.
+// time in it. Item images come from RagingEnbyAPI instead of SkyCrypt.
 func pythonEmbed(embed any) any {
 	out := unordered(embed).(map[string]any)
 	fields, _ := out["fields"].([]any)
@@ -109,6 +109,11 @@ func pythonEmbed(embed any) any {
 		if field["name"] == "Created At" {
 			field["name"] = "Creation Date"
 			_, field["value"], _ = strings.Cut(field["value"].(string), "\n-# ")
+		}
+	}
+	if thumbnail, ok := out["thumbnail"].(map[string]any); ok {
+		if itemID, ok := strings.CutPrefix(thumbnail["url"].(string), "https://sky.shiiyu.moe/api/item/"); ok {
+			thumbnail["url"] = "https://api.ragingenby.dev/render/skyblock/" + itemID + ".webp"
 		}
 	}
 	if color, ok := out["color"]; ok && color == 0 {

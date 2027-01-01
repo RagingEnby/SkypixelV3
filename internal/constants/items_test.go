@@ -53,6 +53,8 @@ func TestConstantsMatchPython(t *testing.T) {
 		"ItemImage": ItemImage, "LeatherImage": LeatherImage, "MCHeadImage": MCHeadImage,
 		"MCTextImage": MCTextImage, "AuctionURL": AuctionURL, "StatsURL": StatsURL,
 	}
+	// Go uses the RagingEnbyAPI item render. Python used SkyCrypt's.
+	want.Templates["ItemImage"] = "https://api.ragingenby.dev/render/skyblock/{}.webp"
 	for name, python := range want.Templates {
 		if got := strings.ReplaceAll(templates[name], "%s", "{}"); got != python {
 			t.Errorf("%s = %q, Python has %q", name, templates[name], python)
