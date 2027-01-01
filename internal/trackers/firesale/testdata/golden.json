@@ -1,0 +1,651 @@
+[
+  {
+    "name": "known item",
+    "sales": [
+      {
+        "item_id": "TEST_HELMET",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      }
+    ],
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** Test Helmet (`TEST_HELMET`)\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/TEST_HELMET"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** Test Helmet (`TEST_HELMET`)\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "unknown item",
+    "sales": [
+      {
+        "item_id": "UNKNOWN_THING",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000,
+          "extra": {
+            "a": [
+              1,
+              2
+            ]
+          }
+        }
+      }
+    ],
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/UNKNOWN_THING"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `UNKNOWN_THING`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/UNKNOWN_THING"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `UNKNOWN_THING`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "float and large numbers",
+    "sales": [
+      {
+        "item_id": "TEST_MEMENTO",
+        "sale": {
+          "amount": 1234567.5,
+          "price": 100000000000000000000,
+          "start": 1765400000123.0,
+          "end": -1500
+        }
+      }
+    ],
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/TEST_MEMENTO"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** Test Memento (`TEST_MEMENTO`)\n**Amount:** `1,234,567.5`\n**Price:** `100,000,000,000,000,000,000` gems\n**Starts:** <t:1765400000.0> (<t:1765400000.0:R>)\n**Ends:** <t:-2> (<t:-2:R>)",
+              "title": "New Fire Sale Added!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/TEST_MEMENTO"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** Test Memento (`TEST_MEMENTO`)\n**Amount:** `1,234,567.5`\n**Price:** `100,000,000,000,000,000,000` gems\n**Starts:** <t:1765400000.0> (<t:1765400000.0:R>)\n**Ends:** <t:-2> (<t:-2:R>)",
+              "title": "New Fire Sale Added!"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "split broadcast",
+    "sales": [
+      {
+        "item_id": "ITEM_0",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      },
+      {
+        "item_id": "ITEM_1",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      },
+      {
+        "item_id": "ITEM_2",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      },
+      {
+        "item_id": "ITEM_3",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      },
+      {
+        "item_id": "ITEM_4",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      },
+      {
+        "item_id": "ITEM_5",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      },
+      {
+        "item_id": "ITEM_6",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      },
+      {
+        "item_id": "ITEM_7",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      },
+      {
+        "item_id": "ITEM_8",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      },
+      {
+        "item_id": "ITEM_9",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      },
+      {
+        "item_id": "ITEM_10",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      },
+      {
+        "item_id": "ITEM_11",
+        "sale": {
+          "amount": 5000,
+          "price": 650,
+          "start": 1765400000000,
+          "end": 1765832000000
+        }
+      }
+    ],
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_0"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_0`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_1"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_1`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_2"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_2`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_3"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_3`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_4"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_4`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_5"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_5`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_6"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_6`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_7"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_7`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_8"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_8`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_9"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_9`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_0"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_0`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_1"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_1`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_2"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_2`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_3"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_3`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_4"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_4`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_5"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_5`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_6"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_6`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_7"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_7`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Made by @ragingenby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_8"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_8`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_9"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_9`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_10"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_10`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_11"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_11`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_10"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_10`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            },
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "thumbnail": {
+                "url": "https://sky.shiiyu.moe/api/item/ITEM_11"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "**Item:** `ITEM_11`\n**Amount:** `5,000`\n**Price:** `650` gems\n**Starts:** <t:1765400000> (<t:1765400000:R>)\n**Ends:** <t:1765832000> (<t:1765832000:R>)",
+              "title": "New Fire Sale Added!"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

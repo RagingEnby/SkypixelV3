@@ -1,0 +1,92 @@
+[
+  {
+    "name": "update",
+    "before": "0.23.1",
+    "after": "0.23.2",
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "`0.23.1` ➡ `0.23.2`",
+              "title": "SkyBlock has updated!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "`0.23.1` ➡ `0.23.2`",
+              "title": "SkyBlock has updated!"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "text with backticks",
+    "before": "a`b",
+    "after": "ü ➡ 2",
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "`a`b` ➡ `ü ➡ 2`",
+              "title": "SkyBlock has updated!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Join my server! discord.gg/uSQx2rWHu2",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "color": 43520,
+              "type": "rich",
+              "description": "`a`b` ➡ `ü ➡ 2`",
+              "title": "SkyBlock has updated!"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

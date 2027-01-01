@@ -1,0 +1,149 @@
+[
+  {
+    "name": "ping",
+    "ping": true,
+    "before": [
+      "§aHypixel Network §c[1.8-1.21]",
+      "§6§lSKYBLOCK §e0.23"
+    ],
+    "after": [
+      "§aHypixel Network §c[1.8-1.21]",
+      "§b§lNEW UPDATE §kxx"
+    ],
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "<@&100>",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "Before",
+                  "value": "```ansi\n\u001b[0;38;2;85;255;85mHypixel Network \u001b[0;38;2;255;85;85m[1.8-1.21]\u001b[0m\n\u001b[0;38;2;255;170;0m\u001b[1mSKYBLOCK \u001b[0;38;2;255;255;85m0.23\u001b[0m```"
+                },
+                {
+                  "inline": false,
+                  "name": "After",
+                  "value": "```ansi\n\u001b[0;38;2;85;255;85mHypixel Network \u001b[0;38;2;255;85;85m[1.8-1.21]\u001b[0m\n\u001b[0;38;2;85;255;255m\u001b[1mNEW UPDATE ▒▒\u001b[0m```"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Hypixel MOTD update!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "Before",
+                  "value": "```ansi\n\u001b[0;38;2;85;255;85mHypixel Network \u001b[0;38;2;255;85;85m[1.8-1.21]\u001b[0m\n\u001b[0;38;2;255;170;0m\u001b[1mSKYBLOCK \u001b[0;38;2;255;255;85m0.23\u001b[0m```"
+                },
+                {
+                  "inline": false,
+                  "name": "After",
+                  "value": "```ansi\n\u001b[0;38;2;85;255;85mHypixel Network \u001b[0;38;2;255;85;85m[1.8-1.21]\u001b[0m\n\u001b[0;38;2;85;255;255m\u001b[1mNEW UPDATE ▒▒\u001b[0m```"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Hypixel MOTD update!"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "no ping",
+    "ping": false,
+    "before": [
+      "Line 1"
+    ],
+    "after": [
+      "Line 1",
+      "Line 2 ü"
+    ],
+    "alerts": [
+      {
+        "channel_id": 1,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "Before",
+                  "value": "```ansi\nLine 1```"
+                },
+                {
+                  "inline": false,
+                  "name": "After",
+                  "value": "```ansi\nLine 1\nLine 2 ü```"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Hypixel MOTD update!"
+            }
+          ]
+        }
+      },
+      {
+        "channel_id": 2,
+        "thread_id": null,
+        "payload": {
+          "content": "",
+          "embeds": [
+            {
+              "footer": {
+                "text": "Support me on Patreon! patreon.com/RagingEnby",
+                "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+              },
+              "fields": [
+                {
+                  "inline": false,
+                  "name": "Before",
+                  "value": "```ansi\nLine 1```"
+                },
+                {
+                  "inline": false,
+                  "name": "After",
+                  "value": "```ansi\nLine 1\nLine 2 ü```"
+                }
+              ],
+              "color": 43520,
+              "type": "rich",
+              "title": "Hypixel MOTD update!"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

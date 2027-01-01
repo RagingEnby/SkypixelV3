@@ -8,17 +8,24 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  go:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          # 0.13.5 is the first uv release that can download Python 3.14.9.
-          version: "0.13.8"
-      # uv reads the Python version from .python-version, so CI and local runs match.
-      - run: uv sync --locked
-      - run: uv run --locked ruff check .
-      - run: uv run --locked ruff format --check .
-      - run: uv run --locked pyright
-      - run: uv run --locked python -W error::ResourceWarning -m unittest discover -s tests -t .
+          # setup-go reads the Go version from go.mod, so CI and local runs match.
+          go-version-file: go.mod
+          cache: true
+          cache-dependency-path: go.sum
+      # gofmt -l exits 0 even when it lists files, so fail on any output.
+      - run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "$unformatted"
+            exit 1
+          fi
+      - run: go vet ./...
+      # Staticcheck 2026.2.2 (v0.8.2) supports Go 1.26.
+      - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - run: go test -race -count=1 ./...

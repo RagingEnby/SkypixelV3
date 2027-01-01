@@ -1,0 +1,1492 @@
+{
+ "command_log": [
+  {
+   "name": "dm with a subcommand",
+   "payload": {
+    "id": "1300000000000000000",
+    "application_id": "1",
+    "type": 2,
+    "token": "t",
+    "version": 1,
+    "channel_id": "5",
+    "locale": "en-US",
+    "app_permissions": "0",
+    "attachment_size_limit": 1000,
+    "authorizing_integration_owners": {
+     "1": "447861538095759365"
+    },
+    "channel": {
+     "id": "5",
+     "type": 1,
+     "name": "general"
+    },
+    "data": {
+     "id": "9",
+     "name": "itemdb",
+     "type": 1,
+     "options": [
+      {
+       "name": "search",
+       "type": 1,
+       "options": [
+        {
+         "name": "query",
+         "type": 3,
+         "value": "x y"
+        },
+        {
+         "name": "n",
+         "type": 4,
+         "value": 5
+        }
+       ]
+      }
+     ]
+    },
+    "user": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0"
+    }
+   },
+   "expected": {
+    "author": {
+     "name": "bob (447861538095759365)",
+     "url": "https://discord.com/users/447861538095759365",
+     "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+    },
+    "color": 43520,
+    "timestamp": "2024-10-27T07:35:52.832000+00:00",
+    "type": "rich",
+    "title": "/itemdb search query:x y n:5"
+   }
+  },
+  {
+   "name": "cached server with a nickname and server avatar",
+   "payload": {
+    "id": "1300000000000000001",
+    "application_id": "1",
+    "type": 2,
+    "token": "t",
+    "version": 1,
+    "channel_id": "5",
+    "locale": "en-US",
+    "app_permissions": "0",
+    "attachment_size_limit": 1000,
+    "authorizing_integration_owners": {
+     "1": "123456789012345678"
+    },
+    "channel": {
+     "id": "5",
+     "type": 0,
+     "name": "general",
+     "guild_id": "1066589212348006401",
+     "position": 0
+    },
+    "data": {
+     "id": "9",
+     "name": "ranks",
+     "type": 1,
+     "options": [
+      {
+       "name": "flag",
+       "type": 5,
+       "value": true
+      },
+      {
+       "name": "off",
+       "type": 5,
+       "value": false
+      },
+      {
+       "name": "ratio",
+       "type": 10,
+       "value": 1.5
+      },
+      {
+       "name": "whole",
+       "type": 10,
+       "value": 2
+      },
+      {
+       "name": "big",
+       "type": 10,
+       "value": 1e+20
+      },
+      {
+       "name": "who",
+       "type": 6,
+       "value": "123456789012345679"
+      },
+      {
+       "name": "role",
+       "type": 8,
+       "value": "55"
+      },
+      {
+       "name": "where",
+       "type": 7,
+       "value": "66"
+      },
+      {
+       "name": "file",
+       "type": 11,
+       "value": "77"
+      },
+      {
+       "name": "any",
+       "type": 9,
+       "value": "55"
+      }
+     ],
+     "resolved": {
+      "users": {
+       "123456789012345679": {
+        "id": "123456789012345679",
+        "username": "old",
+        "global_name": null,
+        "avatar": "plain",
+        "discriminator": "0042"
+       }
+      },
+      "roles": {
+       "55": {
+        "id": "55",
+        "name": "Patron",
+        "color": 0,
+        "colors": {
+         "primary_color": 0,
+         "secondary_color": null,
+         "tertiary_color": null
+        },
+        "hoist": false,
+        "position": 1,
+        "permissions": "0",
+        "managed": false,
+        "mentionable": false
+       }
+      },
+      "channels": {
+       "66": {
+        "id": "66",
+        "name": "general",
+        "type": 0,
+        "permissions": "0",
+        "position": 0
+       }
+      },
+      "attachments": {
+       "77": {
+        "id": "77",
+        "filename": "a.png",
+        "size": 1,
+        "url": "https://cdn.example/a.png",
+        "proxy_url": "https://proxy.example/a.png"
+       }
+      }
+     }
+    },
+    "guild_id": "1066589212348006401",
+    "member": {
+     "user": {
+      "id": "123456789012345678",
+      "username": "alice",
+      "global_name": "Alice",
+      "avatar": "a_av",
+      "discriminator": "0"
+     },
+     "nick": "Ali",
+     "avatar": "gav",
+     "roles": [],
+     "joined_at": "2024-01-01T00:00:00+00:00",
+     "permissions": "0"
+    }
+   },
+   "expected": {
+    "footer": {
+     "text": "Dev *Server* (1066589212348006401)",
+     "icon_url": "https://cdn.discordapp.com/icons/1066589212348006401/a_icon.gif?size=1024"
+    },
+    "author": {
+     "name": "alice (123456789012345678)",
+     "url": "https://discord.com/users/123456789012345678",
+     "icon_url": "https://cdn.discordapp.com/guilds/1066589212348006401/users/123456789012345678/avatars/gav.png?size=1024"
+    },
+    "color": 43520,
+    "timestamp": "2024-10-27T07:35:52.832000+00:00",
+    "type": "rich",
+    "title": "/ranks flag:True off:False ratio:1.5 whole:2 big:1e+20 who:old#0042 role:Patron where:general file:https://cdn.example/a.png any:Patron"
+   }
+  },
+  {
+   "name": "uncached server",
+   "payload": {
+    "id": "1300000000000000002",
+    "application_id": "1",
+    "type": 2,
+    "token": "t",
+    "version": 1,
+    "channel_id": "5",
+    "locale": "en-US",
+    "app_permissions": "0",
+    "attachment_size_limit": 1000,
+    "authorizing_integration_owners": {
+     "1": "123456789012345679"
+    },
+    "channel": {
+     "id": "5",
+     "type": 0,
+     "name": "general",
+     "guild_id": "1234",
+     "position": 0
+    },
+    "data": {
+     "id": "9",
+     "name": "ranks",
+     "type": 1,
+     "options": [
+      {
+       "name": "rank",
+       "type": 3,
+       "value": "MVP+"
+      }
+     ]
+    },
+    "guild_id": "1234",
+    "member": {
+     "user": {
+      "id": "123456789012345679",
+      "username": "old",
+      "global_name": null,
+      "avatar": "plain",
+      "discriminator": "0042"
+     },
+     "nick": null,
+     "avatar": null,
+     "roles": [],
+     "joined_at": "2024-01-01T00:00:00+00:00",
+     "permissions": "0"
+    }
+   },
+   "expected": {
+    "author": {
+     "name": "old (123456789012345679)",
+     "url": "https://discord.com/users/123456789012345679",
+     "icon_url": "https://cdn.discordapp.com/avatars/123456789012345679/plain.png?size=1024"
+    },
+    "color": 43520,
+    "timestamp": "2024-10-27T07:35:52.832000+00:00",
+    "type": "rich",
+    "title": "/ranks rank:MVP+"
+   }
+  },
+  {
+   "name": "cached server without an icon and no options",
+   "payload": {
+    "id": "1300000000000000003",
+    "application_id": "1",
+    "type": 2,
+    "token": "t",
+    "version": 1,
+    "channel_id": "5",
+    "locale": "en-US",
+    "app_permissions": "0",
+    "attachment_size_limit": 1000,
+    "authorizing_integration_owners": {
+     "1": "123456789012345678"
+    },
+    "channel": {
+     "id": "5",
+     "type": 0,
+     "name": "general",
+     "guild_id": "1150164916578299000",
+     "position": 0
+    },
+    "data": {
+     "id": "9",
+     "name": "ranks",
+     "type": 1
+    },
+    "guild_id": "1150164916578299000",
+    "member": {
+     "user": {
+      "id": "123456789012345678",
+      "username": "alice",
+      "global_name": "Alice",
+      "avatar": "a_av",
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "roles": [],
+     "joined_at": "2024-01-01T00:00:00+00:00",
+     "permissions": "0"
+    }
+   },
+   "expected": {
+    "footer": {
+     "text": "Plain (1150164916578299000)"
+    },
+    "author": {
+     "name": "alice (123456789012345678)",
+     "url": "https://discord.com/users/123456789012345678",
+     "icon_url": "https://cdn.discordapp.com/avatars/123456789012345678/a_av.gif?size=1024"
+    },
+    "color": 43520,
+    "timestamp": "2024-10-27T07:35:52.832000+00:00",
+    "type": "rich",
+    "title": "/ranks "
+   }
+  },
+  {
+   "name": "subcommand group",
+   "payload": {
+    "id": "1300000000000000004",
+    "application_id": "1",
+    "type": 2,
+    "token": "t",
+    "version": 1,
+    "channel_id": "5",
+    "locale": "en-US",
+    "app_permissions": "0",
+    "attachment_size_limit": 1000,
+    "authorizing_integration_owners": {
+     "1": "447861538095759365"
+    },
+    "channel": {
+     "id": "5",
+     "type": 1,
+     "name": "general"
+    },
+    "data": {
+     "id": "9",
+     "name": "itemdb",
+     "type": 1,
+     "options": [
+      {
+       "name": "group",
+       "type": 2,
+       "options": [
+        {
+         "name": "sub",
+         "type": 1,
+         "options": [
+          {
+           "name": "q",
+           "type": 3,
+           "value": "1"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "user": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0"
+    }
+   },
+   "expected": {
+    "author": {
+     "name": "bob (447861538095759365)",
+     "url": "https://discord.com/users/447861538095759365",
+     "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+    },
+    "color": 43520,
+    "timestamp": "2024-10-27T07:35:52.832000+00:00",
+    "type": "rich",
+    "title": "/itemdb group sub q:1"
+   }
+  },
+  {
+   "name": "subcommand without options",
+   "payload": {
+    "id": "1300000000000000005",
+    "application_id": "1",
+    "type": 2,
+    "token": "t",
+    "version": 1,
+    "channel_id": "5",
+    "locale": "en-US",
+    "app_permissions": "0",
+    "attachment_size_limit": 1000,
+    "authorizing_integration_owners": {
+     "1": "447861538095759365"
+    },
+    "channel": {
+     "id": "5",
+     "type": 1,
+     "name": "general"
+    },
+    "data": {
+     "id": "9",
+     "name": "itemdb",
+     "type": 1,
+     "options": [
+      {
+       "name": "stats",
+       "type": 1
+      }
+     ]
+    },
+    "user": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0"
+    }
+   },
+   "expected": {
+    "author": {
+     "name": "bob (447861538095759365)",
+     "url": "https://discord.com/users/447861538095759365",
+     "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+    },
+    "color": 43520,
+    "timestamp": "2024-10-27T07:35:52.832000+00:00",
+    "type": "rich",
+    "title": "/itemdb stats"
+   }
+  },
+  {
+   "name": "long title is cut",
+   "payload": {
+    "id": "1300000000000000006",
+    "application_id": "1",
+    "type": 2,
+    "token": "t",
+    "version": 1,
+    "channel_id": "5",
+    "locale": "en-US",
+    "app_permissions": "0",
+    "attachment_size_limit": 1000,
+    "authorizing_integration_owners": {
+     "1": "447861538095759365"
+    },
+    "channel": {
+     "id": "5",
+     "type": 1,
+     "name": "general"
+    },
+    "data": {
+     "id": "9",
+     "name": "itemdb",
+     "type": 1,
+     "options": [
+      {
+       "name": "query",
+       "type": 3,
+       "value": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+      }
+     ]
+    },
+    "user": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0"
+    }
+   },
+   "expected": {
+    "author": {
+     "name": "bob (447861538095759365)",
+     "url": "https://discord.com/users/447861538095759365",
+     "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+    },
+    "color": 43520,
+    "timestamp": "2024-10-27T07:35:52.832000+00:00",
+    "type": "rich",
+    "title": "/itemdb query:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+   }
+  },
+  {
+   "name": "message command",
+   "payload": {
+    "id": "1300000000000000007",
+    "application_id": "1",
+    "type": 2,
+    "token": "t",
+    "version": 1,
+    "channel_id": "5",
+    "locale": "en-US",
+    "app_permissions": "0",
+    "attachment_size_limit": 1000,
+    "authorizing_integration_owners": {
+     "1": "447861538095759365"
+    },
+    "channel": {
+     "id": "5",
+     "type": 0,
+     "name": "general",
+     "guild_id": "1066589212348006401",
+     "position": 0
+    },
+    "data": {
+     "id": "9",
+     "name": "Execute",
+     "type": 3,
+     "target_id": "88",
+     "resolved": {
+      "messages": {
+       "88": {
+        "id": "88",
+        "channel_id": "5",
+        "content": "hi",
+        "author": {
+         "id": "447861538095759365",
+         "username": "bob",
+         "global_name": null,
+         "avatar": null,
+         "discriminator": "0"
+        },
+        "attachments": [],
+        "embeds": [],
+        "mentions": [],
+        "mention_roles": [],
+        "pinned": false,
+        "mention_everyone": false,
+        "tts": false,
+        "timestamp": "2024-01-01T00:00:00+00:00",
+        "edited_timestamp": null,
+        "flags": 0,
+        "components": [],
+        "type": 0
+       }
+      }
+     }
+    },
+    "guild_id": "1066589212348006401",
+    "member": {
+     "user": {
+      "id": "447861538095759365",
+      "username": "bob",
+      "global_name": null,
+      "avatar": null,
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "roles": [],
+     "joined_at": "2024-01-01T00:00:00+00:00",
+     "permissions": "0"
+    }
+   },
+   "expected": {
+    "footer": {
+     "text": "Dev *Server* (1066589212348006401)",
+     "icon_url": "https://cdn.discordapp.com/icons/1066589212348006401/a_icon.gif?size=1024"
+    },
+    "author": {
+     "name": "bob (447861538095759365)",
+     "url": "https://discord.com/users/447861538095759365",
+     "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+    },
+    "color": 43520,
+    "timestamp": "2024-10-27T07:35:52.832000+00:00",
+    "type": "rich",
+    "title": "/Execute "
+   }
+  }
+ ],
+ "check_errors": [
+  {
+   "name": "not a patron",
+   "reason": "UserNotAPatron",
+   "expected": {
+    "footer": {
+     "text": "Support me on Patreon! patreon.com/RagingEnby",
+     "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+    },
+    "color": 16733525,
+    "type": "rich",
+    "description": "User-installed commands require a [Patreon membership](https://patreon.com/ragingenby). Membership costs $5/month.",
+    "title": "Patron Only"
+   }
+  },
+  {
+   "name": "not in the dev server",
+   "reason": "UserNotInDevServer",
+   "expected": {
+    "footer": {
+     "text": "Support me on Patreon! patreon.com/RagingEnby",
+     "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+    },
+    "color": 16733525,
+    "type": "rich",
+    "description": "Join [RagingEnby's Dev Server](https://discord.gg/uSQx2rWHu2) to use user commands.",
+    "title": "Not In Dev Server"
+   }
+  },
+  {
+   "name": "dev server unavailable",
+   "reason": "DevServerUnavailable",
+   "expected": {
+    "footer": {
+     "text": "Join my server! discord.gg/uSQx2rWHu2",
+     "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+    },
+    "color": 16733525,
+    "type": "rich",
+    "description": "I could not verify your Patreon membership. Please contact @ragingenby for support.",
+    "title": "Unable to Verify Patreon Membership"
+   }
+  },
+  {
+   "name": "plain check failure",
+   "reason": "CheckFailed",
+   "expected": {
+    "footer": {
+     "text": "Made by @ragingenby",
+     "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+    },
+    "color": 16733525,
+    "type": "rich",
+    "description": "You are not allowed to use this command.",
+    "title": "Not Allowed"
+   }
+  }
+ ],
+ "command_errors": [
+  {
+   "name": "short trace",
+   "message": "boom token-secret",
+   "trace": "Traceback (most recent call last):\nRuntimeError: boom token-secret\n",
+   "payload": {
+    "id": "1300000000000000000",
+    "application_id": "1",
+    "type": 2,
+    "token": "t",
+    "version": 1,
+    "channel_id": "5",
+    "locale": "en-US",
+    "app_permissions": "0",
+    "attachment_size_limit": 1000,
+    "authorizing_integration_owners": {
+     "1": "447861538095759365"
+    },
+    "channel": {
+     "id": "5",
+     "type": 1,
+     "name": "general"
+    },
+    "data": {
+     "id": "9",
+     "name": "itemdb",
+     "type": 1,
+     "options": [
+      {
+       "name": "search",
+       "type": 1,
+       "options": [
+        {
+         "name": "query",
+         "type": 3,
+         "value": "x y"
+        },
+        {
+         "name": "n",
+         "type": 4,
+         "value": 5
+        }
+       ]
+      }
+     ]
+    },
+    "user": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0"
+    }
+   },
+   "expected": {
+    "channel": 1131089040733634560,
+    "content": "<@447861538095759365>",
+    "embeds": [
+     {
+      "author": {
+       "name": "bob (447861538095759365)",
+       "url": "https://discord.com/users/447861538095759365",
+       "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+      },
+      "color": 43520,
+      "timestamp": "2024-10-27T07:35:52.832000+00:00",
+      "type": "rich",
+      "title": "/itemdb search query:x y n:5"
+     },
+     {
+      "footer": {
+       "text": "Join my server! discord.gg/uSQx2rWHu2",
+       "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+      },
+      "color": 16733525,
+      "type": "rich",
+      "description": "boom [redacted]\n\n```py\nTraceback (most recent call last):\nRuntimeError: boom [redacted]\n```",
+      "title": "Unknown Error"
+     }
+    ],
+    "reply": {
+     "footer": {
+      "text": "Join my server! discord.gg/uSQx2rWHu2",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "An error occurred while processing your command. Please contact @ragingenby for support.",
+     "title": "Unknown Error"
+    }
+   }
+  },
+  {
+   "name": "long trace keeps the end",
+   "message": "failed for mongodb://user:pw@host",
+   "trace": "Traceback (most recent call last):\n  File \"x.py\", line 0, in f token-secret\n  File \"x.py\", line 1, in f token-secret\n  File \"x.py\", line 2, in f token-secret\n  File \"x.py\", line 3, in f token-secret\n  File \"x.py\", line 4, in f token-secret\n  File \"x.py\", line 5, in f token-secret\n  File \"x.py\", line 6, in f token-secret\n  File \"x.py\", line 7, in f token-secret\n  File \"x.py\", line 8, in f token-secret\n  File \"x.py\", line 9, in f token-secret\n  File \"x.py\", line 10, in f token-secret\n  File \"x.py\", line 11, in f token-secret\n  File \"x.py\", line 12, in f token-secret\n  File \"x.py\", line 13, in f token-secret\n  File \"x.py\", line 14, in f token-secret\n  File \"x.py\", line 15, in f token-secret\n  File \"x.py\", line 16, in f token-secret\n  File \"x.py\", line 17, in f token-secret\n  File \"x.py\", line 18, in f token-secret\n  File \"x.py\", line 19, in f token-secret\n  File \"x.py\", line 20, in f token-secret\n  File \"x.py\", line 21, in f token-secret\n  File \"x.py\", line 22, in f token-secret\n  File \"x.py\", line 23, in f token-secret\n  File \"x.py\", line 24, in f token-secret\n  File \"x.py\", line 25, in f token-secret\n  File \"x.py\", line 26, in f token-secret\n  File \"x.py\", line 27, in f token-secret\n  File \"x.py\", line 28, in f token-secret\n  File \"x.py\", line 29, in f token-secret\n  File \"x.py\", line 30, in f token-secret\n  File \"x.py\", line 31, in f token-secret\n  File \"x.py\", line 32, in f token-secret\n  File \"x.py\", line 33, in f token-secret\n  File \"x.py\", line 34, in f token-secret\n  File \"x.py\", line 35, in f token-secret\n  File \"x.py\", line 36, in f token-secret\n  File \"x.py\", line 37, in f token-secret\n  File \"x.py\", line 38, in f token-secret\n  File \"x.py\", line 39, in f token-secret\n  File \"x.py\", line 40, in f token-secret\n  File \"x.py\", line 41, in f token-secret\n  File \"x.py\", line 42, in f token-secret\n  File \"x.py\", line 43, in f token-secret\n  File \"x.py\", line 44, in f token-secret\n  File \"x.py\", line 45, in f token-secret\n  File \"x.py\", line 46, in f token-secret\n  File \"x.py\", line 47, in f token-secret\n  File \"x.py\", line 48, in f token-secret\n  File \"x.py\", line 49, in f token-secret\n  File \"x.py\", line 50, in f token-secret\n  File \"x.py\", line 51, in f token-secret\n  File \"x.py\", line 52, in f token-secret\n  File \"x.py\", line 53, in f token-secret\n  File \"x.py\", line 54, in f token-secret\n  File \"x.py\", line 55, in f token-secret\n  File \"x.py\", line 56, in f token-secret\n  File \"x.py\", line 57, in f token-secret\n  File \"x.py\", line 58, in f token-secret\n  File \"x.py\", line 59, in f token-secret\n  File \"x.py\", line 60, in f token-secret\n  File \"x.py\", line 61, in f token-secret\n  File \"x.py\", line 62, in f token-secret\n  File \"x.py\", line 63, in f token-secret\n  File \"x.py\", line 64, in f token-secret\n  File \"x.py\", line 65, in f token-secret\n  File \"x.py\", line 66, in f token-secret\n  File \"x.py\", line 67, in f token-secret\n  File \"x.py\", line 68, in f token-secret\n  File \"x.py\", line 69, in f token-secret\n  File \"x.py\", line 70, in f token-secret\n  File \"x.py\", line 71, in f token-secret\n  File \"x.py\", line 72, in f token-secret\n  File \"x.py\", line 73, in f token-secret\n  File \"x.py\", line 74, in f token-secret\n  File \"x.py\", line 75, in f token-secret\n  File \"x.py\", line 76, in f token-secret\n  File \"x.py\", line 77, in f token-secret\n  File \"x.py\", line 78, in f token-secret\n  File \"x.py\", line 79, in f token-secret\n  File \"x.py\", line 80, in f token-secret\n  File \"x.py\", line 81, in f token-secret\n  File \"x.py\", line 82, in f token-secret\n  File \"x.py\", line 83, in f token-secret\n  File \"x.py\", line 84, in f token-secret\n  File \"x.py\", line 85, in f token-secret\n  File \"x.py\", line 86, in f token-secret\n  File \"x.py\", line 87, in f token-secret\n  File \"x.py\", line 88, in f token-secret\n  File \"x.py\", line 89, in f token-secret\n  File \"x.py\", line 90, in f token-secret\n  File \"x.py\", line 91, in f token-secret\n  File \"x.py\", line 92, in f token-secret\n  File \"x.py\", line 93, in f token-secret\n  File \"x.py\", line 94, in f token-secret\n  File \"x.py\", line 95, in f token-secret\n  File \"x.py\", line 96, in f token-secret\n  File \"x.py\", line 97, in f token-secret\n  File \"x.py\", line 98, in f token-secret\n  File \"x.py\", line 99, in f token-secret\n  File \"x.py\", line 100, in f token-secret\n  File \"x.py\", line 101, in f token-secret\n  File \"x.py\", line 102, in f token-secret\n  File \"x.py\", line 103, in f token-secret\n  File \"x.py\", line 104, in f token-secret\n  File \"x.py\", line 105, in f token-secret\n  File \"x.py\", line 106, in f token-secret\n  File \"x.py\", line 107, in f token-secret\n  File \"x.py\", line 108, in f token-secret\n  File \"x.py\", line 109, in f token-secret\n  File \"x.py\", line 110, in f token-secret\n  File \"x.py\", line 111, in f token-secret\n  File \"x.py\", line 112, in f token-secret\n  File \"x.py\", line 113, in f token-secret\n  File \"x.py\", line 114, in f token-secret\n  File \"x.py\", line 115, in f token-secret\n  File \"x.py\", line 116, in f token-secret\n  File \"x.py\", line 117, in f token-secret\n  File \"x.py\", line 118, in f token-secret\n  File \"x.py\", line 119, in f token-secret\n  File \"x.py\", line 120, in f token-secret\n  File \"x.py\", line 121, in f token-secret\n  File \"x.py\", line 122, in f token-secret\n  File \"x.py\", line 123, in f token-secret\n  File \"x.py\", line 124, in f token-secret\n  File \"x.py\", line 125, in f token-secret\n  File \"x.py\", line 126, in f token-secret\n  File \"x.py\", line 127, in f token-secret\n  File \"x.py\", line 128, in f token-secret\n  File \"x.py\", line 129, in f token-secret\n  File \"x.py\", line 130, in f token-secret\n  File \"x.py\", line 131, in f token-secret\n  File \"x.py\", line 132, in f token-secret\n  File \"x.py\", line 133, in f token-secret\n  File \"x.py\", line 134, in f token-secret\n  File \"x.py\", line 135, in f token-secret\n  File \"x.py\", line 136, in f token-secret\n  File \"x.py\", line 137, in f token-secret\n  File \"x.py\", line 138, in f token-secret\n  File \"x.py\", line 139, in f token-secret\n  File \"x.py\", line 140, in f token-secret\n  File \"x.py\", line 141, in f token-secret\n  File \"x.py\", line 142, in f token-secret\n  File \"x.py\", line 143, in f token-secret\n  File \"x.py\", line 144, in f token-secret\n  File \"x.py\", line 145, in f token-secret\n  File \"x.py\", line 146, in f token-secret\n  File \"x.py\", line 147, in f token-secret\n  File \"x.py\", line 148, in f token-secret\n  File \"x.py\", line 149, in f token-secret\n  File \"x.py\", line 150, in f token-secret\n  File \"x.py\", line 151, in f token-secret\n  File \"x.py\", line 152, in f token-secret\n  File \"x.py\", line 153, in f token-secret\n  File \"x.py\", line 154, in f token-secret\n  File \"x.py\", line 155, in f token-secret\n  File \"x.py\", line 156, in f token-secret\n  File \"x.py\", line 157, in f token-secret\n  File \"x.py\", line 158, in f token-secret\n  File \"x.py\", line 159, in f token-secret\n  File \"x.py\", line 160, in f token-secret\n  File \"x.py\", line 161, in f token-secret\n  File \"x.py\", line 162, in f token-secret\n  File \"x.py\", line 163, in f token-secret\n  File \"x.py\", line 164, in f token-secret\n  File \"x.py\", line 165, in f token-secret\n  File \"x.py\", line 166, in f token-secret\n  File \"x.py\", line 167, in f token-secret\n  File \"x.py\", line 168, in f token-secret\n  File \"x.py\", line 169, in f token-secret\n  File \"x.py\", line 170, in f token-secret\n  File \"x.py\", line 171, in f token-secret\n  File \"x.py\", line 172, in f token-secret\n  File \"x.py\", line 173, in f token-secret\n  File \"x.py\", line 174, in f token-secret\n  File \"x.py\", line 175, in f token-secret\n  File \"x.py\", line 176, in f token-secret\n  File \"x.py\", line 177, in f token-secret\n  File \"x.py\", line 178, in f token-secret\n  File \"x.py\", line 179, in f token-secret\n  File \"x.py\", line 180, in f token-secret\n  File \"x.py\", line 181, in f token-secret\n  File \"x.py\", line 182, in f token-secret\n  File \"x.py\", line 183, in f token-secret\n  File \"x.py\", line 184, in f token-secret\n  File \"x.py\", line 185, in f token-secret\n  File \"x.py\", line 186, in f token-secret\n  File \"x.py\", line 187, in f token-secret\n  File \"x.py\", line 188, in f token-secret\n  File \"x.py\", line 189, in f token-secret\n  File \"x.py\", line 190, in f token-secret\n  File \"x.py\", line 191, in f token-secret\n  File \"x.py\", line 192, in f token-secret\n  File \"x.py\", line 193, in f token-secret\n  File \"x.py\", line 194, in f token-secret\n  File \"x.py\", line 195, in f token-secret\n  File \"x.py\", line 196, in f token-secret\n  File \"x.py\", line 197, in f token-secret\n  File \"x.py\", line 198, in f token-secret\n  File \"x.py\", line 199, in f token-secret\nRuntimeError: boom\n",
+   "payload": {
+    "id": "1300000000000000001",
+    "application_id": "1",
+    "type": 2,
+    "token": "t",
+    "version": 1,
+    "channel_id": "5",
+    "locale": "en-US",
+    "app_permissions": "0",
+    "attachment_size_limit": 1000,
+    "authorizing_integration_owners": {
+     "1": "123456789012345678"
+    },
+    "channel": {
+     "id": "5",
+     "type": 0,
+     "name": "general",
+     "guild_id": "1066589212348006401",
+     "position": 0
+    },
+    "data": {
+     "id": "9",
+     "name": "ranks",
+     "type": 1,
+     "options": [
+      {
+       "name": "flag",
+       "type": 5,
+       "value": true
+      },
+      {
+       "name": "off",
+       "type": 5,
+       "value": false
+      },
+      {
+       "name": "ratio",
+       "type": 10,
+       "value": 1.5
+      },
+      {
+       "name": "whole",
+       "type": 10,
+       "value": 2
+      },
+      {
+       "name": "big",
+       "type": 10,
+       "value": 1e+20
+      },
+      {
+       "name": "who",
+       "type": 6,
+       "value": "123456789012345679"
+      },
+      {
+       "name": "role",
+       "type": 8,
+       "value": "55"
+      },
+      {
+       "name": "where",
+       "type": 7,
+       "value": "66"
+      },
+      {
+       "name": "file",
+       "type": 11,
+       "value": "77"
+      },
+      {
+       "name": "any",
+       "type": 9,
+       "value": "55"
+      }
+     ],
+     "resolved": {
+      "users": {
+       "123456789012345679": {
+        "id": "123456789012345679",
+        "username": "old",
+        "global_name": null,
+        "avatar": "plain",
+        "discriminator": "0042"
+       }
+      },
+      "roles": {
+       "55": {
+        "id": "55",
+        "name": "Patron",
+        "color": 0,
+        "colors": {
+         "primary_color": 0,
+         "secondary_color": null,
+         "tertiary_color": null
+        },
+        "hoist": false,
+        "position": 1,
+        "permissions": "0",
+        "managed": false,
+        "mentionable": false
+       }
+      },
+      "channels": {
+       "66": {
+        "id": "66",
+        "name": "general",
+        "type": 0,
+        "permissions": "0",
+        "position": 0
+       }
+      },
+      "attachments": {
+       "77": {
+        "id": "77",
+        "filename": "a.png",
+        "size": 1,
+        "url": "https://cdn.example/a.png",
+        "proxy_url": "https://proxy.example/a.png"
+       }
+      }
+     }
+    },
+    "guild_id": "1066589212348006401",
+    "member": {
+     "user": {
+      "id": "123456789012345678",
+      "username": "alice",
+      "global_name": "Alice",
+      "avatar": "a_av",
+      "discriminator": "0"
+     },
+     "nick": "Ali",
+     "avatar": "gav",
+     "roles": [],
+     "joined_at": "2024-01-01T00:00:00+00:00",
+     "permissions": "0"
+    }
+   },
+   "expected": {
+    "channel": 1131089040733634560,
+    "content": "<@447861538095759365>",
+    "embeds": [
+     {
+      "footer": {
+       "text": "Dev *Server* (1066589212348006401)",
+       "icon_url": "https://cdn.discordapp.com/icons/1066589212348006401/a_icon.gif?size=1024"
+      },
+      "author": {
+       "name": "alice (123456789012345678)",
+       "url": "https://discord.com/users/123456789012345678",
+       "icon_url": "https://cdn.discordapp.com/guilds/1066589212348006401/users/123456789012345678/avatars/gav.png?size=1024"
+      },
+      "color": 43520,
+      "timestamp": "2024-10-27T07:35:52.832000+00:00",
+      "type": "rich",
+      "title": "/ranks flag:True off:False ratio:1.5 whole:2 big:1e+20 who:old#0042 role:Patron where:general file:https://cdn.example/a.png any:Patron"
+     },
+     {
+      "footer": {
+       "text": "Join my server! discord.gg/uSQx2rWHu2",
+       "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+      },
+      "color": 16733525,
+      "type": "rich",
+      "description": "failed for [redacted]\n\n```py\nle \"x.py\", line 115, in f [redacted]\n  File \"x.py\", line 116, in f [redacted]\n  File \"x.py\", line 117, in f [redacted]\n  File \"x.py\", line 118, in f [redacted]\n  File \"x.py\", line 119, in f [redacted]\n  File \"x.py\", line 120, in f [redacted]\n  File \"x.py\", line 121, in f [redacted]\n  File \"x.py\", line 122, in f [redacted]\n  File \"x.py\", line 123, in f [redacted]\n  File \"x.py\", line 124, in f [redacted]\n  File \"x.py\", line 125, in f [redacted]\n  File \"x.py\", line 126, in f [redacted]\n  File \"x.py\", line 127, in f [redacted]\n  File \"x.py\", line 128, in f [redacted]\n  File \"x.py\", line 129, in f [redacted]\n  File \"x.py\", line 130, in f [redacted]\n  File \"x.py\", line 131, in f [redacted]\n  File \"x.py\", line 132, in f [redacted]\n  File \"x.py\", line 133, in f [redacted]\n  File \"x.py\", line 134, in f [redacted]\n  File \"x.py\", line 135, in f [redacted]\n  File \"x.py\", line 136, in f [redacted]\n  File \"x.py\", line 137, in f [redacted]\n  File \"x.py\", line 138, in f [redacted]\n  File \"x.py\", line 139, in f [redacted]\n  File \"x.py\", line 140, in f [redacted]\n  File \"x.py\", line 141, in f [redacted]\n  File \"x.py\", line 142, in f [redacted]\n  File \"x.py\", line 143, in f [redacted]\n  File \"x.py\", line 144, in f [redacted]\n  File \"x.py\", line 145, in f [redacted]\n  File \"x.py\", line 146, in f [redacted]\n  File \"x.py\", line 147, in f [redacted]\n  File \"x.py\", line 148, in f [redacted]\n  File \"x.py\", line 149, in f [redacted]\n  File \"x.py\", line 150, in f [redacted]\n  File \"x.py\", line 151, in f [redacted]\n  File \"x.py\", line 152, in f [redacted]\n  File \"x.py\", line 153, in f [redacted]\n  File \"x.py\", line 154, in f [redacted]\n  File \"x.py\", line 155, in f [redacted]\n  File \"x.py\", line 156, in f [redacted]\n  File \"x.py\", line 157, in f [redacted]\n  File \"x.py\", line 158, in f [redacted]\n  File \"x.py\", line 159, in f [redacted]\n  File \"x.py\", line 160, in f [redacted]\n  File \"x.py\", line 161, in f [redacted]\n  File \"x.py\", line 162, in f [redacted]\n  File \"x.py\", line 163, in f [redacted]\n  File \"x.py\", line 164, in f [redacted]\n  File \"x.py\", line 165, in f [redacted]\n  File \"x.py\", line 166, in f [redacted]\n  File \"x.py\", line 167, in f [redacted]\n  File \"x.py\", line 168, in f [redacted]\n  File \"x.py\", line 169, in f [redacted]\n  File \"x.py\", line 170, in f [redacted]\n  File \"x.py\", line 171, in f [redacted]\n  File \"x.py\", line 172, in f [redacted]\n  File \"x.py\", line 173, in f [redacted]\n  File \"x.py\", line 174, in f [redacted]\n  File \"x.py\", line 175, in f [redacted]\n  File \"x.py\", line 176, in f [redacted]\n  File \"x.py\", line 177, in f [redacted]\n  File \"x.py\", line 178, in f [redacted]\n  File \"x.py\", line 179, in f [redacted]\n  File \"x.py\", line 180, in f [redacted]\n  File \"x.py\", line 181, in f [redacted]\n  File \"x.py\", line 182, in f [redacted]\n  File \"x.py\", line 183, in f [redacted]\n  File \"x.py\", line 184, in f [redacted]\n  File \"x.py\", line 185, in f [redacted]\n  File \"x.py\", line 186, in f [redacted]\n  File \"x.py\", line 187, in f [redacted]\n  File \"x.py\", line 188, in f [redacted]\n  File \"x.py\", line 189, in f [redacted]\n  File \"x.py\", line 190, in f [redacted]\n  File \"x.py\", line 191, in f [redacted]\n  File \"x.py\", line 192, in f [redacted]\n  File \"x.py\", line 193, in f [redacted]\n  File \"x.py\", line 194, in f [redacted]\n  File \"x.py\", line 195, in f [redacted]\n  File \"x.py\", line 196, in f [redacted]\n  File \"x.py\", line 197, in f [redacted]\n  File \"x.py\", line 198, in f [redacted]\n  File \"x.py\", line 199, in f [redacted]\nRuntimeError: boom\n```",
+      "title": "Unknown Error"
+     }
+    ],
+    "reply": {
+     "footer": {
+      "text": "Support me on Patreon! patreon.com/RagingEnby",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "An error occurred while processing your command. Please contact @ragingenby for support.",
+     "title": "Unknown Error"
+    }
+   }
+  },
+  {
+   "name": "code block in the trace",
+   "message": "x",
+   "trace": "a```b\na```b\na```b\na```b\na```b\na```b\na```b\na```b\na```b\na```b\n",
+   "payload": {
+    "id": "1300000000000000003",
+    "application_id": "1",
+    "type": 2,
+    "token": "t",
+    "version": 1,
+    "channel_id": "5",
+    "locale": "en-US",
+    "app_permissions": "0",
+    "attachment_size_limit": 1000,
+    "authorizing_integration_owners": {
+     "1": "123456789012345678"
+    },
+    "channel": {
+     "id": "5",
+     "type": 0,
+     "name": "general",
+     "guild_id": "1150164916578299000",
+     "position": 0
+    },
+    "data": {
+     "id": "9",
+     "name": "ranks",
+     "type": 1
+    },
+    "guild_id": "1150164916578299000",
+    "member": {
+     "user": {
+      "id": "123456789012345678",
+      "username": "alice",
+      "global_name": "Alice",
+      "avatar": "a_av",
+      "discriminator": "0"
+     },
+     "nick": null,
+     "avatar": null,
+     "roles": [],
+     "joined_at": "2024-01-01T00:00:00+00:00",
+     "permissions": "0"
+    }
+   },
+   "expected": {
+    "channel": 1131089040733634560,
+    "content": "<@447861538095759365>",
+    "embeds": [
+     {
+      "footer": {
+       "text": "Plain (1150164916578299000)"
+      },
+      "author": {
+       "name": "alice (123456789012345678)",
+       "url": "https://discord.com/users/123456789012345678",
+       "icon_url": "https://cdn.discordapp.com/avatars/123456789012345678/a_av.gif?size=1024"
+      },
+      "color": 43520,
+      "timestamp": "2024-10-27T07:35:52.832000+00:00",
+      "type": "rich",
+      "title": "/ranks "
+     },
+     {
+      "footer": {
+       "text": "Made by @ragingenby",
+       "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+      },
+      "color": 16733525,
+      "type": "rich",
+      "description": "x\n\n```py\na```b\na```b\na```b\na```b\na```b\na```b\na```b\na```b\na```b\na```b\n```",
+      "title": "Unknown Error"
+     }
+    ],
+    "reply": {
+     "footer": {
+      "text": "Made by @ragingenby",
+      "icon_url": "https://github.com/RagingEnby/SkypixelRepo/blob/main/pfp.png?raw=true"
+     },
+     "color": 16733525,
+     "type": "rich",
+     "description": "An error occurred while processing your command. Please contact @ragingenby for support.",
+     "title": "Unknown Error"
+    }
+   }
+  }
+ ],
+ "dm_log": [
+  {
+   "name": "text only",
+   "message": {
+    "id": "1300000000000000100",
+    "content": "hello *there*",
+    "attachments": [],
+    "author": {
+     "id": "123456789012345678",
+     "username": "alice",
+     "global_name": "Alice",
+     "avatar": "a_av",
+     "discriminator": "0",
+     "bot": false
+    },
+    "guild": false
+   },
+   "expected": {
+    "channel": 1173328319320698941,
+    "embed": {
+     "author": {
+      "name": "Alice (123456789012345678)",
+      "icon_url": "https://cdn.discordapp.com/avatars/123456789012345678/a_av.gif?size=1024"
+     },
+     "color": 43520,
+     "timestamp": "2024-10-27T07:35:52.832000+00:00",
+     "type": "rich",
+     "description": "hello *there*"
+    }
+   }
+  },
+  {
+   "name": "attachments only",
+   "message": {
+    "id": "1300000000000000101",
+    "content": "",
+    "attachments": [
+     {
+      "filename": "a.png",
+      "url": "link"
+     },
+     {
+      "filename": "b.png",
+      "url": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ],
+    "author": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0",
+     "bot": false
+    },
+    "guild": false
+   },
+   "expected": {
+    "channel": 1173328319320698941,
+    "embed": {
+     "author": {
+      "name": "bob (447861538095759365)",
+      "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+     },
+     "fields": [
+      {
+       "inline": false,
+       "name": "a.png",
+       "value": "link"
+      },
+      {
+       "inline": false,
+       "name": "b.png",
+       "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ],
+     "color": 43520,
+     "timestamp": "2024-10-27T07:35:52.832000+00:00",
+     "type": "rich"
+    }
+   }
+  },
+  {
+   "name": "text and attachments",
+   "message": {
+    "id": "1300000000000000102",
+    "content": "look",
+    "attachments": [
+     {
+      "filename": "a.png",
+      "url": "https://cdn/a.png"
+     }
+    ],
+    "author": {
+     "id": "123456789012345679",
+     "username": "old",
+     "global_name": null,
+     "avatar": "plain",
+     "discriminator": "0042",
+     "bot": false
+    },
+    "guild": false
+   },
+   "expected": {
+    "channel": 1173328319320698941,
+    "embed": {
+     "author": {
+      "name": "old (123456789012345679)",
+      "icon_url": "https://cdn.discordapp.com/avatars/123456789012345679/plain.png?size=1024"
+     },
+     "fields": [
+      {
+       "inline": false,
+       "name": "a.png",
+       "value": "https://cdn/a.png"
+      }
+     ],
+     "color": 43520,
+     "timestamp": "2024-10-27T07:35:52.832000+00:00",
+     "type": "rich",
+     "description": "look"
+    }
+   }
+  },
+  {
+   "name": "long text is cut before links",
+   "message": {
+    "id": "1300000000000000103",
+    "content": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+    "attachments": [
+     {
+      "filename": "0.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "1.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "2.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "3.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "4.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "5.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "6.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "7.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "8.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "9.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     }
+    ],
+    "author": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0",
+     "bot": false
+    },
+    "guild": false
+   },
+   "expected": {
+    "channel": 1173328319320698941,
+    "embed": {
+     "author": {
+      "name": "bob (447861538095759365)",
+      "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+     },
+     "fields": [
+      {
+       "inline": false,
+       "name": "0.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "1.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "2.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "3.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "4.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "5.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "6.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "7.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "8.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "9.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      }
+     ],
+     "color": 43520,
+     "timestamp": "2024-10-27T07:35:52.832000+00:00",
+     "type": "rich",
+     "description": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"
+    }
+   }
+  },
+  {
+   "name": "long text with spaces is cut",
+   "message": {
+    "id": "1300000000000000104",
+    "content": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word ```code",
+    "attachments": [
+     {
+      "filename": "0.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "1.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "2.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "3.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "4.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "5.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "6.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "7.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "8.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "9.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "10.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     },
+     {
+      "filename": "11.png",
+      "url": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+     }
+    ],
+    "author": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0",
+     "bot": false
+    },
+    "guild": false
+   },
+   "expected": {
+    "channel": 1173328319320698941,
+    "embed": {
+     "author": {
+      "name": "bob (447861538095759365)",
+      "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+     },
+     "fields": [
+      {
+       "inline": false,
+       "name": "0.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "1.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "2.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "3.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "4.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "5.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "6.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "7.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "8.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "9.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "10.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      },
+      {
+       "inline": false,
+       "name": "11.png",
+       "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+      }
+     ],
+     "color": 43520,
+     "timestamp": "2024-10-27T07:35:52.832000+00:00",
+     "type": "rich"
+    }
+   }
+  },
+  {
+   "name": "very long text",
+   "message": {
+    "id": "1300000000000000105",
+    "content": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "attachments": [],
+    "author": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0",
+     "bot": false
+    },
+    "guild": false
+   },
+   "expected": {
+    "channel": 1173328319320698941,
+    "embed": {
+     "author": {
+      "name": "bob (447861538095759365)",
+      "icon_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+     },
+     "color": 43520,
+     "timestamp": "2024-10-27T07:35:52.832000+00:00",
+     "type": "rich",
+     "description": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+    }
+   }
+  },
+  {
+   "name": "bots are ignored",
+   "message": {
+    "id": "1300000000000000106",
+    "content": "hi",
+    "attachments": [],
+    "author": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0",
+     "bot": true
+    },
+    "guild": false
+   },
+   "expected": null
+  },
+  {
+   "name": "server messages are ignored",
+   "message": {
+    "id": "1300000000000000107",
+    "content": "hi",
+    "attachments": [],
+    "author": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0",
+     "bot": false
+    },
+    "guild": true
+   },
+   "expected": null
+  },
+  {
+   "name": "empty messages are ignored",
+   "message": {
+    "id": "1300000000000000108",
+    "content": "",
+    "attachments": [],
+    "author": {
+     "id": "447861538095759365",
+     "username": "bob",
+     "global_name": null,
+     "avatar": null,
+     "discriminator": "0",
+     "bot": false
+    },
+    "guild": false
+   },
+   "expected": null
+  }
+ ]
+}
