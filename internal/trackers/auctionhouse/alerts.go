@@ -3,6 +3,8 @@ package auctionhouse
 import (
 	"context"
 	"fmt"
+	"net/url"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -53,6 +55,35 @@ func optionalCompound(data nbt.Compound, key string) (nbt.Compound, error) {
 		return nbt.Compound{}, nil
 	}
 	return compound(data, key)
+}
+
+// petLevel matches the level at the start of a pet's name, such as
+// "[Lvl 57] Bat".
+var petLevel = regexp.MustCompile(`^\[Lvl (\d+)\]`)
+
+// petImageID returns the id to render an item with. Every pet has the item id
+// PET, so a pet uses PET_ and its type, such as PET_BAT. A pet without a type
+// stays PET.
+func petImageID(itemID string, attributes nbt.Compound) string {
+	if itemID != "PET" {
+		return itemID
+	}
+	info, _ := attributes.Child("petInfo")
+	petType, _ := info.String("type")
+	if petType == "" {
+		return itemID
+	}
+	return "PET_" + url.PathEscape(petType)
+}
+
+// petLevelQuery returns the query that gives the item render a pet's level,
+// or "" when the auction name has no level.
+func petLevelQuery(name string) string {
+	match := petLevel.FindStringSubmatch(format.RemoveColorCodes(name))
+	if match == nil {
+		return ""
+	}
+	return "?lvl=" + match[1]
 }
 
 // extraAttributes returns the item's tag.ExtraAttributes.
@@ -409,7 +440,11 @@ func (t *Tracker) makeAuctionEmbed(ctx context.Context, record bson.D, item nbt.
 			durability = &n
 		}
 	}
-	embed.Thumbnail = &discordgo.MessageEmbedThumbnail{URL: t.catalog.ItemImage(pyStr(itemID), hex, durability)}
+	image := t.catalog.ItemImage(petImageID(pyStr(itemID), attributes), hex, durability)
+	if itemID == "PET" {
+		image += petLevelQuery(embed.Title)
+	}
+	embed.Thumbnail = &discordgo.MessageEmbedThumbnail{URL: image}
 	footer, err := auctionText(record, "uuid")
 	if err != nil {
 		return nil, err
